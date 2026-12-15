@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "main",      # home page, base.html, nav + footer, the CSS
+    "movies",    # movies, their gallery images and reviews
     "actors",    # actors
 ]
 
