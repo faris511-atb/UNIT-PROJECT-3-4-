@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+venv/
+.venv/
+.DS_Store
+.vscode/
+.idea/
+.env
+payments.log*
+.env.*
+!.env.example
+
+# The sample images are on Cloudinary (python manage.py upload_seed_images); seed_media.json lists them
+movies/seed_images/**/*.jpg
+movies/seed_images/**/*.jpeg
+movies/seed_images/**/*.png
+movies/seed_images/**/*.webp
+actors/seed_images/**/*.jpg
+actors/seed_images/**/*.png
+food/seed_images/*.jpg
+
+# The trailer videos (too big for Git): they are on the cloud storage (python manage.py upload_trailers)
+trailers/
+*.mp4
