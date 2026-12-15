@@ -4,6 +4,7 @@ from django.db.models import Avg, Count, F, Max
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
+from actors.models import Actor
 from main.pagination import paginate
 from movies.forms import MovieFilterForm
 from movies.models import Movie
@@ -25,6 +26,12 @@ def movies_with_scores():
         max_score=Max("reviews__score"),
         review_count=Count("reviews"),
     ).order_by("-release_year", "title")
+
+
+def cast_with_counts(movie: Movie):
+    """The movie's cast, each actor with the number of ALL their movies on the site.
+    (movie.cast.annotate(...) would only count this movie, so the actors are fetched by id.)"""
+    return Actor.objects.filter(id__in=movie.cast.values("id")).annotate(movie_count=Count("movies"))
 
 
 def all_movies(request: HttpRequest) -> HttpResponse:
@@ -61,4 +68,17 @@ def all_movies(request: HttpRequest) -> HttpResponse:
 
 def movie_detail(request: HttpRequest, movie_id: int) -> HttpResponse:
     movie = get_object_or_404(movies_with_scores(), id=movie_id)
-    return render(request, "movies/movie_detail.html", {"movie": movie, "cast": movie.cast.all()})
+    # Movies you might also like: the same category first, then the newest others
+    same = list(movies_with_scores().filter(category=movie.category).exclude(id=movie.id)[:4])
+    others = movies_with_scores().exclude(id__in=[movie.id] + [m.id for m in same])[: 4 - len(same)]
+
+    reviews = movie.reviews.all()
+    score_counts = dict(reviews.values_list("score").annotate(total=Count("id")))
+    return render(request, "movies/movie_detail.html", {
+        "movie": movie,
+        "cast": cast_with_counts(movie),
+        "gallery": movie.gallery.all(),
+        "reviews_page": paginate(request, reviews, param="reviews"),
+        "score_bars": [(score, score_counts.get(score, 0)) for score in range(5, 0, -1)],
+        "more_movies": same + list(others),
+    })

@@ -2,29 +2,113 @@
 {% load i18n %}
 
 {% block title %}{{ movie.title }}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
 
 {% block content %}
-<div class="container page">
-  <div class="page-head">
-    <div>
-      <a class="back" href="{% url 'movies:all' %}"><i class="bi bi-arrow-left"></i> {% translate "All Movies" %}</a>
-      <h1>{{ movie.title }}</h1>
-      <div class="tags">
-        <span class="pill pill-white">{{ movie.get_age_rating_display }}</span>
-        <a class="tag" href="{% url 'movies:all' %}?category={{ movie.category }}">{{ movie.get_category_display }}</a>
-        <span class="tag">{{ movie.release_year }}</span>
-      </div>
-    </div>
+  {% include "movies/partials/hero.html" with gallery_first=gallery.0 gallery_count=gallery|length %}
+
+  {# The featured image in the same viewer (only the X: it is not part of the gallery) #}
+  <div class="lightbox" id="poster" role="dialog" aria-label="{% blocktranslate trimmed with title=movie.title %}{{ title }} featured image{% endblocktranslate %}">
+    <a class="lightbox-backdrop" href="#" aria-label="{% translate 'Close' %}" tabindex="-1"></a>
+    <figure>
+      <img src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} featured image{% endblocktranslate %}" loading="lazy">
+      <figcaption>{{ movie.title }}</figcaption>
+    </figure>
+    <a class="lightbox-btn lightbox-close" href="#" aria-label="{% translate 'Close' %}"><i class="bi bi-x-lg"></i></a>
   </div>
 
-  <div class="form-cols">
-    <div class="card">
-      <h3 class="label">{% translate "Description" %}</h3>
-      <p>{{ movie.description|linebreaksbr }}</p>
-      <h3 class="label">{% translate "Cast" %}</h3>
-      <p>{% for actor in cast %}{{ actor.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "No cast added yet." %}{% endfor %}</p>
-    </div>
-    <img class="image-preview poster-preview" src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}">
+  <div class="container">
+    {# The gallery: below the movie information #}
+    <section class="section" id="gallery">
+      <div class="section-head">
+        <h2>{% translate "Gallery" %} <small>{% blocktranslate trimmed count gallery=gallery|length %}{{ gallery }} photo{% plural %}{{ gallery }} photos{% endblocktranslate %}</small></h2>
+      </div>
+      {% if gallery %}
+        {# the gallery is a film strip: scroll it sideways #}
+        <div class="gallery-grid film-row film-scroll">
+          {% for picture in gallery %}
+            <a class="gallery-item film-frame" href="#photo-{{ forloop.counter }}" title="{% translate 'Open the photo' %}">
+              <img src="{{ picture.image.url }}" alt="{% blocktranslate trimmed with title=movie.title counter=forloop.counter %}{{ title }} photo {{ counter }}{% endblocktranslate %}" loading="lazy">
+              <span class="zoom-icon"><i class="bi bi-arrows-fullscreen"></i></span>
+            </a>
+          {% endfor %}
+        </div>
+
+        {% comment %}
+        The photo viewer, with CSS only (no JavaScript): each photo has a hidden box with an id (#photo-1, #photo-2 ...).
+        A link to "#photo-2" puts it in the URL, and the CSS rule .lightbox:target shows that box.
+        X goes back to "#gallery" (closes it), and the arrows go to the photo before / after (they loop around).
+        {% endcomment %}
+        {% for picture in gallery %}
+          <div class="lightbox" id="photo-{{ forloop.counter }}" role="dialog" aria-label="{% blocktranslate trimmed with counter=forloop.counter gallery=gallery|length %}Photo {{ counter }} of {{ gallery }}{% endblocktranslate %}">
+            <a class="lightbox-backdrop" href="#gallery" aria-label="{% translate 'Close' %}" tabindex="-1"></a>
+            <figure>
+              <img src="{{ picture.image.url }}" alt="{% blocktranslate trimmed with title=movie.title counter=forloop.counter %}{{ title }} photo {{ counter }}{% endblocktranslate %}" loading="lazy">
+              <figcaption>{{ movie.title }} &middot; {{ forloop.counter }} / {{ gallery|length }}</figcaption>
+            </figure>
+            <a class="lightbox-btn lightbox-close" href="#gallery" aria-label="{% translate 'Close' %}"><i class="bi bi-x-lg"></i></a>
+            {% if gallery|length > 1 %}
+              <a class="lightbox-btn lightbox-prev" aria-label="{% translate 'Previous photo' %}"
+                 href="#photo-{% if forloop.first %}{{ gallery|length }}{% else %}{{ forloop.counter|add:'-1' }}{% endif %}"><i class="bi bi-chevron-left"></i></a>
+              <a class="lightbox-btn lightbox-next" aria-label="{% translate 'Next photo' %}"
+                 href="#photo-{% if forloop.last %}1{% else %}{{ forloop.counter|add:'1' }}{% endif %}"><i class="bi bi-chevron-right"></i></a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty">{% translate "No gallery images yet." %}</p>
+      {% endif %}
+    </section>
+
+    <section class="section" id="reviews">
+      <div class="section-head">
+        <h2>{% translate "Reviews" %} <small>{{ movie.review_count }}</small></h2>
+      </div>
+
+      {# Aggregation: average, highest, and how many reviews gave each score #}
+      {% if movie.review_count %}
+        <div class="card score-summary">
+          <div class="score-big">
+            <b>{{ movie.avg_score|floatformat:1 }}</b>
+            {% include "movies/partials/stars.html" with score=movie.avg_score %}
+            <span class="muted">{% blocktranslate trimmed with review_count=movie.review_count max_score=movie.max_score %}Average of {{ review_count }} &middot; highest {{ max_score }}/5{% endblocktranslate %}</span>
+          </div>
+          <div class="score-bars">
+            {% for score, count in score_bars %}
+              <div class="score-bar">
+                <span>{{ score }} <i class="bi bi-star-fill"></i></span>
+                <div class="bar"><i style="width: {% widthratio count movie.review_count 100 %}%"></i></div>
+                <span class="muted">{{ count }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="reviews-layout">
+        <div class="review-list">
+          {% for review in reviews_page %}
+            {% include "movies/partials/review_card.html" %}
+          {% empty %}
+            <p class="empty">{% blocktranslate trimmed with title=movie.title %}No reviews yet. Be the first to review {{ title }}!{% endblocktranslate %}</p>
+          {% endfor %}
+          {% include "main/partials/pagination.html" with page_obj=reviews_page param="reviews" anchor="#reviews" %}
+        </div>
+      </div>
+    </section>
+
+    {% if more_movies %}
+      <section class="section">
+        <div class="section-head">
+          <h2>{% translate "You Might Also Like" %}</h2>
+          <a class="view-all" href="{% url 'movies:all' %}?category={{ movie.category }}">{% translate "View all" %} <i class="bi bi-arrow-right-circle-fill"></i></a>
+        </div>
+        <div class="movie-grid">
+          {% for movie in more_movies %}
+            {% include "movies/partials/movie_card.html" %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
   </div>
-</div>
 {% endblock %}

@@ -1,0 +1,19 @@
+{% load i18n %}{# One review: needs "review". "show_movie" adds the movie's poster and a link to it (Home page) #}
+<article class="review-card" id="review-{{ review.id }}">
+  {% if show_movie %}
+    <a class="review-movie" href="{% url 'movies:detail' review.movie.id %}#reviews">
+      <img src="{{ review.movie.featured_image.url }}" alt="">
+      <span>{{ review.movie.title }}</span>
+    </a>
+  {% endif %}
+  <div class="review-author">
+    <span class="mini-avatar"><i class="bi bi-person"></i></span>
+    <b>{{ review.author_name }}</b>
+  </div>
+  <div class="review-top">
+    {% include "movies/partials/stars.html" with score=review.score %}
+    <b>{{ review.score }}/5</b>
+    <time datetime="{{ review.created_at|date:'c' }}">{% blocktranslate trimmed with created_at=review.created_at|timesince %}{{ created_at }} ago{% endblocktranslate %}</time>
+  </div>
+  <p>{{ review.text|linebreaksbr }}</p>
+</article>
