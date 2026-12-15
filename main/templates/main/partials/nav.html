@@ -7,7 +7,24 @@
     <nav class="menu" aria-label="{% translate 'Main' %}">
       <a class="menu-link {% if app == 'main' %}active{% endif %}" href="{% url 'main:home' %}">{% translate "Home" %}</a>
 
+      <div class="dropdown">
+        <a class="menu-link {% if app == 'movies' %}active{% endif %}" href="{% url 'movies:all' %}">{% translate "Movies" %} <i class="bi bi-chevron-down caret"></i></a>
+        <div class="dropdown-menu">
+          <a href="{% url 'movies:all' %}"><i class="bi bi-collection-play"></i> {% translate "All movies" %}</a>
+          <span class="dropdown-label">{% translate "Categories" %}</span>
+          <div class="dropdown-grid">
+            {% for value, label in menu_categories %}
+              <a href="{% url 'movies:all' %}?category={{ value }}">{{ label }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
     </nav>
+
+    <form class="nav-search" action="{% url 'movies:all' %}" method="get" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" placeholder="{% translate 'Search movies' %}" aria-label="{% translate 'Search movies by title' %}">
+    </form>
 
   </div>
 </header>

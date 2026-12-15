@@ -1,0 +1,76 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "All Movies" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">{% translate "Browse" %}</p>
+      <h1>{% translate "All Movies" %}</h1>
+    </div>
+  </div>
+
+  {% comment %}
+  Search + filters: GET, so the choices stay in the URL and in the boxes after searching.
+  Many categories can be ticked together (?category=action&category=scifi)
+  {% endcomment %}
+  <form class="filter-bar filter-bar-wide" method="get" action="{% url 'movies:all' %}">
+    <div class="filter-row">
+      <div class="filter-field filter-search">
+        <i class="bi bi-search"></i>
+        {{ form.q }}
+      </div>
+      <div class="filter-field">
+        <label for="{{ form.min_score.id_for_label }}">{{ form.min_score.label }}</label>
+        {{ form.min_score }}
+      </div>
+      <div class="filter-field">
+        <label for="{{ form.sort.id_for_label }}">{{ form.sort.label }}</label>
+        {{ form.sort }}
+      </div>
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-funnel-fill"></i></span> {% translate "Search" %}</button>
+      <a class="btn btn-dark" href="{% url 'movies:all' %}"><span class="btn-icon"><i class="bi bi-arrow-counterclockwise"></i></span> {% translate "Reset" %}</a>
+    </div>
+    <fieldset class="chip-group">
+      <legend>{{ form.category.label }}</legend>
+      {% for box in form.category %}
+        <label class="chip">{{ box.tag }}<span>{{ box.choice_label }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="chip-group">
+      <legend>{{ form.age_rating.label }}</legend>
+      {% for box in form.age_rating %}
+        <label class="chip">{{ box.tag }}<span>{{ box.choice_label }}</span></label>
+      {% endfor %}
+    </fieldset>
+  </form>
+
+  <p class="results-note">
+    {% if searched %}
+      {% translate "Found" %} <b>{{ page_obj.paginator.count }}</b> {% blocktranslate trimmed count counter=page_obj.paginator.count %}movie{% plural %}movies{% endblocktranslate %}
+      {% if form.cleaned_data.q %} {% translate "with “" %}<b>{{ form.cleaned_data.q }}</b>{% translate "” in the title" %}{% endif %}
+      {% for label in filter_labels %} &middot; <span class="pill pill-outline">{{ label }}</span>{% endfor %}
+    {% else %}
+      <b>{{ page_obj.paginator.count }}</b> {% blocktranslate trimmed count counter=page_obj.paginator.count %}movie on ClassicCinema{% plural %}movies on ClassicCinema{% endblocktranslate %}
+    {% endif %}
+  </p>
+
+  {% if page_obj %}
+    <div class="movie-grid">
+      {% for movie in page_obj %}
+        {% include "movies/partials/movie_card.html" %}
+      {% endfor %}
+    </div>
+    {% include "main/partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-camera-reels"></i>
+      <h2>{% translate "No movies match your search" %}</h2>
+      <p>{% translate "Try another title, or untick some filters." %}</p>
+      <a class="btn btn-dark" href="{% url 'movies:all' %}"><span class="btn-icon"><i class="bi bi-arrow-counterclockwise"></i></span> {% translate "Show all movies" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

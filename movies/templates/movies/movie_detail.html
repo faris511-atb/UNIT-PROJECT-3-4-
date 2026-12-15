@@ -1,0 +1,30 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'movies:all' %}"><i class="bi bi-arrow-left"></i> {% translate "All Movies" %}</a>
+      <h1>{{ movie.title }}</h1>
+      <div class="tags">
+        <span class="pill pill-white">{{ movie.get_age_rating_display }}</span>
+        <a class="tag" href="{% url 'movies:all' %}?category={{ movie.category }}">{{ movie.get_category_display }}</a>
+        <span class="tag">{{ movie.release_year }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-cols">
+    <div class="card">
+      <h3 class="label">{% translate "Description" %}</h3>
+      <p>{{ movie.description|linebreaksbr }}</p>
+      <h3 class="label">{% translate "Cast" %}</h3>
+      <p>{% for actor in cast %}{{ actor.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "No cast added yet." %}{% endfor %}</p>
+    </div>
+    <img class="image-preview poster-preview" src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}">
+  </div>
+</div>
+{% endblock %}

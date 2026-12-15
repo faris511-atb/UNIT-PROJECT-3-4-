@@ -1,0 +1,1 @@
+{% load i18n movie_tags %}<span class="stars" title="{% blocktranslate trimmed with score=score|default:0|floatformat:1 %}{{ score }} out of 5{% endblocktranslate %}">{% for star in score|stars %}<i class="bi bi-star{% if star == 'full' %}-fill{% elif star == 'half' %}-half{% endif %}"></i>{% endfor %}</span>
