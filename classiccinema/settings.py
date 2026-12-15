@@ -54,6 +54,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",  # LANGUAGE_CODE and LANGUAGE_BIDI (right to left)
+                "main.context_processors.menu",       # the categories in the navigation bar
             ],
         },
     },

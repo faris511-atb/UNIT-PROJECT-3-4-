@@ -1,0 +1,6 @@
+{% load i18n %}{# One actor card (Home, All Actors): needs "actor" with movie_count #}
+<a class="actor-card" href="{% url 'actors:detail' actor.id %}">
+  <img src="{{ actor.avatar.url }}" alt="{{ actor.name }}" loading="lazy">
+  <h3>{{ actor.name }}</h3>
+  <p>{% blocktranslate trimmed count movie_count=actor.movie_count %}{{ movie_count }} movie{% plural %}{{ movie_count }} movies{% endblocktranslate %}</p>
+</a>

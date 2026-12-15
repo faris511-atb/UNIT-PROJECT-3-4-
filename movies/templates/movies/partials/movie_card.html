@@ -1,0 +1,17 @@
+{% load i18n %}{# One movie card (used on Home, All Movies, Movie Details and Actor Details): needs "movie" #}
+<a class="movie-card" href="{% url 'movies:detail' movie.id %}">
+  <div class="movie-card-img">
+    <img src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}" loading="lazy">
+    <span class="pill pill-white">{{ movie.age_rating }}</span>
+  </div>
+  <h3>{{ movie.title }}</h3>
+  <p class="meta">{{ movie.release_year }} &middot; {{ movie.get_category_display }}</p>
+  <p class="score">
+    {% if movie.review_count %}
+      {% include "movies/partials/stars.html" with score=movie.avg_score %}
+      <b>{{ movie.avg_score|floatformat:1 }}</b> <span>({{ movie.review_count }})</span>
+    {% else %}
+      <span>{% translate "No reviews yet" %}</span>
+    {% endif %}
+  </p>
+</a>

@@ -1,0 +1,79 @@
+{% load i18n %}{% comment %}
+The big header of the Movie Details page (the design's main section).
+Needs: movie (with avg_score, max_score and review_count), cast (actors with movie_count), gallery_first, gallery_count
+{% endcomment %}
+<section class="hero">
+  {# The background: the first gallery image, or the featured image when the gallery is empty #}
+  <div class="hero-bg" style="background-image: url('{% if gallery_first %}{{ gallery_first.image.url }}{% else %}{{ movie.featured_image.url }}{% endif %}');"></div>
+  <div class="hero-shade"></div>
+
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <h1 class="hero-title">{{ movie.title }}</h1>
+
+      <div class="tags">
+        <span class="pill pill-white" title="{% translate 'Age rating' %}">{{ movie.get_age_rating_display }}</span>
+        <a class="tag" href="{% url 'movies:all' %}?category={{ movie.category }}">{{ movie.get_category_display }}</a>
+        <span class="tag">{{ movie.release_year }}</span>
+      </div>
+
+      </div>
+
+      <div class="hero-info">
+        <div class="hero-desc">
+          <h3 class="label">{% translate "Description" %}</h3>
+          <p>{{ movie.description|linebreaksbr }}</p>
+
+          <div class="stats">
+            <div class="stat">
+              {% include "movies/partials/stars.html" with score=movie.avg_score %}
+              <b>{% if movie.review_count %}{{ movie.avg_score|floatformat:1 }}{% else %}&ndash;{% endif %}</b>
+              <span>{% translate "Average score" %}</span>
+            </div>
+            <div class="stat">
+              <i class="bi bi-trophy stat-icon"></i>
+              <b>{% if movie.max_score %}{{ movie.max_score }}/5{% else %}&ndash;{% endif %}</b>
+              <span>{% translate "Highest score" %}</span>
+            </div>
+            <div class="stat">
+              <i class="bi bi-chat-left-quote stat-icon"></i>
+              <b>{{ movie.review_count }}</b>
+              <span>{% blocktranslate trimmed count counter=movie.review_count %}Review{% plural %}Reviews{% endblocktranslate %}</span>
+            </div>
+            <div class="stat">
+              <i class="bi bi-calendar3 stat-icon"></i>
+              <b>{{ movie.release_year }}</b>
+              <span>{% translate "Release year" %}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-cast">
+          <h3 class="label">{% translate "Cast" %}</h3>
+          {% for actor in cast %}
+            <a class="cast-row" href="{% url 'actors:detail' actor.id %}">
+              <img src="{{ actor.avatar.url }}" alt="">
+              <span class="cast-name">{{ actor.name }}<small>{% blocktranslate trimmed count movie_count=actor.movie_count %}{{ movie_count }} movie on ClassicCinema{% plural %}{{ movie_count }} movies on ClassicCinema{% endblocktranslate %}</small></span>
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          {% empty %}
+            <p class="muted">{% translate "No cast added yet." %}</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-side">
+      {# The featured image is the main image of the movie #}
+      <a class="side-card side-poster" href="#poster" title="{% translate 'Open the image' %}">
+        <img src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} featured image{% endblocktranslate %}">
+      </a>
+      {% if gallery_first %}
+        <a class="side-card side-gallery" href="#gallery">
+          <img src="{{ gallery_first.image.url }}" alt="">
+          <span class="photos-pill"><i class="bi bi-images"></i> {% blocktranslate trimmed count gallery_count=gallery_count %}{{ gallery_count }} photo{% plural %}{{ gallery_count }} photos{% endblocktranslate %} <i class="bi bi-arrow-right-circle-fill"></i></span>
+        </a>
+      {% endif %}
+    </aside>
+  </div>
+</section>

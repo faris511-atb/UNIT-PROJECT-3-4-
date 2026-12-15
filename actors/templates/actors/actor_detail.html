@@ -1,0 +1,45 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ actor.name }}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block content %}
+<section class="hero actor-hero">
+  <div class="hero-bg blurred" style="background-image: url('{{ actor.avatar.url }}');"></div>
+  <div class="hero-shade"></div>
+
+  <div class="container actor-hero-grid">
+    <img class="actor-avatar" src="{{ actor.avatar.url }}" alt="{{ actor.name }}">
+    <div>
+      <p class="eyebrow"><i class="bi bi-person-badge"></i> {% translate "Actor" %}</p>
+      <h1 class="hero-title">{{ actor.name }}</h1>
+      <div class="tags">
+        <span class="pill pill-white">{% blocktranslate trimmed count movies=movies|length %}{{ movies }} movie{% plural %}{{ movies }} movies{% endblocktranslate %}</span>
+        {% for movie in movies|slice:":3" %}<a class="tag" href="{% url 'movies:detail' movie.id %}">{{ movie.title }}</a>{% endfor %}
+      </div>
+      <h3 class="label">{% translate "Bio" %}</h3>
+      <p class="bio">{{ actor.bio|linebreaksbr }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  {# The other side of the ManyToMany: the movies this actor appears in #}
+  <section class="section">
+    <div class="section-head">
+      <h2>{% blocktranslate trimmed with name=actor.name %}Movies with {{ name }}{% endblocktranslate %}</h2>
+      <a class="view-all" href="{% url 'actors:all' %}">{% translate "All actors" %} <i class="bi bi-arrow-right-circle-fill"></i></a>
+    </div>
+    {% if movies %}
+      <div class="movie-grid">
+        {% for movie in movies %}
+          {% include "movies/partials/movie_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% blocktranslate trimmed with name=actor.name %}{{ name }} is not in any movie yet. Add them to a cast from Edit Movie.{% endblocktranslate %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
