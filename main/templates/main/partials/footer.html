@@ -1,0 +1,13 @@
+{% load i18n %}<footer class="footer">
+  <div class="footer-film" aria-hidden="true"></div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      {% include "main/partials/logo.html" with id="foot" %}
+      <p>{% translate "Movie tickets in Riyadh. Sit in your seat in 3D before you book, then add popcorn on the way in." %}</p>
+    </div>
+  </div>
+  <div class="container footer-credit">
+    <span>{% translate "&copy; ClassicCinema, Riyadh" %}</span>
+    <span>{% translate "A student project built with Django" %}</span>
+  </div>
+</footer>

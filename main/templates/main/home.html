@@ -1,0 +1,23 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Book Movie Tickets in Riyadh" %}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block content %}
+  {# ------------------------------------------------------------------ the big screen #}
+  <section class="theater">
+    <div class="theater-curtain left" aria-hidden="true"></div>
+    <div class="theater-curtain right" aria-hidden="true"></div>
+    <div class="house-lights" aria-hidden="true"></div>
+
+    <div class="container theater-inner">
+      <div class="screen screen-empty">
+        <div class="screen-copy">
+          <h1 class="screen-title">{% translate "The screen is waiting" %}</h1>
+          <p>{% translate "Add a movie and its showtimes to light it up." %}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

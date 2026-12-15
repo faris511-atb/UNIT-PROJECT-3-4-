@@ -1,0 +1,14 @@
+{% load i18n %}{% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+<header class="nav">
+  <div class="container nav-inner">
+    {% include "main/partials/logo.html" with id="nav" %}
+
+    {# The menus open with CSS only (:hover and :focus-within) #}
+    <nav class="menu" aria-label="{% translate 'Main' %}">
+      <a class="menu-link {% if app == 'main' %}active{% endif %}" href="{% url 'main:home' %}">{% translate "Home" %}</a>
+
+    </nav>
+
+  </div>
+</header>
+{% endwith %}

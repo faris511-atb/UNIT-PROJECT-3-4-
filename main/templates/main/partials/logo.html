@@ -1,0 +1,20 @@
+{% load i18n %}{# The ClassicCinema logo: two seat backs and the projector beam between them, like a classic movie theater #}
+<a class="brand" href="{% url 'main:home' %}" aria-label="{% translate 'ClassicCinema home' %}">
+  <svg class="brand-mark" viewBox="0 0 48 40" aria-hidden="true">
+    <defs>
+      <linearGradient id="beam{{ id|default:'n' }}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff4dc"/>
+        <stop offset="1" stop-color="#f2c063" stop-opacity=".15"/>
+      </linearGradient>
+      <linearGradient id="seat{{ id|default:'n' }}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f2c063"/>
+        <stop offset="1" stop-color="#c9822a"/>
+      </linearGradient>
+    </defs>
+    <path class="brand-beam" d="M18 5h12l-6 19z" fill="url(#beam{{ id|default:'n' }})"/>
+    <path d="M3 30V12a7 7 0 0 1 14 0v18z" fill="url(#seat{{ id|default:'n' }})"/>
+    <path d="M31 30V12a7 7 0 0 1 14 0v18z" fill="url(#seat{{ id|default:'n' }})"/>
+    <rect x="1" y="30" width="46" height="5" rx="2.5" fill="#9b1b3d"/>
+  </svg>
+  <span class="brand-name">ClassicCinema</span>
+</a>

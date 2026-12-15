@@ -1,0 +1,29 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% translate "Discover Movies" %}{% endblock %} | ClassicCinema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  {% comment %}CSS library: Bootstrap 5 utilities (spacing, flex, display, text, visually-hidden), served from the jsDelivr CDN.
+     Only the utilities: no reset or components, so the cinema design is not changed.{% endcomment %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap-utilities.min.css" integrity="sha384-YKnnswsV9pw6soIWPogJzHmFOqTz2Dbiizp2qvj3609U9zb/CBQ1ZEL8Qlg0SVTE" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'main/css/style.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'main/css/theme.css' %}?v=6">
+  <link rel="icon" href="{% static 'main/images/favicon.svg' %}" type="image/svg+xml">
+  <meta name="theme-color" content="#140a15">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "main/partials/nav.html" %}
+  {% include "main/partials/messages.html" %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  {% include "main/partials/footer.html" %}
+</body>
+</html>
