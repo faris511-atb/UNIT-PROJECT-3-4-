@@ -5,6 +5,11 @@
       {% include "main/partials/logo.html" with id="foot" %}
       <p>{% translate "Movie tickets in Riyadh. Sit in your seat in 3D before you book, then add popcorn on the way in." %}</p>
     </div>
+    <nav class="footer-col" aria-label="{% translate 'Movies' %}">
+      <h3>{% translate "Movies" %}</h3>
+      <a href="{% url 'movies:all' %}">{% translate "All movies" %}</a>
+      <a href="{% url 'actors:all' %}">{% translate "Actors" %}</a>
+    </nav>
   </div>
   <div class="container footer-credit">
     <span>{% translate "&copy; ClassicCinema, Riyadh" %}</span>

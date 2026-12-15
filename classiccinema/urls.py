@@ -8,6 +8,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("main.urls")),
     path("movies/", include("movies.urls")),
+    path("actors/", include("actors.urls")),
 ]
 
 # While developing, Django serves the uploaded images from MEDIA_ROOT

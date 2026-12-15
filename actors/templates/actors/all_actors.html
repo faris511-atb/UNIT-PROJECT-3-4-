@@ -1,0 +1,49 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "All Actors" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">{% translate "Browse" %}</p>
+      <h1>{% translate "All Actors" %}</h1>
+    </div>
+  </div>
+
+  {# Search by name: GET, so the text stays in the box after searching #}
+  <form class="filter-bar" method="get" action="{% url 'actors:all' %}">
+    <div class="filter-field filter-search">
+      <i class="bi bi-search"></i>
+      {{ form.q }}
+    </div>
+    <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-search"></i></span> {% translate "Search" %}</button>
+    <a class="btn btn-dark" href="{% url 'actors:all' %}"><span class="btn-icon"><i class="bi bi-arrow-counterclockwise"></i></span> {% translate "Reset" %}</a>
+  </form>
+
+  <p class="results-note">
+    {% if q %}
+      {% translate "Found" %} <b>{{ page_obj.paginator.count }}</b> {% blocktranslate trimmed count counter=page_obj.paginator.count %}actor with “{% plural %}actors with “{% endblocktranslate %}<b>{{ q }}</b>{% translate "” in the name" %}
+    {% else %}
+      <b>{{ page_obj.paginator.count }}</b> {% blocktranslate trimmed count counter=page_obj.paginator.count %}actor on ClassicCinema{% plural %}actors on ClassicCinema{% endblocktranslate %}
+    {% endif %}
+  </p>
+
+  {% if page_obj %}
+    <div class="actor-grid">
+      {% for actor in page_obj %}
+        {% include "actors/partials/actor_card.html" %}
+      {% endfor %}
+    </div>
+    {% include "main/partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-person-video2"></i>
+      <h2>{% blocktranslate trimmed with q=q %}No actors match “{{ q }}”{% endblocktranslate %}</h2>
+      <p>{% translate "Check the spelling or try a shorter part of the name." %}</p>
+      <a class="btn btn-dark" href="{% url 'actors:all' %}"><span class="btn-icon"><i class="bi bi-arrow-counterclockwise"></i></span> {% translate "Show all actors" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

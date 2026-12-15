@@ -19,6 +19,13 @@
           </div>
         </div>
       </div>
+
+      <div class="dropdown">
+        <a class="menu-link {% if app == 'actors' %}active{% endif %}" href="{% url 'actors:all' %}">{% translate "Actors" %} <i class="bi bi-chevron-down caret"></i></a>
+        <div class="dropdown-menu">
+          <a href="{% url 'actors:all' %}"><i class="bi bi-people"></i> {% translate "All actors" %}</a>
+        </div>
+      </div>
     </nav>
 
     <form class="nav-search" action="{% url 'movies:all' %}" method="get" role="search">

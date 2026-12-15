@@ -51,10 +51,11 @@ Needs: movie (with avg_score, max_score and review_count), cast (actors with mov
         <div class="hero-cast">
           <h3 class="label">{% translate "Cast" %}</h3>
           {% for actor in cast %}
-            <div class="cast-row">
+            <a class="cast-row" href="{% url 'actors:detail' actor.id %}">
               <img src="{{ actor.avatar.url }}" alt="">
               <span class="cast-name">{{ actor.name }}<small>{% blocktranslate trimmed count movie_count=actor.movie_count %}{{ movie_count }} movie on ClassicCinema{% plural %}{{ movie_count }} movies on ClassicCinema{% endblocktranslate %}</small></span>
-            </div>
+              <i class="bi bi-chevron-right"></i>
+            </a>
           {% empty %}
             <p class="muted">{% translate "No cast added yet." %}</p>
           {% endfor %}
