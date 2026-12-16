@@ -21,4 +21,18 @@
     <time datetime="{{ review.created_at|date:'c' }}">{% blocktranslate trimmed with created_at=review.created_at|timesince %}{{ created_at }} ago{% endblocktranslate %}</time>
   </div>
   <p>{{ review.text|linebreaksbr }}</p>
+
+  {# The author can edit and delete their review; Moderators can do it on any review (perms) #}
+  {% if user.is_authenticated %}
+    {% if review.user_id == user.id or perms.movies.change_review or perms.movies.delete_review %}
+      <div class="review-actions">
+        {% if review.user_id == user.id or perms.movies.change_review %}
+          <a class="edit-link" href="{% url 'movies:review_edit' review.id %}?next={{ request.get_full_path|urlencode }}"><i class="bi bi-pencil"></i> {% translate "Edit" %}</a>
+        {% endif %}
+        {% if review.user_id == user.id or perms.movies.delete_review %}
+          <a class="edit-link danger" href="{% url 'movies:review_delete' review.id %}?next={{ request.get_full_path|urlencode }}"><i class="bi bi-trash3"></i> {% translate "Delete" %}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
 </article>

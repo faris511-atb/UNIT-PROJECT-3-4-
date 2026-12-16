@@ -15,4 +15,5 @@ urlpatterns = [
     path("favorites/<int:movie_id>/toggle/", views.toggle_favorite, name="toggle_favorite"),
     path("bookmarks/", views.bookmarks, name="bookmarks"),
     path("bookmarks/<int:movie_id>/toggle/", views.toggle_bookmark, name="toggle_bookmark"),
+    path("reviews/", views.my_reviews, name="my_reviews"),
 ]

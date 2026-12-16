@@ -1,6 +1,6 @@
 {% load i18n %}{% comment %}
 The big header of the Movie Details page (the design's main section).
-Needs: movie (with avg_score, max_score, review_count and favorite_count), is_favorite, is_bookmarked, cast (actors with movie_count), gallery_first, gallery_count
+Needs: movie (with avg_score, max_score, review_count and favorite_count), is_favorite, is_bookmarked, my_review, cast (actors with movie_count), gallery_first, gallery_count
 {% endcomment %}
 <section class="hero">
   {# The background: the first gallery image, or the featured image when the gallery is empty #}
@@ -21,6 +21,7 @@ Needs: movie (with avg_score, max_score, review_count and favorite_count), is_fa
         {% if movie.has_trailer %}
           <a class="btn btn-dark" href="#trailer" data-play-trailer><span class="btn-icon"><i class="bi bi-play-fill"></i></span> {% translate "Watch Trailer" %}</a>
         {% endif %}
+        <a class="btn btn-dark" href="#review-form"><span class="btn-icon"><i class="bi bi-star-fill"></i></span> {% if my_review %}{% translate "Edit your review" %}{% else %}{% translate "Write a Review" %}{% endif %}</a>
 
         {# Favorites and bookmarks: POST forms with the CSRF token (logged-in users) #}
         {% if user.is_authenticated %}

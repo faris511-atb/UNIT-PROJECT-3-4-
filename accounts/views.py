@@ -1,4 +1,4 @@
-"""Sign up, log in / log out, the profile (view + update), favorites and bookmarks."""
+"""Sign up, log in / log out, the profile (view + update), favorites, bookmarks and the user's reviews."""
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -158,3 +158,11 @@ def toggle_bookmark(request: HttpRequest, movie_id: int) -> HttpResponse:
 
 def movie_url(movie) -> str:
     return reverse("movies:detail", args=[movie.id])
+
+
+# ---------------------------------------------------------------- the user's reviews
+@login_required
+def my_reviews(request: HttpRequest) -> HttpResponse:
+    reviews = Review.objects.filter(user=request.user).select_related("movie")
+    stats = reviews.aggregate(total=Count("id"), average=Avg("score"), highest=Max("score"))
+    return render(request, "accounts/my_reviews.html", {"page_obj": paginate(request, reviews), "stats": stats})

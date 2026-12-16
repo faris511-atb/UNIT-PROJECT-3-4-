@@ -29,7 +29,7 @@
   <div class="stat-tiles">
     <a class="card stat-tile" href="{% url 'accounts:favorites' %}"><b>{{ counts.favorites }}</b><span><i class="bi bi-heart-fill"></i> {% translate "Favorites" %}</span></a>
     <a class="card stat-tile" href="{% url 'accounts:bookmarks' %}"><b>{{ counts.bookmarks }}</b><span><i class="bi bi-bookmark-fill"></i> {% translate "Watch later" %}</span></a>
-    <div class="card stat-tile"><b>{{ review_stats.total }}</b><span><i class="bi bi-chat-left-quote-fill"></i> {% translate "Reviews" %}</span></div>
+    <a class="card stat-tile" href="{% url 'accounts:my_reviews' %}"><b>{{ review_stats.total }}</b><span><i class="bi bi-chat-left-quote-fill"></i> {% translate "Reviews" %}</span></a>
     <div class="card stat-tile"><b>{{ review_stats.average|floatformat:1|default:"-" }}</b><span>{% translate "Your average score" %}</span></div>
     <div class="card stat-tile"><b>{{ review_stats.highest|default:"-" }}</b><span>{% translate "Your highest score" %}</span></div>
   </div>
@@ -52,7 +52,7 @@
 
   {% if recent_reviews %}
     <section class="section-tight">
-      <div class="section-head"><h2>{% translate "Your latest reviews" %}</h2></div>
+      <div class="section-head"><h2>{% translate "Your latest reviews" %}</h2><a class="view-all" href="{% url 'accounts:my_reviews' %}">{% translate "All reviews" %} <i class="bi bi-arrow-right-circle-fill"></i></a></div>
       <div class="review-grid">{% for review in recent_reviews %}{% include "movies/partials/review_card.html" with show_movie=True %}{% endfor %}</div>
     </section>
   {% endif %}

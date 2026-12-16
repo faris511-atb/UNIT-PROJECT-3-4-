@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Delete review" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="card confirm-card">
+    <img class="confirm-img" src="{{ review.movie.featured_image.url }}" alt="">
+    <div>
+      <p class="eyebrow danger"><i class="bi bi-exclamation-triangle-fill"></i> {% translate "Delete Review" %}</p>
+      <h1>{% blocktranslate trimmed with title=review.movie.title %}Delete this review of “{{ title }}”?{% endblocktranslate %}</h1>
+      <p>{% blocktranslate trimmed with score=review.score %}{{ score }}/5 by{% endblocktranslate %} <b>{{ review.author_name }}</b>: “{{ review.text|truncatechars:140 }}”</p>
+      <p class="muted">{% translate "You can't undo this." %}</p>
+      <form method="post" action="{% url 'movies:review_delete' review.id %}" class="form-actions">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-red" type="submit"><span class="btn-icon"><i class="bi bi-trash3"></i></span> {% translate "Yes, delete" %}</button>
+        <a class="btn btn-dark" href="{% url 'movies:detail' review.movie.id %}#reviews"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
