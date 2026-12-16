@@ -39,6 +39,37 @@
             aria-label="{% if theme == 'light' %}{% translate "Switch to dark mode" %}{% else %}{% translate "Switch to light mode" %}{% endif %}" title="{% translate 'Light / dark mode' %}">
       <i class="bi bi-moon-stars-fill" aria-hidden="true"></i><i class="bi bi-sun-fill" aria-hidden="true"></i>
     </button>
+
+    {# The account menu: what it shows depends on the user and their permissions (perms) #}
+    {% if user.is_authenticated %}
+      <div class="dropdown account-menu">
+        <a class="account-btn {% if app == 'accounts' %}active{% endif %}" href="{% url 'accounts:profile' %}" aria-label="{% translate 'My account' %}">
+          {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">{% else %}<span class="account-initials">{{ user.profile.initials|default:"?" }}</span>{% endif %}
+          <i class="bi bi-chevron-down caret"></i>
+        </a>
+        <div class="dropdown-menu dropdown-right">
+          <span class="dropdown-label">{% blocktranslate trimmed with first_name=user.first_name|default:user.username %}Hi, {{ first_name }}{% endblocktranslate %}</span>
+          <a href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle"></i> {% translate "My profile" %}</a>
+          <a href="{% url 'accounts:favorites' %}"><i class="bi bi-heart"></i> {% translate "Favorites" %}</a>
+          <a href="{% url 'accounts:bookmarks' %}"><i class="bi bi-bookmark"></i> {% translate "Watch later" %}</a>
+          <a href="{% url 'accounts:my_reviews' %}"><i class="bi bi-chat-left-quote"></i> {% translate "My reviews" %}</a>
+          {% if user.is_staff %}
+            <span class="dropdown-label">{% translate "Staff" %}</span>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="bi bi-speedometer2"></i> {% translate "Admin panel" %}</a>{% endif %}
+          {% endif %}
+          {# Log out is a POST form with the CSRF token #}
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-button"><i class="bi bi-box-arrow-right"></i> {% translate "Log out" %}</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="auth-links">
+        <a class="menu-link" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Log in" %}</a>
+        <a class="btn btn-yellow btn-sm" href="{% url 'accounts:register' %}">{% translate "Sign up" %}</a>
+      </div>
+    {% endif %}
   </div>
 </header>
 {% endwith %}

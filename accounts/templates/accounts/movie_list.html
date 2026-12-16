@@ -1,0 +1,43 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% comment %}
+My Favorites and Watch Later use this page. Needs: page_obj, kind ("favorites" / "bookmarks"), title, icon, empty.
+{% endcomment %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'accounts:profile' %}"><i class="bi bi-arrow-left"></i> {% translate "My profile" %}</a>
+      <h1><i class="bi {{ icon }} title-icon"></i> {{ title }}</h1>
+    </div>
+    <p class="muted">{% blocktranslate trimmed count number=page_obj.paginator.count %}{{ number }} movie{% plural %}{{ number }} movies{% endblocktranslate %}</p>
+  </div>
+
+  {% if page_obj %}
+    <div class="movie-grid">
+      {% for movie in page_obj %}
+        <div class="saved-card">
+          {% include "movies/partials/movie_card.html" %}
+          <form method="post" action="{% if kind == 'favorites' %}{% url 'accounts:toggle_favorite' movie.id %}{% else %}{% url 'accounts:toggle_bookmark' movie.id %}{% endif %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="edit-link danger" type="submit"><i class="bi bi-x-circle"></i> {% translate "Remove" %}</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+    {% include "main/partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state">
+      <i class="bi {{ icon }}"></i>
+      <h2>{% translate "Nothing here yet" %}</h2>
+      <p>{{ empty }}</p>
+      <a class="btn btn-yellow" href="{% url 'movies:all' %}"><span class="btn-icon"><i class="bi bi-film"></i></span> {% translate "Browse movies" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

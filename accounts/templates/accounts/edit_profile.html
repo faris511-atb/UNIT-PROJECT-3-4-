@@ -1,0 +1,56 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Edit profile" %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'accounts:profile' %}"><i class="bi bi-arrow-left"></i> {% translate "Back to my profile" %}</a>
+      <h1>{% translate "Edit Profile" %}</h1>
+    </div>
+  </div>
+
+  {# Two ModelForms in one <form>: the User (name, email) and the Profile (photo, bio...). multipart for the photo #}
+  <form class="card form-card" method="post" enctype="multipart/form-data" action="{% url 'accounts:edit_profile' %}">
+    {% csrf_token %}
+    <div class="form-cols">
+      <div>
+        <div class="form-row form-row-2">
+          {% include "main/partials/field.html" with field=user_form.first_name %}
+          {% include "main/partials/field.html" with field=user_form.last_name %}
+        </div>
+        {% include "main/partials/field.html" with field=user_form.email %}
+        <div class="form-row form-row-2">
+          {% include "main/partials/field.html" with field=profile_form.phone %}
+          {% include "main/partials/field.html" with field=profile_form.favorite_category %}
+        </div>
+        {% include "main/partials/field.html" with field=profile_form.bio %}
+      </div>
+
+      <div class="field image-field {% if profile_form.avatar.errors %}has-error{% endif %}">
+        <label for="{{ profile_form.avatar.id_for_label }}">{{ profile_form.avatar.label }}</label>
+        {% if profile.avatar %}
+          <img class="image-preview avatar-preview" src="{{ profile.avatar.url }}" alt="{% translate 'Current photo' %}">
+          <p class="help">{% translate "Current photo. Choose a new file to replace it (up to 5 MB)." %}</p>
+        {% else %}
+          <div class="image-placeholder round"><i class="bi bi-person"></i><span>{% translate "Profile photo" %}</span></div>
+        {% endif %}
+        {{ profile_form.avatar }}
+        {% for error in profile_form.avatar.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+        {% if profile.avatar %}
+          <button class="edit-link danger" type="submit" form="remove-photo"><i class="bi bi-trash3"></i> {% translate "Remove photo" %}</button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% translate "Save Changes" %}</button>
+      <a class="btn btn-dark" href="{% url 'accounts:profile' %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+  {# A separate POST form (forms can't be inside each other): the button above sends it with form="remove-photo" #}
+  <form id="remove-photo" method="post" action="{% url 'accounts:remove_avatar' %}">{% csrf_token %}</form>
+</div>
+{% endblock %}

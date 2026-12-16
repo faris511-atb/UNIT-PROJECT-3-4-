@@ -1,0 +1,35 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate trimmed with title=review.movie.title %}Edit review - {{ title }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'movies:detail' review.movie.id %}#reviews"><i class="bi bi-arrow-left"></i> {% blocktranslate trimmed with title=review.movie.title %}Back to {{ title }}{% endblocktranslate %}</a>
+      <h1>{% translate "Edit Review" %}</h1>
+      <p class="muted">{% blocktranslate trimmed with author_name=review.author_name %}By {{ author_name }}{% endblocktranslate %}{% if review.user_id != user.id %} {% translate "&middot; you are editing as a moderator" %}{% endif %}</p>
+    </div>
+  </div>
+
+  <form class="card form-card" method="post" action="{% url 'movies:review_edit' review.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field {% if form.score.errors %}has-error{% endif %}">
+      <span class="label-text">{{ form.score.label }}</span>
+      <div class="score-options">
+        {% for radio in form.score %}
+          <label class="score-option" title="{{ radio.choice_label }}">{{ radio.tag }}<span><i class="bi bi-star-fill"></i> {{ radio.data.value }}</span></label>
+        {% endfor %}
+      </div>
+      {% for error in form.score.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+    </div>
+    {% include "main/partials/field.html" with field=form.text %}
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% translate "Save Review" %}</button>
+      <a class="btn btn-dark" href="{% url 'movies:detail' review.movie.id %}#reviews"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

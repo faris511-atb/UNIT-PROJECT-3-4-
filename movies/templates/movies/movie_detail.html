@@ -124,6 +124,39 @@
           {% endfor %}
           {% include "main/partials/pagination.html" with page_obj=reviews_page param="reviews" anchor="#reviews" %}
         </div>
+
+        {% if user.is_authenticated %}
+          {# The review form: POST to this same page, with the CSRF token. Posting again edits your review. #}
+          <form class="card review-form" id="review-form" method="post" action="{% url 'movies:detail' movie.id %}#review-form">
+            {% csrf_token %}
+            <h3>{% if my_review %}{% translate "Edit your review" %}{% else %}{% translate "Write a Review" %}{% endif %}</h3>
+            <p class="muted small">{% translate "Posting as" %} <b>{{ user.get_full_name|default:user.username }}</b>{% if my_review %} {% translate "&middot; one review per movie, you can change it any time" %}{% endif %}</p>
+            <div class="field {% if review_form.score.errors %}has-error{% endif %}">
+              <span class="label-text">{{ review_form.score.label }}</span>
+              <div class="score-options">
+                {% for radio in review_form.score %}
+                  <label class="score-option" title="{{ radio.choice_label }}">
+                    {{ radio.tag }}
+                    <span><i class="bi bi-star-fill"></i> {{ radio.data.value }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              <p class="help">{% translate "1 = Bad &middot; 3 = Good &middot; 5 = Excellent" %}</p>
+              {% for error in review_form.score.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+            </div>
+            {% include "main/partials/field.html" with field=review_form.text %}
+            <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-send-fill"></i></span> {% if my_review %}{% translate "Update Review" %}{% else %}{% translate "Post Review" %}{% endif %}</button>
+          </form>
+        {% else %}
+          <div class="card review-form" id="review-form">
+            <h3>{% translate "Write a Review" %}</h3>
+            <p class="muted">{% blocktranslate trimmed with title=movie.title %}Log in to rate {{ title }} and share what you thought.{% endblocktranslate %}</p>
+            <div class="actions">
+              <a class="btn btn-yellow" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}%23review-form"><span class="btn-icon"><i class="bi bi-box-arrow-in-right"></i></span> {% translate "Log in" %}</a>
+              <a class="btn btn-dark" href="{% url 'accounts:register' %}?next={{ request.path|urlencode }}%23review-form"><span class="btn-icon"><i class="bi bi-person-plus"></i></span> {% translate "Sign up" %}</a>
+            </div>
+          </div>
+        {% endif %}
       </div>
     </section>
 

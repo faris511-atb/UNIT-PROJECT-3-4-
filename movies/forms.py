@@ -5,7 +5,7 @@ from datetime import date
 from django import forms
 
 from main.validators import check_image_size
-from movies.models import FIRST_FILM_YEAR, GALLERY_MAX_IMAGES, Movie
+from movies.models import FIRST_FILM_YEAR, GALLERY_MAX_IMAGES, Movie, Review
 from django.utils.translation import gettext_lazy as _
 
 TRAILER_MAX_MB = 200
@@ -16,7 +16,7 @@ class MovieFilterForm(forms.Form):
     Many categories and age ratings can be ticked together: ?category=action&category=scifi"""
 
     SORTS = [("newest", _("Newest first")), ("top", _("Top rated")), ("highest", _("Highest single score")),
-             ("reviews", _("Most reviewed")), ("title", _("Title A-Z"))]
+             ("reviews", _("Most reviewed")), ("favorites", _("Most favorited")), ("title", _("Title A-Z"))]
     MIN_SCORES = [("", _("Any score")), ("3", _("3+ stars")), ("4", _("4+ stars")), ("4.5", _("4.5+ stars"))]
 
     q = forms.CharField(required=False, max_length=150, label=_("Title"),
@@ -151,3 +151,25 @@ class GalleryForm(forms.Form):
             raise forms.ValidationError(
                 f"A gallery holds up to {GALLERY_MAX_IMAGES} images. You can add {free} more.")
         return images
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["score", "text"]       # the movie is set in the view
+        labels = {"score": "Your Score", "text": "Your Review"}
+        widgets = {
+            "score": forms.RadioSelect,
+            "text": forms.Textarea(attrs={"rows": 4, "placeholder": _("What did you think of the movie?")}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Without the empty "---------" choice: the visitor must pick a score
+        self.fields["score"].choices = Review.Score.choices
+
+    def clean_text(self) -> str:
+        text = self.cleaned_data["text"].strip()
+        if len(text) < 10:
+            raise forms.ValidationError(_("The review must be at least 10 characters."))
+        return text

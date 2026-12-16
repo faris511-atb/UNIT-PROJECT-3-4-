@@ -1,5 +1,6 @@
 import re
 
+from django.conf import settings
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -85,18 +86,36 @@ class Review(models.Model):
         FIVE = 5, _("5 - Excellent")
 
     movie = models.ForeignKey(Movie, on_delete=models.CASCADE, related_name="reviews")
+    # ForeignKey: the user who wrote it (user.reviews.all()). Empty for the old sample reviews.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews",
+                             null=True, blank=True)
     text = models.TextField()
     score = models.PositiveSmallIntegerField(
         choices=Score.choices, validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]      # the newest reviews first
+        constraints = [
+            # One review per user for each movie (they can edit it). The old reviews without a user are not counted.
+            models.UniqueConstraint(fields=["movie", "user"], condition=models.Q(user__isnull=False),
+                                    name="one_review_per_user_movie"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.movie.title} - {self.score}/5"
 
     @property
     def author_name(self) -> str:
-        return "Guest"
+        if self.user_id is None:
+            return "Guest"
+        return self.user.get_full_name() or self.user.username
+
+    def can_edit(self, user) -> bool:
+        """The author, or anyone with the change permission (Moderators)."""
+        return user.is_authenticated and (self.user_id == user.id or user.has_perm("movies.change_review"))
+
+    def can_delete(self, user) -> bool:
+        return user.is_authenticated and (self.user_id == user.id or user.has_perm("movies.delete_review"))

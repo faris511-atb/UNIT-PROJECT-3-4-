@@ -1,0 +1,60 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "My profile" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <section class="card profile-head">
+    {% if profile.avatar %}
+      <img class="profile-avatar" src="{{ profile.avatar.url }}" alt="{{ profile.display_name }}">
+    {% else %}
+      <span class="profile-avatar initials">{{ profile.initials }}</span>
+    {% endif %}
+    <div class="profile-info">
+      <p class="eyebrow">@{{ user.username }}{% if user.is_superuser %} &middot; <span class="pill pill-white">{% translate "Admin" %}</span>{% endif %}</p>
+      <h1>{{ profile.display_name }}</h1>
+      {% if profile.bio %}<p>{{ profile.bio|linebreaksbr }}</p>{% else %}<p class="muted">{% translate "No bio yet." %}</p>{% endif %}
+      <p class="muted small">
+        <i class="bi bi-envelope"></i> {{ user.email|default:"No email" }}
+        {% if profile.phone %} &middot; <i class="bi bi-phone"></i> {{ profile.phone }}{% endif %}
+        {% if profile.favorite_category %} &middot; <i class="bi bi-film"></i> {% blocktranslate trimmed with get_favorite_category_display=profile.get_favorite_category_display %}Loves {{ get_favorite_category_display }}{% endblocktranslate %}{% endif %}
+        {% blocktranslate trimmed with date_joined=user.date_joined|date:"M Y" %}&middot; Member since {{ date_joined }}{% endblocktranslate %}
+      </p>
+    </div>
+    <a class="btn btn-yellow" href="{% url 'accounts:edit_profile' %}"><span class="btn-icon"><i class="bi bi-pencil"></i></span> {% translate "Edit profile" %}</a>
+  </section>
+
+  {# Aggregation: Count, Avg and Max of the user's reviews #}
+  <div class="stat-tiles">
+    <a class="card stat-tile" href="{% url 'accounts:favorites' %}"><b>{{ counts.favorites }}</b><span><i class="bi bi-heart-fill"></i> {% translate "Favorites" %}</span></a>
+    <a class="card stat-tile" href="{% url 'accounts:bookmarks' %}"><b>{{ counts.bookmarks }}</b><span><i class="bi bi-bookmark-fill"></i> {% translate "Watch later" %}</span></a>
+    <a class="card stat-tile" href="{% url 'accounts:my_reviews' %}"><b>{{ review_stats.total }}</b><span><i class="bi bi-chat-left-quote-fill"></i> {% translate "Reviews" %}</span></a>
+    <div class="card stat-tile"><b>{{ review_stats.average|floatformat:1|default:"-" }}</b><span>{% translate "Your average score" %}</span></div>
+    <div class="card stat-tile"><b>{{ review_stats.highest|default:"-" }}</b><span>{% translate "Your highest score" %}</span></div>
+  </div>
+
+  <section class="section-tight">
+    <div class="section-head"><h2>{% translate "Favorites" %}</h2><a class="view-all" href="{% url 'accounts:favorites' %}">{% translate "View all" %} <i class="bi bi-arrow-right-circle-fill"></i></a></div>
+    {% if favorites %}
+      <div class="movie-grid">{% for movie in favorites %}{% include "movies/partials/movie_card.html" %}{% endfor %}</div>
+    {% else %}
+      <p class="empty">{% translate "No favorites yet. Tap" %} <i class="bi bi-heart"></i> {% translate "on a movie to add it." %}</p>
+    {% endif %}
+  </section>
+
+  {% if suggestions %}
+    <section class="section-tight">
+      <div class="section-head"><h2>{% blocktranslate trimmed with get_favorite_category_display=profile.get_favorite_category_display %}More {{ get_favorite_category_display }} for you{% endblocktranslate %}</h2></div>
+      <div class="movie-grid">{% for movie in suggestions %}{% include "movies/partials/movie_card.html" %}{% endfor %}</div>
+    </section>
+  {% endif %}
+
+  {% if recent_reviews %}
+    <section class="section-tight">
+      <div class="section-head"><h2>{% translate "Your latest reviews" %}</h2><a class="view-all" href="{% url 'accounts:my_reviews' %}">{% translate "All reviews" %} <i class="bi bi-arrow-right-circle-fill"></i></a></div>
+      <div class="review-grid">{% for review in recent_reviews %}{% include "movies/partials/review_card.html" with show_movie=True %}{% endfor %}</div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

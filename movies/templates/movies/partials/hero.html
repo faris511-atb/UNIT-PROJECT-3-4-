@@ -1,6 +1,6 @@
 {% load i18n %}{% comment %}
 The big header of the Movie Details page (the design's main section).
-Needs: movie (with avg_score, max_score and review_count), cast (actors with movie_count), gallery_first, gallery_count
+Needs: movie (with avg_score, max_score, review_count and favorite_count), is_favorite, is_bookmarked, my_review, cast (actors with movie_count), gallery_first, gallery_count
 {% endcomment %}
 <section class="hero">
   {# The background: the first gallery image, or the featured image when the gallery is empty #}
@@ -20,6 +20,27 @@ Needs: movie (with avg_score, max_score and review_count), cast (actors with mov
       <div class="actions">
         {% if movie.has_trailer %}
           <a class="btn btn-dark" href="#trailer" data-play-trailer><span class="btn-icon"><i class="bi bi-play-fill"></i></span> {% translate "Watch Trailer" %}</a>
+        {% endif %}
+        <a class="btn btn-dark" href="#review-form"><span class="btn-icon"><i class="bi bi-star-fill"></i></span> {% if my_review %}{% translate "Edit your review" %}{% else %}{% translate "Write a Review" %}{% endif %}</a>
+
+        {# Favorites and bookmarks: POST forms with the CSRF token (logged-in users) #}
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:toggle_favorite' movie.id %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-dark icon-toggle {% if is_favorite %}is-on{% endif %}" type="submit" title="{% if is_favorite %}{% translate "Remove from favorites" %}{% else %}{% translate "Add to favorites" %}{% endif %}">
+              <span class="btn-icon"><i class="bi {% if is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}"></i></span> {% if is_favorite %}{% translate "Favorite" %}{% else %}{% translate "Add to favorites" %}{% endif %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'accounts:toggle_bookmark' movie.id %}" class="inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-dark icon-toggle {% if is_bookmarked %}is-on{% endif %}" type="submit" title="{% if is_bookmarked %}{% translate "Remove the bookmark" %}{% else %}{% translate "Watch later" %}{% endif %}">
+              <span class="btn-icon"><i class="bi {% if is_bookmarked %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i></span> {% if is_bookmarked %}{% translate "Bookmarked" %}{% else %}{% translate "Watch later" %}{% endif %}
+            </button>
+          </form>
+        {% else %}
+          <a class="btn btn-dark" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}"><span class="btn-icon"><i class="bi bi-heart"></i></span> {% translate "Log in to save" %}</a>
         {% endif %}
 
         {# Role-based UI: the buttons follow the user's permissions #}
@@ -51,6 +72,11 @@ Needs: movie (with avg_score, max_score and review_count), cast (actors with mov
               <i class="bi bi-chat-left-quote stat-icon"></i>
               <b>{{ movie.review_count }}</b>
               <span>{% blocktranslate trimmed count counter=movie.review_count %}Review{% plural %}Reviews{% endblocktranslate %}</span>
+            </div>
+            <div class="stat">
+              <i class="bi bi-heart stat-icon"></i>
+              <b>{{ movie.favorite_count }}</b>
+              <span>{% blocktranslate trimmed count counter=movie.favorite_count %}Favorite{% plural %}Favorites{% endblocktranslate %}</span>
             </div>
             <div class="stat">
               <i class="bi bi-calendar3 stat-icon"></i>

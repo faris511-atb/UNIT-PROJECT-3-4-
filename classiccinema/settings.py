@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "main",      # home page, base.html, nav + footer, the CSS
     "movies",    # movies, their gallery images and reviews
     "actors",    # actors
+    "accounts",  # sign up, log in, profiles, favorites, bookmarks (keep it last)
 ]
 
 MIDDLEWARE = [
@@ -90,5 +91,12 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# @login_required sends visitors to the admin log in page (until the site has its own accounts)
-LOGIN_URL = "admin:login"
+# Accounts: where @login_required sends visitors, and where to go after logging in / out
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:profile"
+LOGOUT_REDIRECT_URL = "main:home"
+
+# CSRF: every POST form has {% csrf_token %}; the cookie is not readable by JavaScript.
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
