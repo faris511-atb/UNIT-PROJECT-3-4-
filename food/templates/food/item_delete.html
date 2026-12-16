@@ -1,0 +1,22 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% blocktranslate trimmed with name=item.name %}Delete {{ name }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="card confirm-card">
+    <img class="confirm-img food-confirm" src="{{ item.image.url }}" alt="{{ item.name|tr }}">
+    <div>
+      <p class="eyebrow danger"><i class="bi bi-exclamation-triangle-fill"></i> {% if is_offer %}{% translate "Delete deal" %}{% else %}{% translate "Remove from the menu" %}{% endif %}</p>
+      <h1>{% blocktranslate trimmed with name=item.name %}Delete “{{ name }}”?{% endblocktranslate %}</h1>
+      <p class="muted">{% if is_offer %}{% translate "The deal will no longer be offered. Bookings that already used it keep their discount." %}{% else %}{% translate "It will no longer be on the menu. Bookings that already have it keep it on their ticket." %}{% endif %}</p>
+      <form class="form-actions" method="post">
+        {% csrf_token %}
+        <button class="btn btn-red" type="submit"><span class="btn-icon"><i class="bi bi-trash3"></i></span> {% translate "Yes, delete" %}</button>
+        <a class="btn btn-dark" href="{% url 'food:menu' %}{% if is_offer %}#deals{% else %}#item-{{ item.id }}{% endif %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,23 +1,114 @@
 {% extends "main/base.html" %}
-{% load i18n %}
+{% load i18n translate_db %}
 
 {% block title %}{% translate "Book Movie Tickets in Riyadh" %}{% endblock %}
 {% block body_class %}has-hero{% endblock %}
 
 {% block content %}
   {# ------------------------------------------------------------------ the big screen #}
+  {# On load: the house lights dim, the projector beam turns on, then the screen lights up (CSS animation, once) #}
   <section class="theater">
     <div class="theater-curtain left" aria-hidden="true"></div>
     <div class="theater-curtain right" aria-hidden="true"></div>
     <div class="house-lights" aria-hidden="true"></div>
 
     <div class="container theater-inner">
-      <div class="screen screen-empty">
-        <div class="screen-copy">
+        <div class="screen screen-empty">
+          <div class="screen-copy">
           <h1 class="screen-title">{% translate "The screen is waiting" %}</h1>
           <p>{% translate "Add a movie and its showtimes to light it up." %}</p>
+          {% if perms.movies.add_movie %}<a class="btn btn-yellow" href="{% url 'movies:add' %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add a movie" %}</a>{% endif %}
         </div>
       </div>
     </div>
   </section>
+
+  <div class="container">
+    {# ---------------------------------------------------------------- deals: printed like tickets #}
+    {% if offers %}
+      <section class="section" id="deals">
+        <div class="section-head">
+          <h2>{% translate "Deals" %}</h2>
+          <p class="section-note">{% translate "The discount is added by itself at the snacks step." %} <a href="{% url 'food:menu' %}">{% blocktranslate trimmed with menu_count=menu_count %}See all {{ menu_count }} snacks &amp; drinks{% endblocktranslate %}</a></p>
+        </div>
+        <div class="deal-tickets">
+          {% for o in offers %}
+            <article class="deal-ticket">
+              <div class="deal-ticket-img">
+                <img src="{{ o.offer.image.url }}" alt="" loading="lazy">
+                {% if o.offer.badge %}<span class="deal-ticket-tag">{{ o.offer.badge|tr }}</span>{% endif %}
+              </div>
+              <div class="deal-ticket-body">
+                <h3>{{ o.offer.name|tr }}</h3>
+                <p>{{ o.offer.tagline|tr }}</p>
+                <ul class="offer-includes">
+                  {% for part in o.offer.includes %}<li><i class="bi bi-check2"></i> {{ part }}</li>{% endfor %}
+                </ul>
+              </div>
+              <div class="deal-ticket-stub">
+                <span class="stub-off">&minus;{{ o.offer.discount_percent }}%</span>
+                <b>{{ o.price }}</b>
+                <small>{% translate "SAR" %}</small>
+                <s>{% blocktranslate trimmed with full=o.full %}{{ full }} SAR{% endblocktranslate %}</s>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if top_movies %}
+      <section class="section">
+        <div class="section-head">
+          <h2>{% translate "Top rated" %}</h2>
+          <a class="view-all" href="{% url 'movies:all' %}">{% translate "All movies" %} <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="movie-grid">
+          {% for movie in top_movies %}
+            {% include "movies/partials/movie_card.html" %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if categories %}
+      <section class="section">
+        <div class="section-head"><h2>{% translate "Browse by category" %}</h2></div>
+        <div class="category-chips">
+          {% for value, label, total in categories %}
+            <a class="category-chip" href="{% url 'movies:all' %}?category={{ value }}">{{ label }} <span>{{ total }}</span></a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="section">
+      <div class="section-head">
+        <h2>{% translate "Top actors" %}</h2>
+        <a class="view-all" href="{% url 'actors:all' %}">{% translate "All actors" %} <i class="bi bi-arrow-right"></i></a>
+      </div>
+      {% if top_actors %}
+        <div class="actor-grid">
+          {% for actor in top_actors %}
+            {% include "actors/partials/actor_card.html" %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">{% translate "No actors in movies yet." %}</p>
+      {% endif %}
+    </section>
+
+    <section class="section" id="latest-reviews">
+      <div class="section-head"><h2>{% translate "Latest reviews" %}</h2></div>
+      {% if latest_reviews %}
+        <div class="review-grid">
+          {% for review in latest_reviews %}
+            {% include "movies/partials/review_card.html" with show_movie=True %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">{% translate "No reviews yet. Open a movie and be the first to review it." %}</p>
+      {% endif %}
+    </section>
+  </div>
 {% endblock %}

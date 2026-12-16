@@ -1,0 +1,98 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% translate "Snacks &amp; Drinks Menu" %}{% endblock %}
+
+{% block content %}
+<div class="container page menu-page">
+  <div class="page-head">
+    <div>
+      <h1>{% translate "Snacks &amp; drinks" %}</h1>
+      <p class="muted">{% blocktranslate trimmed with number=count %}{{ number }} items on the menu.{% endblocktranslate %}{% if perms.food.change_menuitem %} {% translate "Change any photo, name or price with" %} <b>{% translate "Edit" %}</b>.{% endif %}</p>
+    </div>
+    {% if perms.food.add_menuitem or perms.food.add_offer %}
+      <div class="actions">
+        {% if perms.food.add_menuitem %}<a class="btn btn-yellow" href="{% url 'food:add' %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add item" %}</a>{% endif %}
+        {% if perms.food.add_offer %}<a class="btn btn-dark" href="{% url 'food:offer_add' %}"><span class="btn-icon"><i class="bi bi-tag"></i></span> {% translate "Add deal" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <nav class="menu-tabs" aria-label="{% translate 'Menu sections' %}">
+    <a href="#deals"><i class="bi bi-tag-fill"></i> {% translate "Deals" %}</a>
+    {% for section in sections %}<a href="#menu-{{ section.key }}">{{ section.name }}</a>{% endfor %}
+  </nav>
+
+  <section class="menu-section" id="deals">
+    <h2>{% translate "Deals" %}</h2>
+    {% if offers %}
+      <div class="offer-grid">
+        {% for o in offers %}
+          <article class="offer-card{% if not o.offer.is_active %} is-off{% endif %}">
+            <div class="offer-img">
+              <img src="{{ o.offer.image.url }}" alt="" loading="lazy">
+              <span class="offer-save">&minus;{{ o.offer.discount_percent }}%<small>{% translate "OFF" %}</small></span>
+              {% if not o.offer.is_active %}<span class="offer-tag off">{% translate "Hidden" %}</span>{% elif o.offer.badge %}<span class="offer-tag">{{ o.offer.badge|tr }}</span>{% endif %}
+            </div>
+            <div class="offer-body">
+              <h3>{{ o.offer.name|tr }}</h3>
+              <p>{{ o.offer.tagline|tr }}</p>
+              <ul class="offer-includes">
+                {% for part in o.offer.includes %}<li><i class="bi bi-check2-circle"></i> {{ part }}</li>{% endfor %}
+              </ul>
+              <div class="offer-price">
+                <b>{% blocktranslate trimmed with price=o.price %}{{ price }} SAR{% endblocktranslate %}</b> <s>{% blocktranslate trimmed with full=o.full %}{{ full }} SAR{% endblocktranslate %}</s>
+                <small>{% if o.offer.seats %}{% translate "with Standard tickets" %}{% else %}{% translate "snacks only" %}{% endif %}</small>
+              </div>
+              {% if perms.food.change_offer or perms.food.delete_offer %}
+                <div class="edit-row">
+                  {% if perms.food.change_offer %}<a class="edit-link" href="{% url 'food:offer_edit' o.offer.id %}"><i class="bi bi-pencil"></i> {% translate "Edit" %}</a>{% endif %}
+                  {% if perms.food.delete_offer %}<a class="edit-link danger" href="{% url 'food:offer_delete' o.offer.id %}"><i class="bi bi-trash3"></i> {% translate "Delete" %}</a>{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% translate "No deals yet." %}{% if perms.food.add_offer %} <a href="{% url 'food:offer_add' %}">{% translate "Add the first deal" %}</a>.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  {% for section in sections %}
+    <section class="menu-section" id="menu-{{ section.key }}">
+      <h2>{{ section.name }} <small>{{ section.items|length }}</small></h2>
+      {% if section.items %}
+        <div class="menu-grid menu-grid-wide">
+          {% for item in section.items %}
+            <article class="menu-card{% if not item.is_available %} is-off{% endif %}" id="item-{{ item.id }}">
+              <div class="menu-img">
+                <img src="{{ item.image.url }}" alt="{{ item.name|tr }}" loading="lazy">
+                {% if not item.is_available %}<span class="menu-badge off">{% translate "Not available" %}</span>{% elif item.badge %}<span class="menu-badge">{{ item.badge|tr }}</span>{% endif %}
+                {% if perms.food.change_menuitem %}<a class="photo-edit" href="{% url 'food:edit' item.id %}#id_image" title="{% translate 'Change the photo' %}"><i class="bi bi-camera-fill"></i> {% translate "Change photo" %}</a>{% endif %}
+              </div>
+              <div class="menu-body">
+                <h3>{{ item.name|tr }}</h3>
+                <p>{{ item.description|tr }}</p>
+                {% if item.has_sizes %}
+                  <p class="menu-sizes">{% for code, name, price in item.size_options %}<span><b>{{ code }}</b> {% blocktranslate trimmed with price=price %}{{ price }} SAR{% endblocktranslate %}</span>{% endfor %}</p>
+                {% else %}
+                  <p class="menu-price">{% blocktranslate trimmed with price=item.price %}{{ price }} SAR{% endblocktranslate %}</p>
+                {% endif %}
+                {% if perms.food.change_menuitem or perms.food.delete_menuitem %}
+                  <div class="edit-row">
+                    {% if perms.food.change_menuitem %}<a class="edit-link" href="{% url 'food:edit' item.id %}"><i class="bi bi-pencil"></i> {% translate "Edit" %}</a>{% endif %}
+                    {% if perms.food.delete_menuitem %}<a class="edit-link danger" href="{% url 'food:delete' item.id %}"><i class="bi bi-trash3"></i> {% translate "Delete" %}</a>{% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">{% translate "Nothing here yet." %}{% if perms.food.add_menuitem %} <a href="{% url 'food:add' %}?category={{ section.key }}">{% translate "Add an item" %}</a>.{% endif %}</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

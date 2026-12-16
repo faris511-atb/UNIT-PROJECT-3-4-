@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "main",      # home page, base.html, nav + footer, the CSS
     "movies",    # movies, their gallery images and reviews
     "actors",    # actors
+    "food",      # the snack menu (popcorn, drinks, snacks, sweets) and the deals
     "accounts",  # sign up, log in, profiles, favorites, bookmarks (keep it last)
 ]
 

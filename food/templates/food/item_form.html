@@ -1,0 +1,58 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% if item %}{% blocktranslate trimmed with name=item.name %}Edit {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a menu item" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'food:menu' %}{% if item %}#item-{{ item.id }}{% endif %}"><i class="bi bi-arrow-left"></i> {% translate "Snacks &amp; drinks menu" %}</a>
+      <h1>{% if item %}{% blocktranslate trimmed with name=item.name %}Edit {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a menu item" %}{% endif %}</h1>
+    </div>
+  </div>
+
+  {# enctype="multipart/form-data" is needed to send the photo #}
+  <form class="card form-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <div class="form-cols">
+      <div>
+        <div class="form-row form-row-2">
+          {% include "main/partials/field.html" with field=form.name %}
+          {% include "main/partials/field.html" with field=form.category %}
+        </div>
+        {% include "main/partials/field.html" with field=form.description %}
+        <label class="check-field">{{ form.has_sizes }} <span>{{ form.has_sizes.label }}</span></label>
+        <div class="form-row">
+          {% include "main/partials/field.html" with field=form.price_small %}
+          {% include "main/partials/field.html" with field=form.price %}
+          {% include "main/partials/field.html" with field=form.price_large %}
+        </div>
+        <div class="form-row form-row-2">
+          {% include "main/partials/field.html" with field=form.badge %}
+          {% include "main/partials/field.html" with field=form.position %}
+        </div>
+        <label class="check-field">{{ form.is_available }} <span>{{ form.is_available.label }}</span></label>
+      </div>
+
+      <div class="field image-field {% if form.image.errors %}has-error{% endif %}">
+        <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+        {% if item and item.image %}
+          <img class="image-preview food-preview" src="{{ item.image.url }}" alt="{% blocktranslate trimmed with name=item.name|tr %}Current photo of {{ name }}{% endblocktranslate %}">
+          <p class="help">{% translate "Current photo. Choose a new file to replace it." %}</p>
+        {% else %}
+          <div class="image-placeholder food-preview"><i class="bi bi-image"></i><span>{% translate "A photo of the item" %}</span></div>
+        {% endif %}
+        {{ form.image }}
+        {% for error in form.image.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% if item %}{% translate "Save changes" %}{% else %}{% translate "Add to the menu" %}{% endif %}</button>
+      <a class="btn btn-dark" href="{% url 'food:menu' %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

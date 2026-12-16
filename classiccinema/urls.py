@@ -9,6 +9,7 @@ urlpatterns = [
     path("", include("main.urls")),
     path("movies/", include("movies.urls")),
     path("actors/", include("actors.urls")),
+    path("menu/", include("food.urls")),
     path("accounts/", include("accounts.urls")),
 ]
 
