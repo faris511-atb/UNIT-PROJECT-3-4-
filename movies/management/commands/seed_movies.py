@@ -9,11 +9,13 @@ To use your own images, put them in the same folders with the same names (any of
 then run:  python manage.py seed_movies --reset
 Movies and actors that already exist (same name) are not added again.
 Add --reset to delete all the movies and actors first:  python manage.py seed_movies --reset
+It also runs seed_cinemas (the cinemas in Riyadh and the showtimes of the next 7 days).
 """
 
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
@@ -206,6 +208,10 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"+ {item['title']}"))
 
         self.stdout.write(self.style.SUCCESS(f"Done: {added} movies added, {Actor.objects.count()} actors on the site."))
+
+        # The cinemas, halls and showtimes of the next 7 days (to book tickets)
+        call_command("seed_cinemas", reset=options["reset"])
+        call_command("seed_food", reset=options["reset"])
 
     def add_actors(self) -> dict:
         """Add the actors with their avatars (once), and return {name: actor}."""

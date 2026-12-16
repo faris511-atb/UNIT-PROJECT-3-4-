@@ -1,4 +1,4 @@
-{% load i18n %}<footer class="footer">
+{% load i18n translate_db %}<footer class="footer">
   <div class="footer-film" aria-hidden="true"></div>
   <div class="container footer-grid">
     <div class="footer-brand">
@@ -14,8 +14,13 @@
     </nav>
     <nav class="footer-col" aria-label="{% translate 'Tickets' %}">
       <h3>{% translate "Tickets" %}</h3>
+      <a href="{% url 'main:home' %}#this-week">{% translate "This week" %}</a>
       <a href="{% url 'food:menu' %}">{% translate "Snacks &amp; drinks" %}</a>
     </nav>
+    <div class="footer-col">
+      <h3>{% translate "Cinemas" %}</h3>
+      <p>{% for area in footer_cinemas %}{{ area|tr }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+    </div>
   </div>
   <div class="container footer-credit">
     <span>{% translate "&copy; ClassicCinema, Riyadh" %}</span>

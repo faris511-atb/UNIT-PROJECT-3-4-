@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "main",      # home page, base.html, nav + footer, the CSS
     "movies",    # movies, their gallery images and reviews
     "actors",    # actors
+    "bookings",  # cinemas, halls, showtimes, bookings and the 3D hall
     "food",      # the snack menu (popcorn, drinks, snacks, sweets) and the deals
     "accounts",  # sign up, log in, profiles, favorites, bookmarks (keep it last)
 ]
@@ -98,6 +99,7 @@ LOGIN_REDIRECT_URL = "accounts:profile"
 LOGOUT_REDIRECT_URL = "main:home"
 
 # CSRF: every POST form has {% csrf_token %}; the cookie is not readable by JavaScript.
+# (The snacks page sends the token from the form itself, not from the cookie.)
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
