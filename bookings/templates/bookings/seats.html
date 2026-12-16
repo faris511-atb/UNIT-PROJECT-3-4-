@@ -1,0 +1,79 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+{% load static %}
+
+{% block title %}{% blocktranslate trimmed with title=movie.title %}Choose your seats - {{ title }}{% endblocktranslate %}{% endblock %}
+
+{% block head %}
+  <script type="module" src="{% static 'main/js/seats.js' %}?v=10"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container page booking-page">
+  {% include "bookings/partials/stepper.html" %}
+  {% include "bookings/partials/show_header.html" %}
+
+  {% if error %}<p class="message message-error"><i class="bi bi-exclamation-triangle-fill"></i> {{ error }}</p>{% endif %}
+
+  <form method="post" action="{% url 'bookings:seats' showtime.id %}" id="seat-form" class="booking-grid">
+    {% csrf_token %}
+    <section class="card seatmap-card">
+      <div class="seatmap-head">
+        <div>
+          <h2>{% translate "Choose your seats" %}</h2>
+          <p class="muted">{% blocktranslate trimmed with seats_left=seats_left capacity=hall.capacity max_seats=max_seats %}{{ seats_left }} of {{ capacity }} seats free &middot; up to {{ max_seats }} seats{% endblocktranslate %}</p>
+        </div>
+      </div>
+
+      <div class="seatmap seatmap-{{ hall.experience }}">
+        <div class="screen-arc"><span>{% translate "Screen" %}</span></div>
+        <div class="seat-rows">
+          {% for row in rows %}
+            <div class="seat-row{% if row.type == 'premium' %} is-premium{% endif %}">
+              <span class="row-label">{{ row.row }}</span>
+              {% for block in row.blocks %}
+                <div class="seat-block">
+                  {% for seat in block %}
+                    <label class="seat seat-{{ seat.type }}{% if seat.sold %} is-sold{% endif %}"
+                           title="{% if seat.sold %}{% blocktranslate with seat=seat.label %}{{ seat }} is taken{% endblocktranslate %}{% else %}{% blocktranslate with seat=seat.label price=seat.price %}Seat {{ seat }} · {{ price }} SAR{% endblocktranslate %}{% endif %}">
+                      <input type="checkbox" name="seat" value="{{ seat.label }}" data-price="{{ seat.price }}" data-type="{{ seat.type }}"
+                             {% if seat.sold %}disabled{% endif %} {% if seat.label in selected %}checked{% endif %}>
+                      <span>{{ seat.number }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              {% endfor %}
+              <span class="row-label">{{ row.row }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="seat-legend">
+        {% for key, price in experience_info.prices.items %}
+          <span><i class="legend-seat seat-{{ key }}"></i> {% if key == "premium" %}{% translate "Premium" %}{% elif key == "standard" %}{% translate "Standard" %}{% elif key == "imax" %}{% translate "IMAX" %}{% else %}{% translate "Suite" %}{% endif %} {% blocktranslate trimmed with price=price %}&middot; {{ price }} SAR{% endblocktranslate %}</span>
+        {% endfor %}
+        <span><i class="legend-seat is-selected"></i> {% translate "Your seats" %}</span>
+        <span><i class="legend-seat is-sold"></i> {% translate "Taken" %}</span>
+      </div>
+    </section>
+
+    <aside class="card summary-card">
+      <h3>{% translate "Your booking" %}</h3>
+      <dl class="summary-show">
+        <div><dt>{% translate "Cinema" %}</dt><dd>{{ cinema.name|tr }}</dd></div>
+        <div><dt>{% translate "Hall" %}</dt><dd>{{ hall.name|tr }} &middot; {{ hall.get_experience_display }}</dd></div>
+        <div><dt>{% translate "When" %}</dt><dd>{{ showtime.starts_at|date:"D j M" }} &middot; {{ showtime.starts_at|time:"g:i A" }}</dd></div>
+      </dl>
+      {% include "bookings/partials/summary.html" %}
+      <button class="btn btn-yellow btn-block" type="submit" data-continue {% if not summary.count %}disabled{% endif %}>
+        <span class="btn-icon"><i class="bi bi-arrow-right"></i></span> {% translate "Continue" %}
+      </button>
+      {% if not user.is_authenticated %}<p class="muted small login-note"><i class="bi bi-person-lock"></i> {% translate "You'll log in or sign up next. Your seats are kept." %}</p>{% endif %}
+      <a class="back-link" href="{% url 'bookings:showtimes' movie.id %}?date={{ showtime.starts_at|date:'Y-m-d' }}"><i class="bi bi-arrow-left"></i> {% translate "Change showtime" %}</a>
+    </aside>
+  </form>
+</div>
+
+{{ hall_data|json_script:"hall-data" }}
+{% endblock %}

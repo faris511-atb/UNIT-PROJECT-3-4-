@@ -1,0 +1,56 @@
+{% load i18n translate_db %}{# The price summary of the booking steps: needs "summary". "editable" adds buttons to change the food (snacks step) #}
+<div class="summary-lines" data-summary-lines>
+  {% for line in summary.lines %}
+    <div class="summary-line">
+      <div><b>{% blocktranslate trimmed count number=line.count with name=line.name|tr %}{{ number }} &times; {{ name }} ticket{% plural %}{{ number }} &times; {{ name }} tickets{% endblocktranslate %}</b><small>{{ line.seats|join:", " }}</small></div>
+      <span>{% blocktranslate trimmed with total=line.total %}{{ total }} SAR{% endblocktranslate %}</span>
+    </div>
+  {% empty %}
+    <p class="muted summary-empty">{% translate "No seats chosen yet." %}</p>
+  {% endfor %}
+</div>
+
+{% if summary.food %}
+  <div class="summary-food">
+    <p class="summary-sub"><i class="bi bi-cup-straw"></i> {% translate "Snacks &amp; drinks" %}</p>
+    {% for line in summary.food %}
+      <div class="summary-line food-line">
+        <div>
+          <b>{{ line.quantity }} &times; {% if line.item %}{{ line.item.name|tr }}{% else %}{{ line.name|tr }}{% endif %}</b>
+          {% if line.size_name %}<small>{{ line.size_name|tr }}</small>{% endif %}
+        </div>
+        <span>{% blocktranslate trimmed with total=line.total %}{{ total }} SAR{% endblocktranslate %}</span>
+        {% if editable %}
+          <div class="qty-mini">
+            <form method="post" action="{% url 'bookings:snacks' %}" data-ajax>
+              {% csrf_token %}<input type="hidden" name="action" value="change"><input type="hidden" name="key" value="{{ line.key }}">
+              <input type="hidden" name="quantity" value="{{ line.quantity|add:'-1' }}">
+              <button type="submit" aria-label="{% translate 'One less' %}"><i class="bi bi-dash"></i></button>
+            </form>
+            <form method="post" action="{% url 'bookings:snacks' %}" data-ajax>
+              {% csrf_token %}<input type="hidden" name="action" value="change"><input type="hidden" name="key" value="{{ line.key }}">
+              <input type="hidden" name="quantity" value="{{ line.quantity|add:'1' }}">
+              <button type="submit" aria-label="{% translate 'One more' %}"><i class="bi bi-plus"></i></button>
+            </form>
+            <form method="post" action="{% url 'bookings:snacks' %}" data-ajax>
+              {% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="key" value="{{ line.key }}">
+              <button type="submit" class="remove" aria-label="{% translate 'Remove' %}"><i class="bi bi-trash3"></i></button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if summary.discount %}
+  <div class="summary-line summary-deal">
+    <div><b><i class="bi bi-tag-fill"></i> {% if summary.offer %}{{ summary.offer.name|tr }}{% else %}{{ summary.offer_name|tr }}{% endif %}</b><small>{% translate "Deal applied" %}</small></div>
+    <span>{% blocktranslate trimmed with discount=summary.discount %}&minus;{{ discount }} SAR{% endblocktranslate %}</span>
+  </div>
+{% endif %}
+
+<div class="summary-total">
+  <span>{% translate "Total" %} <small>{% translate "VAT included" %}</small></span>
+  <b data-summary-total>{% blocktranslate trimmed with total=summary.total %}{{ total }} SAR{% endblocktranslate %}</b>
+</div>

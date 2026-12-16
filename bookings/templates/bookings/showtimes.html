@@ -1,0 +1,88 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% blocktranslate trimmed with title=movie.title %}Book {{ title }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<section class="book-hero">
+  <div class="book-hero-bg" style="background-image: url('{{ movie.featured_image.url }}');"></div>
+  <div class="container book-hero-inner">
+    <img class="book-hero-poster" src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}">
+    <div>
+      <p class="eyebrow"><i class="bi bi-ticket-perforated-fill"></i> {% translate "Book tickets" %}</p>
+      <h1>{{ movie.title }}</h1>
+      <div class="tags">
+        <span class="pill pill-white">{{ movie.get_age_rating_display }}</span>
+        <span class="tag">{{ movie.get_category_display }}</span>
+        <span class="tag">{{ movie.release_year }}</span>
+        {% if movie.review_count %}<span class="tag"><i class="bi bi-star-fill yellow"></i> {{ movie.avg_score|floatformat:1 }}</span>{% endif %}
+      </div>
+      <a class="back-link" href="{% url 'movies:detail' movie.id %}"><i class="bi bi-info-circle"></i> {% translate "Movie details" %}</a>
+    </div>
+  </div>
+</section>
+
+<div class="container page booking-page">
+  {% include "bookings/partials/stepper.html" %}
+
+  {# The days: today and the next 6 days #}
+  <nav class="day-tabs" aria-label="{% translate 'Choose a day' %}">
+    {% for day in days %}
+      <a class="day-tab{% if day.date == selected_day %} active{% endif %}{% if not day.count %} empty{% endif %}"
+         href="?date={{ day.value }}{% if experience %}&experience={{ experience }}{% endif %}">
+        <span class="day-name">{{ day.name }}</span>
+        <b>{{ day.date|date:"j" }}</b>
+        <span class="day-month">{{ day.date|date:"M" }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {# The experiences filter #}
+  <div class="xp-filter">
+    <span class="muted">{% translate "Experience:" %}</span>
+    <a class="chip{% if not experience %} active{% endif %}" href="?date={{ selected_day|date:'Y-m-d' }}">{% translate "All" %}</a>
+    {% for key, name in experiences %}
+      <a class="chip chip-{{ key }}{% if experience == key %} active{% endif %}" href="?date={{ selected_day|date:'Y-m-d' }}&experience={{ key }}">{{ name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if groups %}
+    <div class="cinema-list">
+      {% for group in groups %}
+        <article class="cinema-strip">
+          <header class="cinema-strip-head">
+            <span class="cinema-icon"><i class="bi bi-camera-reels-fill"></i></span>
+            <div>
+              <h2>{{ group.cinema.name|tr }}</h2>
+              <p class="muted"><i class="bi bi-geo-alt"></i> {{ group.cinema.area|tr }}, {{ group.cinema.district|tr }}</p>
+            </div>
+          </header>
+
+          {% for exp in group.experiences %}
+            <div class="xp-row xp-row-{{ exp.key }}">
+              <div class="xp-row-name">
+                <span class="xp-badge xp-{{ exp.key }}">{{ exp.name|tr }}</span>
+                <small>{% blocktranslate trimmed with halls=exp.halls price_from=exp.price_from %}{{ halls }} &middot; from {{ price_from }} SAR{% endblocktranslate %}</small>
+              </div>
+              <div class="time-list">
+                {% for t in exp.times %}
+                  <a class="time-btn{% if t.low %} low{% endif %}" href="{% url 'bookings:seats' t.show.id %}">
+                    <b>{{ t.show.starts_at|time:"g:i A" }}</b>
+                    <small>{% if t.left == 0 %}{% translate "Sold out" %}{% elif t.low %}{% blocktranslate trimmed with left=t.left %}{{ left }} seats left{% endblocktranslate %}{% else %}{% blocktranslate trimmed with left=t.left %}{{ left }} free{% endblocktranslate %}{% endif %}</small>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-x"></i>
+      <h2>{% translate "No showtimes on this day" %}</h2>
+      <p>{% translate "Try another day" %}{% if experience %} {% translate "or another experience" %}{% endif %}.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

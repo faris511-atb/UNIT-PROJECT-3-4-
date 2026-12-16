@@ -18,6 +18,7 @@ Needs: movie (with avg_score, max_score, review_count and favorite_count), is_fa
       </div>
 
       <div class="actions">
+        <a class="btn btn-yellow" href="{% url 'bookings:showtimes' movie.id %}"><span class="btn-icon"><i class="bi bi-ticket-perforated-fill"></i></span> {% translate "Book Tickets" %}</a>
         {% if movie.has_trailer %}
           <a class="btn btn-dark" href="#trailer" data-play-trailer><span class="btn-icon"><i class="bi bi-play-fill"></i></span> {% translate "Watch Trailer" %}</a>
         {% endif %}

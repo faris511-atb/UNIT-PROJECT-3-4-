@@ -1,0 +1,14 @@
+{% load i18n translate_db %}{# The movie and showtime at the top of the booking steps: needs movie, cinema, hall, showtime #}
+<div class="show-header">
+  <img class="show-poster" src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}">
+  <div class="show-info">
+    <h1>{{ movie.title }}</h1>
+    <div class="show-meta">
+      <span class="pill pill-white">{{ movie.age_rating }}</span>
+      <span class="xp-badge xp-{{ hall.experience }}">{{ hall.get_experience_display }}</span>
+      <span><i class="bi bi-geo-alt-fill"></i> {{ cinema.name|tr }} &middot; {{ hall.name|tr }}</span>
+      <span><i class="bi bi-calendar-event-fill"></i> {{ showtime.starts_at|date:"l j F" }}</span>
+      <span><i class="bi bi-clock-fill"></i> {{ showtime.starts_at|time:"g:i A" }}</span>
+    </div>
+  </div>
+</div>
