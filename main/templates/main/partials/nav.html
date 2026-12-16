@@ -28,6 +28,8 @@
           {% if perms.actors.add_actor %}<a href="{% url 'actors:add' %}"><i class="bi bi-person-plus"></i> {% translate "Add an actor" %}</a>{% endif %}
         </div>
       </div>
+
+      <a class="menu-link {% if app == 'food' %}active{% endif %}" href="{% url 'food:menu' %}">{% translate "Snacks" %}</a>
     </nav>
 
     <form class="nav-search" action="{% url 'movies:all' %}" method="get" role="search">
