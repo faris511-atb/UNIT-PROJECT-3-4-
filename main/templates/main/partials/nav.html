@@ -35,6 +35,10 @@
       <input type="search" name="q" placeholder="{% translate 'Search movies' %}" aria-label="{% translate 'Search movies by title' %}">
     </form>
 
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="{% if theme == 'light' %}true{% else %}false{% endif %}"
+            aria-label="{% if theme == 'light' %}{% translate "Switch to dark mode" %}{% else %}{% translate "Switch to light mode" %}{% endif %}" title="{% translate 'Light / dark mode' %}">
+      <i class="bi bi-moon-stars-fill" aria-hidden="true"></i><i class="bi bi-sun-fill" aria-hidden="true"></i>
+    </button>
   </div>
 </header>
 {% endwith %}

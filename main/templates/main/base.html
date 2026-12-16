@@ -1,6 +1,6 @@
 {% load static i18n %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="{{ theme }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,8 +14,18 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap-utilities.min.css" integrity="sha384-YKnnswsV9pw6soIWPogJzHmFOqTz2Dbiizp2qvj3609U9zb/CBQ1ZEL8Qlg0SVTE" crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'main/css/style.css' %}?v=10">
   <link rel="stylesheet" href="{% static 'main/css/theme.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'main/css/light.css' %}?v=4">
+  {# The saved theme (if the cookie is missing, localStorage still has it) #}
+  <script>try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  {# gettext() / interpolate() for the site's scripts (the texts stay in English for now) #}
+  <script>
+    window.gettext = window.gettext || function (text) { return text; };
+    window.gettext_noop = window.gettext_noop || function (text) { return text; };
+    window.interpolate = window.interpolate || function (text, values) { return text.replace(/%\((\w+)\)s/g, function (m, k) { return values[k]; }); };
+  </script>
+  <script src="{% static 'main/js/theme.js' %}?v=3" defer></script>
   <link rel="icon" href="{% static 'main/images/favicon.svg' %}" type="image/svg+xml">
-  <meta name="theme-color" content="#140a15">
+  <meta name="theme-color" content="{% if theme == "light" %}#faf5ee{% else %}#140a15{% endif %}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">

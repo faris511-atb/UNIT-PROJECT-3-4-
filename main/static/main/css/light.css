@@ -1,0 +1,306 @@
+/* ClassicCinema light theme. Made from the dark CSS (every hard-coded colour gets a light version),
+   then the variables and a few hand-tuned rules at the end. Loaded after the other CSS files. */
+
+
+/* ---- from style.css */
+[data-theme="light"] .has-hero .nav { background: linear-gradient(180deg, rgba(255, 250, 244, 0.85), transparent); }
+[data-theme="light"] .menu-link { color: #14161a; }
+[data-theme="light"] .menu-link:hover, [data-theme="light"] .menu-link.active { color: #000000; }
+[data-theme="light"] .dropdown-menu { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.175); }
+[data-theme="light"] .dropdown-menu a { color: #24282e; }
+[data-theme="light"] .dropdown-menu a:hover { color: #000000; }
+[data-theme="light"] .nav-search { background: rgba(40, 18, 30, 0.11); }
+[data-theme="light"] .nav-search input[type="search"] { color: #000000; }
+[data-theme="light"] .nav-search input::placeholder { color: #30343b; }
+[data-theme="light"] .message { color: #a38200; }
+[data-theme="light"] .pill-white { background: #d1d1d1; color: var(--ink, #f2e0e7); }
+[data-theme="light"] .pill-outline { border: 1px solid rgba(40, 18, 30, 0.385); color: #000000; }
+[data-theme="light"] .tag { color: #14161a; border-left: 1px solid rgba(40, 18, 30, 0.33); }
+[data-theme="light"] .btn-yellow { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .btn-yellow .btn-icon { background: #f7f7f7; }
+[data-theme="light"] .btn-dark { background: rgba(40, 18, 30, 0.132); color: #14161a; }
+[data-theme="light"] .btn-dark:hover { background: rgba(40, 18, 30, 0.22); }
+[data-theme="light"] .btn-dark .btn-icon { background: rgba(40, 18, 30, 0.154); }
+[data-theme="light"] .btn-danger:hover .btn-icon { color: #000000; }
+[data-theme="light"] .btn-red { color: #000000; }
+[data-theme="light"] .btn-red .btn-icon { background: rgba(255, 250, 244, 0.25); }
+[data-theme="light"] .label { color: #000000; }
+[data-theme="light"] .hero-title { text-shadow: 0 8px 30px rgba(0, 0, 0, 0.158); }
+[data-theme="light"] .hero-desc p { color: #14161a; }
+[data-theme="light"] .stat { border-left: 1px solid rgba(40, 18, 30, 0.165); }
+[data-theme="light"] .cast-row img { border: 2px solid rgba(40, 18, 30, 0.935); }
+[data-theme="light"] .side-card { box-shadow: 0 20px 45px rgba(0, 0, 0, 0.175); }
+[data-theme="light"] .home-lead { color: #24282e; }
+[data-theme="light"] .home-search { background: rgba(255, 250, 244, 0.85); border: 1px solid rgba(40, 18, 30, 0.154); }
+[data-theme="light"] .home-search select { background-color: rgba(40, 18, 30, 0.066); }
+[data-theme="light"] .home-stats a { border-left: 1px solid rgba(40, 18, 30, 0.165); }
+[data-theme="light"] .fan-card { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.21); }
+[data-theme="light"] .fan-badge { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .category-chip span { background: rgba(40, 18, 30, 0.11); }
+[data-theme="light"] .category-chip:hover span { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .view-all { color: #24282e; }
+[data-theme="light"] .view-all i { color: #000000; }
+[data-theme="light"] .movie-card-img { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14); }
+[data-theme="light"] .actor-card img { border: 3px solid rgba(40, 18, 30, 0.99); }
+[data-theme="light"] .review-card > p { color: #24282e; }
+[data-theme="light"] .gallery-item .zoom-icon { background: rgba(255, 250, 244, 0.7); color: #000000; }
+[data-theme="light"] a.gallery-item:hover .zoom-icon { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .score-option span { border: 1px solid rgba(40, 18, 30, 0.22); }
+[data-theme="light"] .score-option input:checked + span { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .score-option input:checked + span i { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .score-option input:focus-visible + span { outline: 2px solid #000000; }
+[data-theme="light"] .results-note b { color: #000000; }
+[data-theme="light"] input[type="text"], [data-theme="light"] input[type="number"], [data-theme="light"] input[type="search"], [data-theme="light"] textarea, [data-theme="light"] select { border: 1px solid rgba(40, 18, 30, 0.154); }
+[data-theme="light"] input[type="file"] { border: 1px dashed rgba(40, 18, 30, 0.275); }
+[data-theme="light"] input[type="file"]::file-selector-button { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .field label, [data-theme="light"] .field legend, [data-theme="light"] .label-text { color: #14161a; }
+[data-theme="light"] .error { color: #9e0505; }
+[data-theme="light"] .image-placeholder { border: 1px dashed rgba(40, 18, 30, 0.22); }
+[data-theme="light"] .cast-option span { border: 1px solid rgba(40, 18, 30, 0.132); }
+[data-theme="light"] .cast-option input:checked + span { color: #000000; }
+[data-theme="light"] .cast-option input:focus-visible + span { outline: 2px solid #000000; }
+[data-theme="light"] .remove-btn { background: rgba(255, 250, 244, 0.8); color: #000000; }
+[data-theme="light"] .actor-avatar { border: 5px solid #000000; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.193); }
+[data-theme="light"] .bio { color: #14161a; }
+@media (max-width: 760px) {
+[data-theme="light"] .has-hero .nav { background: rgba(255, 250, 244, 0.85); }
+}
+
+/* ---- from booking.css */
+[data-theme="light"] .message-error { color: #a00303; }
+[data-theme="light"] .message-error i { color: #9c0808; }
+[data-theme="light"] .xp-standard { color: #034da0; }
+[data-theme="light"] .xp-imax { color: #05619e; }
+[data-theme="light"] .xp-suites { color: #9e5e05; }
+[data-theme="light"] .stepper .step-line { background: rgba(40, 18, 30, 0.11); }
+[data-theme="light"] .step-dot { border: 2px solid rgba(40, 18, 30, 0.198); }
+[data-theme="light"] .stepper li.done { color: #14161a; }
+[data-theme="light"] .stepper li.done .step-dot { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .stepper li.current { color: #000000; }
+[data-theme="light"] .stepper li.current.done .step-dot { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .show-poster { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.175); }
+[data-theme="light"] .show-meta { color: #24282e; }
+[data-theme="light"] .summary-total { border-top: 1px dashed rgba(40, 18, 30, 0.22); }
+[data-theme="light"] .seat span { color: #1e2834; background: #f1eaf4; border: 1px solid rgba(40, 18, 30, 0.154); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.098); }
+[data-theme="light"] .seat-premium span { background: #f4f2ee; color: #95770e; }
+[data-theme="light"] .seat-imax span { background: #ecf0f4; color: #0067a3; }
+[data-theme="light"] .seat-suite span { background: #f6eaed; color: #9e5e05; }
+[data-theme="light"] .seat input:checked + span { color: var(--ink, #f2e0e7); box-shadow: 0 0 0 3px rgba(230, 169, 62, .22), inset 0 -5px 0 rgba(0, 0, 0, 0.063); }
+[data-theme="light"] .seat input:focus-visible + span { outline: 2px solid #000000; }
+[data-theme="light"] .seat.is-sold span { background: #f8f3f9; border-color: rgba(40, 18, 30, 0.055); }
+[data-theme="light"] .seat-legend { color: #24282e; }
+[data-theme="light"] .legend-seat { background: #f1eaf4; border: 1px solid rgba(40, 18, 30, 0.22); }
+[data-theme="light"] .legend-seat.seat-premium { background: #f4f2ee; }
+[data-theme="light"] .legend-seat.seat-imax { background: #ecf0f4; }
+[data-theme="light"] .legend-seat.seat-suite { background: #f6eaed; }
+[data-theme="light"] .legend-seat.is-sold { background: #f8f3f9; }
+[data-theme="light"] .view3d-banner { background: radial-gradient(circle at 0% 0%, rgba(230, 169, 62, .2), transparent 60%), linear-gradient(120deg, #f7ebf4, #f7f2f9); }
+[data-theme="light"] .view3d-icon { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .view3d-banner small { color: #242a36; }
+[data-theme="light"] .spinner { border: 3px solid rgba(40, 18, 30, 0.165); }
+[data-theme="light"] .verdict { color: #a08103; }
+[data-theme="light"] .seat-facts div { background: rgba(40, 18, 30, 0.066); }
+[data-theme="light"] [data-seat-toggle].is-chosen { color: #daf1e2; }
+[data-theme="light"] [data-seat-toggle].is-chosen .btn-icon { background: #f0f9f4; }
+[data-theme="light"] .mini-seat { background: #caced8; }
+[data-theme="light"] .mini-seat:hover { background: #d1d1d1; }
+[data-theme="light"] .mini-seat.is-here { box-shadow: 0 0 0 2px #28141e, 0 0 10px 2px rgba(40, 20, 30, 0.6); }
+[data-theme="light"] .ctrl { background: rgba(40, 18, 30, 0.11); color: #000000; }
+[data-theme="light"] .ctrl:hover { background: rgba(40, 18, 30, 0.22); }
+[data-theme="light"] .ctrl-main { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .ctrl-main.is-on { background: #d1d1d1; }
+[data-theme="light"] .toast { background: #f7f2f9; color: #000000; }
+[data-theme="light"] .book-hero::after { background: linear-gradient(0deg, var(--bg), rgba(255, 250, 244, 0.2) 70%); }
+[data-theme="light"] .book-hero-poster { box-shadow: 0 24px 50px rgba(0, 0, 0, 0.21); }
+[data-theme="light"] .day-tab.active { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .day-tab.active .day-name, [data-theme="light"] .day-tab.active .day-month { color: #ebd9c9; }
+[data-theme="light"] .chip.active { background: #d1d1d1; color: var(--ink, #f2e0e7); border-color: #000000; }
+[data-theme="light"] .time-btn { border: 1px solid rgba(40, 18, 30, 0.154); }
+[data-theme="light"] .time-btn.low small { color: #9e0505; }
+[data-theme="light"] .time-btn:hover { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .time-btn:hover small { color: #ebd9c9; }
+[data-theme="light"] input[type="email"], [data-theme="light"] input[type="password"], [data-theme="light"] input[type="tel"], [data-theme="light"] input[type="url"] { border: 1px solid rgba(40, 18, 30, 0.154); }
+[data-theme="light"] .card-visual { background: radial-gradient(circle at 85% 10%, rgba(230, 169, 62, .55), transparent 45%), linear-gradient(135deg, #f6eaf3, #faf5fa); border: 1px solid rgba(40, 18, 30, 0.132); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.158); }
+[data-theme="light"] .card-bottom { color: #24282e; }
+[data-theme="light"] .demo-note { color: #139040; }
+[data-theme="light"] .ticket-status { color: #daf1e2; }
+[data-theme="light"] .ticket-status.cancelled { color: #000000; }
+[data-theme="light"] .ticket-stub { border-left: 2px dashed rgba(40, 18, 30, 0.198); }
+[data-theme="light"] .ticket-seats span { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .ticket-price { color: #24282e; }
+[data-theme="light"] .ticket-total { color: #000000; }
+[data-theme="light"] .good-to-know ul { color: #24282e; }
+[data-theme="light"] .booking-card-meta { color: #1e2834; }
+[data-theme="light"] .status-pill.upcoming { color: #139040; }
+[data-theme="light"] .status-pill.past { background: rgba(40, 18, 30, 0.088); }
+[data-theme="light"] .status-pill.cancelled { color: #9e0505; }
+[data-theme="light"] .link-danger { color: #9e0505; }
+@media (max-width: 1000px) {
+[data-theme="light"] .ticket-stub { border-top: 2px dashed rgba(40, 18, 30, 0.198); }
+}
+[data-theme="light"] .showing-poster { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14); }
+[data-theme="light"] .showing-book { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .next-show { color: #14161a; }
+[data-theme="light"] .xp-card-img { background: #f9f9fc; }
+[data-theme="light"] .xp-card-img .xp-badge { background: rgba(255, 250, 244, 0.55); }
+[data-theme="light"] .xp-3d { background: rgba(255, 250, 244, 0.6); }
+[data-theme="light"] .xp-card ul { color: #1e2834; }
+[data-theme="light"] .how-steps li::after { color: rgba(40, 18, 30, 0.066); }
+[data-theme="light"] .cinema-desc { color: #1e2834; }
+[data-theme="light"] .menu-tabs { background: rgba(255, 250, 244, 0.92); }
+[data-theme="light"] .menu-tabs a { color: #24282e; }
+[data-theme="light"] .menu-tabs a:hover { background: rgba(40, 18, 30, 0.088); color: #000000; }
+[data-theme="light"] .menu-img { background: #d1d1d1; }
+[data-theme="light"] .menu-badge { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .in-cart { color: #daf1e2; }
+[data-theme="light"] .size-pill span { border: 1px solid rgba(40, 18, 30, 0.176); }
+[data-theme="light"] .size-pill input:checked + span { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .size-pill input:checked + span small { color: #ebd9c9; }
+[data-theme="light"] .size-pill input:focus-visible + span { outline: 2px solid #000000; }
+[data-theme="light"] .qty { border: 1px solid rgba(40, 18, 30, 0.176); }
+[data-theme="light"] .qty button { color: #000000; }
+[data-theme="light"] .qty button:hover { background: rgba(40, 18, 30, 0.11); }
+[data-theme="light"] .qty input[type="number"] { color: #000000; }
+[data-theme="light"] .deal { background: linear-gradient(120deg, #f8f3ed, var(--card) 60%); }
+[data-theme="light"] .deal-badge { color: #000000; }
+[data-theme="light"] .deal-body p { color: #1e2834; }
+[data-theme="light"] .deal.is-applied { background: linear-gradient(120deg, #eff9f3, var(--card) 60%); }
+[data-theme="light"] .qty-mini button { border: 1px solid rgba(40, 18, 30, 0.165); color: #14161a; }
+[data-theme="light"] .qty-mini button:hover { background: rgba(40, 18, 30, 0.11); }
+[data-theme="light"] .qty-mini .remove { color: #9e0505; }
+[data-theme="light"] .summary-deal { color: #139040; }
+[data-theme="light"] .summary-deal small { color: #139040; }
+[data-theme="light"] .ticket-deal { color: #139040; }
+[data-theme="light"] .offer-img::after { background: linear-gradient(0deg, rgba(255, 250, 244, 0.95), transparent 55%); }
+[data-theme="light"] .offer-save { color: #000000; }
+[data-theme="light"] .offer-tag { color: var(--ink, #f2e0e7); }
+[data-theme="light"] .offer-body > p { color: #1e2834; }
+[data-theme="light"] .offer-includes { color: #14161a; }
+[data-theme="light"] .offer-price { border-top: 1px dashed rgba(40, 18, 30, 0.165); }
+
+/* ---- from theme.css */
+[data-theme="light"] ::selection { color: #000000; }
+[data-theme="light"] .nav { background: rgba(255, 250, 244, 0.78); }
+[data-theme="light"] .has-hero .nav { background: linear-gradient(180deg, rgba(255, 250, 244, 0.9), rgba(255, 250, 244, 0.55)); border-bottom-color: rgba(40, 18, 30, 0.066); }
+[data-theme="light"] .menu-link { color: #6e5835; }
+[data-theme="light"] .menu-link:hover { color: #000000; background: rgba(40, 18, 30, 0.066); }
+[data-theme="light"] .dropdown-menu { background: #f6f1f8; border-color: rgba(40, 18, 30, 0.132); }
+[data-theme="light"] .dropdown-menu a { color: #40321b; }
+[data-theme="light"] .dropdown-menu a:hover { color: #000000; }
+[data-theme="light"] .nav-search { background: rgba(40, 18, 30, 0.066); border-color: rgba(40, 18, 30, 0.11); }
+[data-theme="light"] .nav-search input::placeholder { color: #65525d; }
+[data-theme="light"] .message { color: #98680b; }
+[data-theme="light"] .btn-dark, [data-theme="light"] .btn-ghost { background: rgba(40, 18, 30, 0.066); border: 1px solid rgba(40, 18, 30, 0.176); }
+[data-theme="light"] .btn-dark:hover, [data-theme="light"] .btn-ghost:hover { background: rgba(40, 18, 30, 0.132); border-color: rgba(40, 18, 30, 0.33); }
+[data-theme="light"] .btn-red { color: #000000; }
+[data-theme="light"] .field label, [data-theme="light"] .field legend, [data-theme="light"] .label-text, [data-theme="light"] .filter-field label { color: #3b2e16; }
+[data-theme="light"] input[type="text"], [data-theme="light"] input[type="number"], [data-theme="light"] input[type="search"], [data-theme="light"] input[type="email"], [data-theme="light"] input[type="tel"], [data-theme="light"] input[type="url"], [data-theme="light"] textarea, [data-theme="light"] select { background: #f8f3f9; border-color: rgba(40, 18, 30, 0.154); }
+[data-theme="light"] .trailer-field { background: rgba(40, 18, 30, 0.022); }
+[data-theme="light"] .trailer-preview { background: #fcfcfc; }
+[data-theme="light"] .time-chip { background: rgba(40, 18, 30, 0.11); border: 1px solid rgba(40, 18, 30, 0.198); color: #000000; }
+[data-theme="light"] .dust { background-image: radial-gradient(1.2px 1.2px at 20% 30%, #d1d1d1 50%, transparent 51%),
+    radial-gradient(1px 1px at 60% 70%, #d1d1d1 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 45% 50%, #d1d1d1 50%, transparent 51%),
+    radial-gradient(1px 1px at 80% 20%, #d1d1d1 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 35% 85%, #d1d1d1 50%, transparent 51%); }
+[data-theme="light"] .hall-row i { background: linear-gradient(180deg, #f3eaf2 0%, #f9f3f9 30%, #fbf6fb 100%); box-shadow: inset 0 2px 0 rgba(40, 20, 30, 0.14); }
+[data-theme="light"] .stepper li:not(.step-line) { background: #f7f2f9; }
+[data-theme="light"] .stepper li.done:not(.current) { background: #f5f0f7; }
+[data-theme="light"] .stepper li.current { background: linear-gradient(160deg, #f6efe9, #f5eff2); }
+[data-theme="light"] .xp-dot.xp-standard { background: #d7cbd5; }
+[data-theme="light"] .deal-ticket { background: linear-gradient(135deg, #f4edf6, #f6f0f7); }
+[data-theme="light"] .deal-ticket-body p { color: #4d3d26; }
+[data-theme="light"] .deal-ticket-stub { border-left: 2px dashed rgba(40, 18, 30, 0.242); }
+[data-theme="light"] .door::after { background: linear-gradient(0deg, rgba(255, 250, 244, 0.95) 8%, rgba(255, 250, 244, 0.2) 60%, rgba(255, 250, 244, 0.35)); }
+[data-theme="light"] .door-imax h3 { color: #004ea3; }
+[data-theme="light"] .door-price { color: #423219; }
+[data-theme="light"] .door-price b { color: #000000; }
+[data-theme="light"] .door-more p { color: #392c16; }
+[data-theme="light"] .door-more li { border: 1px solid rgba(40, 18, 30, 0.242); color: #392c16; }
+[data-theme="light"] .filmstrip li { background: linear-gradient(160deg, #f4edf6, #f7f2f9); }
+[data-theme="light"] .cinema-board-row .cinema-desc { color: #4d3d26; }
+[data-theme="light"] .photo-edit { background: rgba(255, 250, 244, 0.78); }
+[data-theme="light"] .menu-sizes { color: #423219; }
+[data-theme="light"] .edit-link.danger { color: #8f1418; }
+[data-theme="light"] .footer { background: #fbf7fb; }
+[data-theme="light"] .footer-col a, [data-theme="light"] .footer-col p { color: #4f4029; }
+[data-theme="light"] .footer-col a:hover { color: #000000; }
+@media (max-width: 760px) {
+[data-theme="light"] .deal-ticket-stub { border-top: 2px dashed rgba(40, 18, 30, 0.242); }
+}
+
+/* ---- from accounts.css */
+[data-theme="light"] .message-info i { color: #002ba3; }
+[data-theme="light"] .dropdown-button { color: #8f1418; }
+[data-theme="light"] .chip-group legend { color: #3b2e16; }
+[data-theme="light"] .chip span { border: 1px solid rgba(40, 18, 30, 0.198); color: #6e5835; }
+[data-theme="light"] .page-btn { border: 1px solid rgba(40, 18, 30, 0.176); }
+[data-theme="light"] .score-bar .bar { background: rgba(40, 18, 30, 0.088); }
+[data-theme="light"] .bar-tip { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.122); }
+
+/* ---- the light palette (variables) */
+[data-theme="light"] {
+  --bg: #faf5ee;
+  --bg-2: #f3ebe0;
+  --card: #ffffff;
+  --card-2: #f6eee4;
+  --line: rgba(40, 18, 30, .13);
+  --text: #1f0d14;
+  --muted: #6b5a66;
+  --yellow: #c58a2c;
+  --yellow-2: #8f5b0e;
+  --brass-rgb: 197, 138, 44;
+  --velvet: #9b1b3d;
+  --velvet-2: #a81f47;
+  --ink: #1f0d14;
+  --red: #c62f36;
+  --chart-1: #b7791f;
+  --chart-2: #9b1b3d;
+  color-scheme: light;
+}
+
+/* ---- hand-tuned: places that must stay dark (cinema screen, posters with text, 3D hall) or need more contrast */
+[data-theme="light"] body { background: var(--bg); color: var(--text); }
+[data-theme="light"] .btn-yellow { color: var(--ink); }
+[data-theme="light"] .btn-dark, [data-theme="light"] .btn-ghost { background: #fff; color: var(--text); border-color: rgba(40, 18, 30, .2); }
+[data-theme="light"] .btn-dark:hover, [data-theme="light"] .btn-ghost:hover { background: var(--card-2); }
+[data-theme="light"] .nav { background: rgba(250, 245, 238, .92); border-bottom: 1px solid var(--line); }
+[data-theme="light"] .dropdown-menu { background: #fff; border-color: var(--line); }
+[data-theme="light"] .pill-outline { border-color: rgba(40, 18, 30, .3); color: var(--text); }
+[data-theme="light"] .message { color: var(--text); }
+[data-theme="light"] .hero, [data-theme="light"] .screen, [data-theme="light"] .hall3d, [data-theme="light"] .lightbox { color-scheme: dark; }
+[data-theme="light"] .hero .hero-shade { background: linear-gradient(90deg, rgba(250, 245, 238, .97) 0%, rgba(250, 245, 238, .9) 45%, rgba(250, 245, 238, .55) 100%); }
+[data-theme="light"] .hero-title, [data-theme="light"] .hero .label, [data-theme="light"] .hero p, [data-theme="light"] .hero .bio { color: var(--text); }
+[data-theme="light"] .footer { background: var(--bg-2); color: var(--text); }
+[data-theme="light"] input[type="text"], [data-theme="light"] input[type="number"], [data-theme="light"] input[type="search"],
+[data-theme="light"] input[type="email"], [data-theme="light"] input[type="tel"], [data-theme="light"] input[type="url"],
+[data-theme="light"] input[type="password"], [data-theme="light"] input[type="date"], [data-theme="light"] textarea, [data-theme="light"] select {
+  background: #fff; color: var(--text); border-color: rgba(40, 18, 30, .22); }
+[data-theme="light"] .ticket-total, [data-theme="light"] .ticket-price { color: var(--text); }
+[data-theme="light"] .ticket-stub::before, [data-theme="light"] .ticket-stub::after { background: var(--bg); }
+[data-theme="light"] .ticket-stub { border-left-color: rgba(40, 18, 30, .2); }
+[data-theme="light"] .status-pill.upcoming { background: rgba(22, 128, 61, .12); color: #166534; }
+[data-theme="light"] .status-pill.cancelled { background: rgba(198, 47, 54, .12); color: #9f1d24; }
+[data-theme="light"] .message-error { color: #7f1d1d; }
+[data-theme="light"] .ticket-deal { color: #166534; }
+[data-theme="light"] :focus-visible { outline-color: var(--velvet); }
+[data-theme="light"] .nav-search input[type="search"] { background: none; border: 0; box-shadow: none; }
+[data-theme="light"] .photos-pill { color: #f6ead2; }
+/* the home page's movie theater (screen, curtains) stays dark in both themes */
+[data-theme="light"] .theater {
+  --bg: #140a15; --bg-2: #1b0f1d; --card: #221426; --card-2: #2d1b32; --line: rgba(246, 234, 210, .1);
+  --text: #f6ead2; --muted: #ab98a9; --yellow: #e6a93e; --yellow-2: #f2c063; --brass-rgb: 230, 169, 62; --ink: #1f0d14;
+  color: var(--text); background: var(--bg); color-scheme: dark;
+}
+[data-theme="light"] .theater .btn-dark { background: rgba(246, 234, 210, .08); color: var(--text); border-color: rgba(246, 234, 210, .2); }
+
+/* Moyasar payment, per-seat tickets, check-in */
+[data-theme="light"] .pay-hold { color: #8a5a12; }
+[data-theme="light"] .pay-hold.is-low, [data-theme="light"] .pay-error { color: #9f1d24; }
+[data-theme="light"] .pay-status.paid { color: #166534; background: rgba(22, 128, 61, .12); }
+[data-theme="light"] .pay-status.unpaid, [data-theme="light"] .pay-status.cancelled { color: #9f1d24; }
+[data-theme="light"] .seat-ticket-admit { color: #8a5a12; }
+[data-theme="light"] .check-result.is-good { color: #166534; }
+[data-theme="light"] .check-result.is-bad { color: #9f1d24; }
+[data-theme="light"] .status-pill.pending { color: #8a5a12; }
+[data-theme="light"] .live-grid .kpi small a { color: #8a5a12; }
