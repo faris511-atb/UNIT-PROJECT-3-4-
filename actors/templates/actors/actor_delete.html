@@ -1,0 +1,25 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate trimmed with name=actor.name %}Delete {{ name }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="card confirm-card">
+    <img class="confirm-img round" src="{{ actor.avatar.url }}" alt="">
+    <div>
+      <p class="eyebrow danger"><i class="bi bi-exclamation-triangle-fill"></i> {% translate "Delete Actor" %}</p>
+      <h1>{% blocktranslate trimmed with name=actor.name %}Delete {{ name }}?{% endblocktranslate %}</h1>
+      <p class="muted">
+        {% if movie_count %}{% blocktranslate trimmed count movie_count=movie_count with name=actor.name %}{{ name }} will be removed from the cast of {{ movie_count }} movie. The movies stay on the site.{% plural %}{{ name }} will be removed from the cast of {{ movie_count }} movies. The movies stay on the site.{% endblocktranslate %}{% endif %}
+        {% translate "You can't undo this." %}
+      </p>
+      <form method="post" action="{% url 'actors:delete' actor.id %}" class="form-actions">
+        {% csrf_token %}
+        <button class="btn btn-red" type="submit"><span class="btn-icon"><i class="bi bi-trash3"></i></span> {% translate "Yes, delete" %}</button>
+        <a class="btn btn-dark" href="{% url 'actors:detail' actor.id %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

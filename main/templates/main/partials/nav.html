@@ -25,6 +25,7 @@
         <a class="menu-link {% if app == 'actors' %}active{% endif %}" href="{% url 'actors:all' %}">{% translate "Actors" %} <i class="bi bi-chevron-down caret"></i></a>
         <div class="dropdown-menu">
           <a href="{% url 'actors:all' %}"><i class="bi bi-people"></i> {% translate "All actors" %}</a>
+          {% if perms.actors.add_actor %}<a href="{% url 'actors:add' %}"><i class="bi bi-person-plus"></i> {% translate "Add an actor" %}</a>{% endif %}
         </div>
       </div>
     </nav>

@@ -20,6 +20,10 @@
       </div>
       <h3 class="label">{% translate "Bio" %}</h3>
       <p class="bio">{{ actor.bio|linebreaksbr }}</p>
+      <div class="actions">
+        {% if perms.actors.change_actor %}<a class="btn btn-yellow" href="{% url 'actors:edit' actor.id %}"><span class="btn-icon"><i class="bi bi-pencil"></i></span> {% translate "Edit Actor" %}</a>{% endif %}
+        {% if perms.actors.delete_actor %}<a class="btn btn-dark btn-danger" href="{% url 'actors:delete' actor.id %}"><span class="btn-icon"><i class="bi bi-trash3"></i></span> {% translate "Delete" %}</a>{% endif %}
+      </div>
     </div>
   </div>
 </section>

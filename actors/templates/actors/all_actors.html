@@ -10,6 +10,9 @@
       <p class="eyebrow">{% translate "Browse" %}</p>
       <h1>{% translate "All Actors" %}</h1>
     </div>
+    {% if perms.actors.add_actor %}
+      <a class="btn btn-yellow" href="{% url 'actors:add' %}"><span class="btn-icon"><i class="bi bi-person-plus-fill"></i></span> {% translate "Add Actor" %}</a>
+    {% endif %}
   </div>
 
   {# Search by name: GET, so the text stays in the box after searching #}

@@ -1,0 +1,50 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% comment %}
+Add Actor and Edit Actor use this page ("actor" is set on Edit).
+{% endcomment %}
+
+{% block title %}{% if actor %}{% blocktranslate trimmed with name=actor.name %}Edit {{ name }}{% endblocktranslate %}{% else %}{% translate "Add Actor" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% if actor %}{% url 'actors:detail' actor.id %}{% else %}{% url 'actors:all' %}{% endif %}"><i class="bi bi-arrow-left"></i> {% if actor %}{% translate "Back to the actor" %}{% else %}{% translate "All Actors" %}{% endif %}</a>
+      <h1>{% if actor %}{% translate "Edit Actor" %}{% else %}{% translate "Add Actor" %}{% endif %}</h1>
+    </div>
+  </div>
+
+  {# enctype="multipart/form-data" is needed to send the avatar file #}
+  <form class="card form-card" method="post" enctype="multipart/form-data"
+        action="{% if actor %}{% url 'actors:edit' actor.id %}{% else %}{% url 'actors:add' %}{% endif %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+
+    <div class="form-cols">
+      <div>
+        {% include "main/partials/field.html" with field=form.name %}
+        {% include "main/partials/field.html" with field=form.bio %}
+      </div>
+
+      <div class="field image-field {% if form.avatar.errors %}has-error{% endif %}">
+        <label for="{{ form.avatar.id_for_label }}">{{ form.avatar.label }}</label>
+        {% if actor and actor.avatar %}
+          <img class="image-preview avatar-preview" src="{{ actor.avatar.url }}" alt="{% translate 'Current avatar' %}">
+          <p class="help">{% translate "Current avatar. Choose a new file to replace it." %}</p>
+        {% else %}
+          <div class="image-placeholder round"><i class="bi bi-person"></i><span>{% translate "Profile picture" %}</span></div>
+        {% endif %}
+        {{ form.avatar }}
+        {% for error in form.avatar.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% if actor %}{% translate "Save Changes" %}{% else %}{% translate "Add Actor" %}{% endif %}</button>
+      <a class="btn btn-dark" href="{% if actor %}{% url 'actors:detail' actor.id %}{% else %}{% url 'actors:all' %}{% endif %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
