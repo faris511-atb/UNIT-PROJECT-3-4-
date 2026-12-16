@@ -25,17 +25,20 @@ SORT_ORDERS = {
     "top": [F("avg_score").desc(nulls_last=True), "-review_count", "title"],
     "highest": [F("max_score").desc(nulls_last=True), F("avg_score").desc(nulls_last=True), "title"],
     "reviews": ["-review_count", "title"],
+    "favorites": ["-favorite_count", "title"],
     "title": ["title"],
 }
 
 
 def movies_with_scores():
-    """All movies with their average and highest review score and the number of reviews, the newest first.
-    (order_by again: Meta.ordering is not used in queries with annotate(Count(...)))"""
+    """All movies with their average and highest review score, the number of reviews and of favorites, the newest first.
+    (order_by again: Meta.ordering is not used in queries with annotate(Count(...)))
+    distinct=True: the reviews and the favorites are two joins, so each one is counted once."""
     return Movie.objects.annotate(
         avg_score=Avg("reviews__score"),
         max_score=Max("reviews__score"),
-        review_count=Count("reviews"),
+        review_count=Count("reviews", distinct=True),
+        favorite_count=Count("favorited_by", distinct=True),
     ).order_by("-release_year", "title")
 
 
@@ -88,6 +91,7 @@ def all_movies(request: HttpRequest) -> HttpResponse:
 
 def movie_detail(request: HttpRequest, movie_id: int) -> HttpResponse:
     movie = get_object_or_404(movies_with_scores(), id=movie_id)
+    user = request.user
 
     # Movies you might also like: the same category first, then the newest others
     same = list(movies_with_scores().filter(category=movie.category).exclude(id=movie.id)[:4])
@@ -101,6 +105,8 @@ def movie_detail(request: HttpRequest, movie_id: int) -> HttpResponse:
         "gallery": movie.gallery.all(),
         "reviews_page": paginate(request, reviews, param="reviews"),
         "score_bars": [(score, score_counts.get(score, 0)) for score in range(5, 0, -1)],
+        "is_favorite": user.is_authenticated and movie.favorited_by.filter(user=user).exists(),
+        "is_bookmarked": user.is_authenticated and movie.bookmarks.filter(user=user).exists(),
         "more_movies": same + list(others),
     })
 

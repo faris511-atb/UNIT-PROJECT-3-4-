@@ -16,7 +16,7 @@ class MovieFilterForm(forms.Form):
     Many categories and age ratings can be ticked together: ?category=action&category=scifi"""
 
     SORTS = [("newest", _("Newest first")), ("top", _("Top rated")), ("highest", _("Highest single score")),
-             ("reviews", _("Most reviewed")), ("title", _("Title A-Z"))]
+             ("reviews", _("Most reviewed")), ("favorites", _("Most favorited")), ("title", _("Title A-Z"))]
     MIN_SCORES = [("", _("Any score")), ("3", _("3+ stars")), ("4", _("4+ stars")), ("4.5", _("4.5+ stars"))]
 
     q = forms.CharField(required=False, max_length=150, label=_("Title"),

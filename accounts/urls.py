@@ -11,4 +11,8 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("profile/edit/", views.edit_profile, name="edit_profile"),
     path("profile/photo/remove/", views.remove_avatar, name="remove_avatar"),
+    path("favorites/", views.favorites, name="favorites"),
+    path("favorites/<int:movie_id>/toggle/", views.toggle_favorite, name="toggle_favorite"),
+    path("bookmarks/", views.bookmarks, name="bookmarks"),
+    path("bookmarks/<int:movie_id>/toggle/", views.toggle_bookmark, name="toggle_bookmark"),
 ]

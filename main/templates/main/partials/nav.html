@@ -50,6 +50,8 @@
         <div class="dropdown-menu dropdown-right">
           <span class="dropdown-label">{% blocktranslate trimmed with first_name=user.first_name|default:user.username %}Hi, {{ first_name }}{% endblocktranslate %}</span>
           <a href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle"></i> {% translate "My profile" %}</a>
+          <a href="{% url 'accounts:favorites' %}"><i class="bi bi-heart"></i> {% translate "Favorites" %}</a>
+          <a href="{% url 'accounts:bookmarks' %}"><i class="bi bi-bookmark"></i> {% translate "Watch later" %}</a>
           {% if user.is_staff %}
             <span class="dropdown-label">{% translate "Staff" %}</span>
             {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="bi bi-speedometer2"></i> {% translate "Admin panel" %}</a>{% endif %}

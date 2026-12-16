@@ -27,10 +27,21 @@
 
   {# Aggregation: Count, Avg and Max of the user's reviews #}
   <div class="stat-tiles">
+    <a class="card stat-tile" href="{% url 'accounts:favorites' %}"><b>{{ counts.favorites }}</b><span><i class="bi bi-heart-fill"></i> {% translate "Favorites" %}</span></a>
+    <a class="card stat-tile" href="{% url 'accounts:bookmarks' %}"><b>{{ counts.bookmarks }}</b><span><i class="bi bi-bookmark-fill"></i> {% translate "Watch later" %}</span></a>
     <div class="card stat-tile"><b>{{ review_stats.total }}</b><span><i class="bi bi-chat-left-quote-fill"></i> {% translate "Reviews" %}</span></div>
     <div class="card stat-tile"><b>{{ review_stats.average|floatformat:1|default:"-" }}</b><span>{% translate "Your average score" %}</span></div>
     <div class="card stat-tile"><b>{{ review_stats.highest|default:"-" }}</b><span>{% translate "Your highest score" %}</span></div>
   </div>
+
+  <section class="section-tight">
+    <div class="section-head"><h2>{% translate "Favorites" %}</h2><a class="view-all" href="{% url 'accounts:favorites' %}">{% translate "View all" %} <i class="bi bi-arrow-right-circle-fill"></i></a></div>
+    {% if favorites %}
+      <div class="movie-grid">{% for movie in favorites %}{% include "movies/partials/movie_card.html" %}{% endfor %}</div>
+    {% else %}
+      <p class="empty">{% translate "No favorites yet. Tap" %} <i class="bi bi-heart"></i> {% translate "on a movie to add it." %}</p>
+    {% endif %}
+  </section>
 
   {% if suggestions %}
     <section class="section-tight">

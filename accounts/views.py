@@ -1,4 +1,4 @@
-"""Sign up, log in / log out and the profile (view + update)."""
+"""Sign up, log in / log out, the profile (view + update), favorites and bookmarks."""
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -7,13 +7,15 @@ from django.contrib.auth.views import LoginView
 from django.db import transaction
 from django.db.models import Avg, Count, Max
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from accounts.forms import LoginForm, ProfileForm, RegisterForm, UserUpdateForm
-from accounts.models import get_profile
+from accounts.models import Bookmark, get_profile
+from main.pagination import paginate
 from main.utils import safe_next
-from movies.models import Review
+from movies.models import Movie, Review
 from movies.views import movies_with_scores
 from django.utils.translation import gettext as _
 
@@ -60,12 +62,15 @@ def profile(request: HttpRequest) -> HttpResponse:
     # Aggregation: the numbers of the user's reviews in one query
     review_stats = Review.objects.filter(user=user).aggregate(
         total=Count("id"), average=Avg("score"), highest=Max("score"))
+    favorite_ids = profile.favorites.values("id")
     suggestions = []
     if profile.favorite_category:
-        suggestions = movies_with_scores().filter(category=profile.favorite_category)[:4]
+        suggestions = movies_with_scores().filter(category=profile.favorite_category).exclude(id__in=favorite_ids)[:4]
     return render(request, "accounts/profile.html", {
         "profile": profile,
         "review_stats": review_stats,
+        "counts": {"favorites": profile.favorites.count(), "bookmarks": user.bookmarks.count()},
+        "favorites": movies_with_scores().filter(id__in=favorite_ids)[:4],
         "recent_reviews": Review.objects.filter(user=user).select_related("movie")[:3],
         "suggestions": suggestions,
     })
@@ -99,3 +104,57 @@ def remove_avatar(request: HttpRequest) -> HttpResponse:
         profile.avatar.delete(save=True)
         messages.success(request, _("Your profile photo was removed."))
     return redirect("accounts:edit_profile")
+
+
+# ---------------------------------------------------------------- favorites (ManyToMany on the profile)
+@login_required
+def favorites(request: HttpRequest) -> HttpResponse:
+    profile = get_profile(request.user)
+    movies = movies_with_scores().filter(id__in=profile.favorites.values("id"))
+    return render(request, "accounts/movie_list.html", {
+        "page_obj": paginate(request, movies), "kind": "favorites",
+        "title": _("My Favorites"), "icon": "bi-heart-fill",
+        "empty": _("No favorites yet. Tap the heart on any movie to add it here."),
+    })
+
+
+@login_required
+@require_POST
+def toggle_favorite(request: HttpRequest, movie_id: int) -> HttpResponse:
+    movie = get_object_or_404(Movie, id=movie_id)
+    profile = get_profile(request.user)
+    if profile.favorites.filter(id=movie.id).exists():
+        profile.favorites.remove(movie)
+        messages.info(request, _("“%(title)s” was removed from your favorites.") % {"title": movie.title})
+    else:
+        profile.favorites.add(movie)
+        messages.success(request, _("“%(title)s” was added to your favorites.") % {"title": movie.title})
+    return redirect(safe_next(request, movie_url(movie)))
+
+
+# ---------------------------------------------------------------- bookmarks (a model with two ForeignKeys)
+@login_required
+def bookmarks(request: HttpRequest) -> HttpResponse:
+    movies = movies_with_scores().filter(bookmarks__user=request.user).order_by("-bookmarks__created_at")
+    return render(request, "accounts/movie_list.html", {
+        "page_obj": paginate(request, movies), "kind": "bookmarks",
+        "title": _("Watch Later"), "icon": "bi-bookmark-fill",
+        "empty": _("No bookmarks yet. Bookmark a movie to watch it later."),
+    })
+
+
+@login_required
+@require_POST
+def toggle_bookmark(request: HttpRequest, movie_id: int) -> HttpResponse:
+    movie = get_object_or_404(Movie, id=movie_id)
+    bookmark, created = Bookmark.objects.get_or_create(user=request.user, movie=movie)
+    if created:
+        messages.success(request, _("“%(title)s” was bookmarked to watch later.") % {"title": movie.title})
+    else:
+        bookmark.delete()
+        messages.info(request, _("The bookmark on “%(title)s” was removed.") % {"title": movie.title})
+    return redirect(safe_next(request, movie_url(movie)))
+
+
+def movie_url(movie) -> str:
+    return reverse("movies:detail", args=[movie.id])
