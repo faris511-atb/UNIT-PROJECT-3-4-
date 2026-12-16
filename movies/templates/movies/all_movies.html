@@ -10,6 +10,10 @@
       <p class="eyebrow">{% translate "Browse" %}</p>
       <h1>{% translate "All Movies" %}</h1>
     </div>
+    {# Role-based UI: only users with the add permission see the button #}
+    {% if perms.movies.add_movie %}
+      <a class="btn btn-yellow" href="{% url 'movies:add' %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add Movie" %}</a>
+    {% endif %}
   </div>
 
   {% comment %}

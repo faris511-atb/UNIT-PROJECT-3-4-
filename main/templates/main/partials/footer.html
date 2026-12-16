@@ -9,6 +9,7 @@
       <h3>{% translate "Movies" %}</h3>
       <a href="{% url 'movies:all' %}">{% translate "All movies" %}</a>
       <a href="{% url 'actors:all' %}">{% translate "Actors" %}</a>
+      {% if perms.movies.add_movie %}<a href="{% url 'movies:add' %}">{% translate "Add a movie" %}</a>{% endif %}
     </nav>
   </div>
   <div class="container footer-credit">

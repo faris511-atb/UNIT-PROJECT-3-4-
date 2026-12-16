@@ -11,6 +11,7 @@
         <a class="menu-link {% if app == 'movies' %}active{% endif %}" href="{% url 'movies:all' %}">{% translate "Movies" %} <i class="bi bi-chevron-down caret"></i></a>
         <div class="dropdown-menu">
           <a href="{% url 'movies:all' %}"><i class="bi bi-collection-play"></i> {% translate "All movies" %}</a>
+          {% if perms.movies.add_movie %}<a href="{% url 'movies:add' %}"><i class="bi bi-plus-circle"></i> {% translate "Add a movie" %}</a>{% endif %}
           <span class="dropdown-label">{% translate "Categories" %}</span>
           <div class="dropdown-grid">
             {% for value, label in menu_categories %}

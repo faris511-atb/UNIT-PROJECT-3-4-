@@ -89,3 +89,6 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# @login_required sends visitors to the admin log in page (until the site has its own accounts)
+LOGIN_URL = "admin:login"

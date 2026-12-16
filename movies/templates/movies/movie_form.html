@@ -1,0 +1,119 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% comment %}
+Add Movie and Edit Movie use this page. On Edit ("movie" is set), the gallery section is shown too.
+{% endcomment %}
+
+{% block title %}{% if movie %}{% blocktranslate trimmed with title=movie.title %}Edit {{ title }}{% endblocktranslate %}{% else %}{% translate "Add Movie" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% if movie %}{% url 'movies:detail' movie.id %}{% else %}{% url 'movies:all' %}{% endif %}"><i class="bi bi-arrow-left"></i> {% if movie %}{% translate "Back to the movie" %}{% else %}{% translate "All Movies" %}{% endif %}</a>
+      <h1>{% if movie %}{% translate "Edit Movie" %}{% else %}{% translate "Add Movie" %}{% endif %}</h1>
+    </div>
+  </div>
+
+  {# enctype="multipart/form-data" is needed to send the image file #}
+  <form class="card form-card" method="post" enctype="multipart/form-data"
+        action="{% if movie %}{% url 'movies:edit' movie.id %}{% else %}{% url 'movies:add' %}{% endif %}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+
+    <div class="form-cols">
+      <div>
+        {% include "main/partials/field.html" with field=form.title %}
+        {% include "main/partials/field.html" with field=form.description %}
+        <div class="form-row">
+          {% include "main/partials/field.html" with field=form.release_year %}
+          {% include "main/partials/field.html" with field=form.category %}
+          {% include "main/partials/field.html" with field=form.age_rating %}
+        </div>
+        <fieldset class="field trailer-field">
+          <legend>{% translate "Trailer" %} <small>{% translate "plays on the big screen of the 3D hall" %}</small></legend>
+          {% include "main/partials/field.html" with field=form.trailer_url %}
+          {% include "main/partials/field.html" with field=form.trailer_file %}
+          {% if movie.trailer_file %}
+            <video class="trailer-preview" src="{{ movie.trailer_file.url }}" controls preload="metadata"></video>
+          {% endif %}
+        </fieldset>
+      </div>
+
+      <div class="field image-field {% if form.featured_image.errors %}has-error{% endif %}">
+        <label for="{{ form.featured_image.id_for_label }}">{{ form.featured_image.label }}</label>
+        {% if movie and movie.featured_image %}
+          <img class="image-preview poster-preview" src="{{ movie.featured_image.url }}" alt="{% translate 'Current featured image' %}">
+          <p class="help">{% translate "Current image. Choose a new file to replace it." %}</p>
+        {% else %}
+          <div class="image-placeholder"><i class="bi bi-image"></i><span>{% translate "Poster or main image" %}</span></div>
+        {% endif %}
+        {{ form.featured_image }}
+        {% for error in form.featured_image.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    {# Cast (ManyToMany): a checkbox for every actor, with their avatar #}
+    <fieldset class="field cast-field {% if form.cast.errors %}has-error{% endif %}">
+      <legend>{{ form.cast.label }} <small>{% translate "choose the actors in the movie" %}</small></legend>
+      <div class="cast-options">
+        {% for checkbox in form.cast %}
+          <label class="cast-option">
+            {{ checkbox.tag }}
+            <span><img src="{{ checkbox.data.value.instance.avatar.url }}" alt="">{{ checkbox.choice_label }}</span>
+          </label>
+        {% empty %}
+          <p class="muted">{% translate "No actors yet." %} <a href="{% url 'actors:add' %}">{% translate "Add an actor" %}</a> {% translate "first." %}</p>
+        {% endfor %}
+      </div>
+      {% for error in form.cast.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+    </fieldset>
+
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% if movie %}{% translate "Save Changes" %}{% else %}{% translate "Add Movie" %}{% endif %}</button>
+      <a class="btn btn-dark" href="{% if movie %}{% url 'movies:detail' movie.id %}{% else %}{% url 'movies:all' %}{% endif %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+
+  {% if movie %}
+    {# The gallery: each image has its own Remove form, and new images are added with the upload form #}
+    <section class="card form-card gallery-manage" id="gallery">
+      <div class="section-head">
+        <h2>{% translate "Gallery" %} <small>{% blocktranslate trimmed with gallery=gallery|length gallery_max=gallery_max %}{{ gallery }} / {{ gallery_max }} images{% endblocktranslate %}</small></h2>
+      </div>
+
+      {% if gallery %}
+        <div class="gallery-grid gallery-edit">
+          {% for picture in gallery %}
+            <div class="gallery-item">
+              <img src="{{ picture.image.url }}" alt="{% blocktranslate trimmed with counter=forloop.counter %}Gallery image {{ counter }}{% endblocktranslate %}">
+              <form method="post" action="{% url 'movies:gallery_remove' picture.id %}">
+                {% csrf_token %}
+                <button class="remove-btn" type="submit"><i class="bi bi-trash3"></i> {% translate "Remove" %}</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">{% translate "No gallery images yet." %}</p>
+      {% endif %}
+
+      {% if gallery|length < gallery_max %}
+        <form class="gallery-upload" method="post" enctype="multipart/form-data" action="{% url 'movies:gallery_add' movie.id %}#gallery">
+          {% csrf_token %}
+          <div class="field {% if gallery_form.images.errors %}has-error{% endif %}">
+            <label for="{{ gallery_form.images.id_for_label }}">{{ gallery_form.images.label }}</label>
+            {{ gallery_form.images }}
+            <p class="help">{% blocktranslate trimmed with gallery_max=gallery_max %}You can choose more than one image (up to {{ gallery_max }} in the gallery).{% endblocktranslate %}</p>
+            {% for error in gallery_form.images.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+          </div>
+          <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-cloud-arrow-up-fill"></i></span> {% translate "Upload" %}</button>
+        </form>
+      {% else %}
+        <p class="help">{% translate "The gallery is full. Remove an image to add a new one." %}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

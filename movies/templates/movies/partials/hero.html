@@ -17,6 +17,18 @@ Needs: movie (with avg_score, max_score and review_count), cast (actors with mov
         <span class="tag">{{ movie.release_year }}</span>
       </div>
 
+      <div class="actions">
+        {% if movie.has_trailer %}
+          <a class="btn btn-dark" href="#trailer" data-play-trailer><span class="btn-icon"><i class="bi bi-play-fill"></i></span> {% translate "Watch Trailer" %}</a>
+        {% endif %}
+
+        {# Role-based UI: the buttons follow the user's permissions #}
+        {% if perms.movies.change_movie %}
+          <a class="btn btn-dark" href="{% url 'movies:edit' movie.id %}"><span class="btn-icon"><i class="bi bi-pencil"></i></span> {% translate "Edit Movie" %}</a>
+        {% endif %}
+        {% if perms.movies.delete_movie %}
+          <a class="btn btn-dark btn-danger" href="{% url 'movies:delete' movie.id %}"><span class="btn-icon"><i class="bi bi-trash3"></i></span> {% translate "Delete" %}</a>
+        {% endif %}
       </div>
 
       <div class="hero-info">

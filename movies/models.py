@@ -1,4 +1,6 @@
-from django.core.validators import MaxValueValidator, MinValueValidator
+import re
+
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
 from actors.models import Actor
@@ -37,12 +39,26 @@ class Movie(models.Model):
     # movie.cast.all() -> its actors,  actor.movies.all() -> their movies (related_name)
     cast = models.ManyToManyField(Actor, related_name="movies", blank=True)
     featured_image = models.ImageField(upload_to="movies/featured/")
+    # The trailer that plays on the screen of the 3D cinema hall: a YouTube link, or a video file (the file is used first)
+    trailer_url = models.URLField(blank=True)
+    trailer_file = models.FileField(upload_to="movies/trailers/", blank=True,
+                                    validators=[FileExtensionValidator(["mp4", "webm", "mov", "m4v"])])
 
     class Meta:
         ordering = ["-release_year", "title"]
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def youtube_id(self) -> str:
+        """https://youtu.be/zSWdZVtXT7E?si=... or https://www.youtube.com/watch?v=zSWdZVtXT7E -> "zSWdZVtXT7E" """
+        match = re.search(r"(?:youtu\.be/|v=|embed/|shorts/)([A-Za-z0-9_-]{11})", self.trailer_url or "")
+        return match.group(1) if match else ""
+
+    @property
+    def has_trailer(self) -> bool:
+        return bool(self.trailer_file or self.youtube_id)
 
 
 class MovieImage(models.Model):

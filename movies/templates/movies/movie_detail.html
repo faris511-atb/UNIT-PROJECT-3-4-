@@ -1,8 +1,9 @@
 {% extends "main/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{{ movie.title }}{% endblock %}
 {% block body_class %}has-hero{% endblock %}
+{% block head %}{% if movie.has_trailer %}<script src="{% static 'main/js/trailer.js' %}?v=3" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
   {% include "movies/partials/hero.html" with gallery_first=gallery.0 gallery_count=gallery|length %}
@@ -18,10 +19,39 @@
   </div>
 
   <div class="container">
+    {% comment %}
+    The trailer: a video file on the cloud storage (Cloudflare R2, python manage.py upload_trailers), or a YouTube link
+    (Edit Movie). Only the cover picture loads with the page; the video loads when the play button is pressed
+    (trailer.js), so the page stays fast.
+    {% endcomment %}
+    {% if movie.has_trailer %}
+      <section class="section" id="trailer">
+        <div class="section-head">
+          <h2>{% translate "Trailer" %}</h2>
+        </div>
+        <div class="trailer-player">
+          <button type="button" class="trailer-start"
+                  {% if movie.trailer_file %}data-video="{{ movie.trailer_file.url }}"{% else %}data-youtube="{{ movie.youtube_id }}"{% endif %}
+                  data-cover="{% if gallery %}{{ gallery.0.image.url }}{% else %}{{ movie.featured_image.url }}{% endif %}"
+                  data-title="{% blocktranslate trimmed with title=movie.title %}{{ title }} trailer{% endblocktranslate %}"
+                  aria-label="{% blocktranslate trimmed with title=movie.title %}Play the {{ title }} trailer{% endblocktranslate %}">
+            <img src="{% if movie.trailer_file %}{% if gallery %}{{ gallery.0.image.url }}{% else %}{{ movie.featured_image.url }}{% endif %}{% else %}https://i.ytimg.com/vi/{{ movie.youtube_id }}/maxresdefault.jpg{% endif %}" alt="" loading="lazy">
+            <span class="trailer-play"><i class="bi bi-play-fill"></i></span>
+            <span class="trailer-caption">{{ movie.title }} <small>{% translate "Official trailer" %}</small></span>
+          </button>
+          <noscript>
+            {% if movie.trailer_file %}<video src="{{ movie.trailer_file.url }}" controls preload="none" playsinline></video>
+            {% else %}<a class="trailer-link" href="https://www.youtube.com/watch?v={{ movie.youtube_id }}" target="_blank" rel="noopener">{% translate "Watch on YouTube" %}</a>{% endif %}
+          </noscript>
+        </div>
+      </section>
+    {% endif %}
+
     {# The gallery: below the movie information #}
     <section class="section" id="gallery">
       <div class="section-head">
         <h2>{% translate "Gallery" %} <small>{% blocktranslate trimmed count gallery=gallery|length %}{{ gallery }} photo{% plural %}{{ gallery }} photos{% endblocktranslate %}</small></h2>
+        {% if perms.movies.change_movie %}<a class="view-all" href="{% url 'movies:edit' movie.id %}#gallery">{% translate "Manage gallery" %} <i class="bi bi-arrow-right-circle-fill"></i></a>{% endif %}
       </div>
       {% if gallery %}
         {# the gallery is a film strip: scroll it sideways #}
@@ -56,7 +86,7 @@
           </div>
         {% endfor %}
       {% else %}
-        <p class="empty">{% translate "No gallery images yet." %}</p>
+        <p class="empty">{% translate "No gallery images yet." %}{% if perms.movies.change_movie %} <a href="{% url 'movies:edit' movie.id %}#gallery">{% translate "Add images from Edit Movie" %}</a>.{% endif %}</p>
       {% endif %}
     </section>
 
