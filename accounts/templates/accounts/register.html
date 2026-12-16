@@ -1,0 +1,31 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Sign up" %}{% endblock %}
+
+{% block content %}
+<div class="container page auth-page">
+  <form class="card form-card auth-card auth-card-wide" method="post" action="{% url 'accounts:register' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <p class="eyebrow"><i class="bi bi-stars"></i> {% translate "Join ClassicCinema" %}</p>
+    <h1>{% translate "Create your account" %}</h1>
+    <p class="muted">{% translate "Book faster, keep your tickets on every device, save your favorite movies and review what you watch." %}</p>
+    {% if form.non_field_errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ form.non_field_errors.0 }}</p>{% endif %}
+    <div class="form-row form-row-2">
+      {% include "main/partials/field.html" with field=form.first_name %}
+      {% include "main/partials/field.html" with field=form.last_name %}
+    </div>
+    <div class="form-row form-row-2">
+      {% include "main/partials/field.html" with field=form.username %}
+      {% include "main/partials/field.html" with field=form.email %}
+    </div>
+    <div class="form-row form-row-2">
+      {% include "main/partials/field.html" with field=form.password1 %}
+      {% include "main/partials/field.html" with field=form.password2 %}
+    </div>
+    <button class="btn btn-yellow btn-block" type="submit"><span class="btn-icon"><i class="bi bi-person-plus-fill"></i></span> {% translate "Sign up" %}</button>
+    <p class="muted auth-switch">{% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Log in" %}</a></p>
+  </form>
+</div>
+{% endblock %}

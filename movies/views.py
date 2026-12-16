@@ -93,7 +93,7 @@ def movie_detail(request: HttpRequest, movie_id: int) -> HttpResponse:
     same = list(movies_with_scores().filter(category=movie.category).exclude(id=movie.id)[:4])
     others = movies_with_scores().exclude(id__in=[movie.id] + [m.id for m in same])[: 4 - len(same)]
 
-    reviews = movie.reviews.all()
+    reviews = movie.reviews.select_related("user__profile")
     score_counts = dict(reviews.values_list("score").annotate(total=Count("id")))
     return render(request, "movies/movie_detail.html", {
         "movie": movie,

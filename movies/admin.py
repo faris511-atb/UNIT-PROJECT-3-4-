@@ -12,7 +12,8 @@ class MovieImageInline(admin.TabularInline):
 class ReviewInline(admin.TabularInline):
     model = Review
     extra = 0
-    fields = ["score", "text"]
+    fields = ["user", "score", "text"]
+    raw_id_fields = ["user"]
 
 
 @admin.register(Movie)
@@ -37,9 +38,10 @@ class MovieAdmin(admin.ModelAdmin):
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ["movie", "score", "short_text", "created_at"]
+    list_display = ["movie", "user", "score", "short_text", "created_at"]
     list_filter = ["score", "movie"]
-    search_fields = ["text", "movie__title"]
+    search_fields = ["text", "movie__title", "user__username"]
+    raw_id_fields = ["user"]
     date_hierarchy = "created_at"
 
     @admin.display(description="Review")

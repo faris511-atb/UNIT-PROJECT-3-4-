@@ -7,8 +7,13 @@
     </a>
   {% endif %}
   <div class="review-author">
-    <span class="mini-avatar"><i class="bi bi-person"></i></span>
+    {% if review.user and review.user.profile.avatar %}
+      <img class="mini-avatar" src="{{ review.user.profile.avatar.url }}" alt="">
+    {% else %}
+      <span class="mini-avatar">{% if review.user %}{{ review.user.profile.initials }}{% else %}<i class="bi bi-person"></i>{% endif %}</span>
+    {% endif %}
     <b>{{ review.author_name }}</b>
+    {% if review.user_id and review.user_id == user.id %}<span class="pill pill-outline">{% translate "You" %}</span>{% endif %}
   </div>
   <div class="review-top">
     {% include "movies/partials/stars.html" with score=review.score %}

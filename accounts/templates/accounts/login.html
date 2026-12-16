@@ -1,0 +1,20 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Log in" %}{% endblock %}
+
+{% block content %}
+<div class="container page auth-page">
+  <form class="card form-card auth-card" method="post" action="{% url 'accounts:login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <p class="eyebrow"><i class="bi bi-ticket-perforated-fill"></i> {% translate "Welcome back" %}</p>
+    <h1>{% translate "Log in" %}</h1>
+    {% if form.non_field_errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ form.non_field_errors.0 }}</p>{% endif %}
+    {% include "main/partials/field.html" with field=form.username %}
+    {% include "main/partials/field.html" with field=form.password %}
+    <button class="btn btn-yellow btn-block" type="submit"><span class="btn-icon"><i class="bi bi-box-arrow-in-right"></i></span> {% translate "Log in" %}</button>
+    <p class="muted auth-switch">{% translate "New to ClassicCinema?" %} <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a></p>
+  </form>
+</div>
+{% endblock %}
