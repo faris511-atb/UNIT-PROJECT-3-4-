@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate trimmed with code=booking.code %}Cancel booking {{ code }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="card confirm-card">
+    <img class="confirm-img" src="{{ booking.showtime.movie.featured_image.url }}" alt="">
+    <div>
+      <p class="eyebrow danger"><i class="bi bi-exclamation-triangle-fill"></i> {% blocktranslate trimmed with code=booking.code %}Cancel Booking {{ code }}{% endblocktranslate %}</p>
+      <h1>{% translate "Cancel this booking?" %}</h1>
+      <p><b>{{ booking.showtime.movie.title }}</b> {% blocktranslate trimmed with starts_at=booking.showtime.starts_at|date:"l j F" starts_at2=booking.showtime.starts_at|time:"g:i A" %}&middot; {{ starts_at }} at {{ starts_at2 }}{% endblocktranslate %}<br>
+         {% blocktranslate trimmed with name=booking.showtime.hall.cinema.name name2=booking.showtime.hall.name %}{{ name }}, {{ name2 }} &middot; Seats{% endblocktranslate %} <b>{{ booking.seats_text }}</b></p>
+      <p class="muted">{% translate "The seats will be free for other people. You can't undo this." %}</p>
+      <form method="post" action="{% url 'bookings:cancel' booking.code %}" class="form-actions">
+        {% csrf_token %}
+        <button class="btn btn-red" type="submit"><span class="btn-icon"><i class="bi bi-x-circle"></i></span> {% translate "Yes, cancel booking" %}</button>
+        <a class="btn btn-dark" href="{% url 'bookings:my_bookings' %}"><span class="btn-icon"><i class="bi bi-arrow-left"></i></span> {% translate "Keep my booking" %}</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

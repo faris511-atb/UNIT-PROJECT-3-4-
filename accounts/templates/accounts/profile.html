@@ -29,10 +29,18 @@
   <div class="stat-tiles">
     <a class="card stat-tile" href="{% url 'accounts:favorites' %}"><b>{{ counts.favorites }}</b><span><i class="bi bi-heart-fill"></i> {% translate "Favorites" %}</span></a>
     <a class="card stat-tile" href="{% url 'accounts:bookmarks' %}"><b>{{ counts.bookmarks }}</b><span><i class="bi bi-bookmark-fill"></i> {% translate "Watch later" %}</span></a>
+    <a class="card stat-tile" href="{% url 'bookings:my_bookings' %}"><b>{{ counts.bookings }}</b><span><i class="bi bi-ticket-perforated-fill"></i> {% translate "Bookings" %}</span></a>
     <a class="card stat-tile" href="{% url 'accounts:my_reviews' %}"><b>{{ review_stats.total }}</b><span><i class="bi bi-chat-left-quote-fill"></i> {% translate "Reviews" %}</span></a>
     <div class="card stat-tile"><b>{{ review_stats.average|floatformat:1|default:"-" }}</b><span>{% translate "Your average score" %}</span></div>
     <div class="card stat-tile"><b>{{ review_stats.highest|default:"-" }}</b><span>{% translate "Your highest score" %}</span></div>
   </div>
+
+  {% if upcoming %}
+    <section class="section-tight">
+      <div class="section-head"><h2>{% translate "Next at the movies" %}</h2><a class="view-all" href="{% url 'bookings:my_bookings' %}">{% translate "All bookings" %} <i class="bi bi-arrow-right-circle-fill"></i></a></div>
+      {% for booking in upcoming %}{% include "bookings/partials/booking_card.html" %}{% endfor %}
+    </section>
+  {% endif %}
 
   <section class="section-tight">
     <div class="section-head"><h2>{% translate "Favorites" %}</h2><a class="view-all" href="{% url 'accounts:favorites' %}">{% translate "View all" %} <i class="bi bi-arrow-right-circle-fill"></i></a></div>

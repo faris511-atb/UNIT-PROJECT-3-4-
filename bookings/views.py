@@ -1,4 +1,5 @@
 """The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks -> 4 your details -> the e-ticket.
+And My Bookings.
 
 Steps 1 and 2 are open to everyone (with the 3D view). From step 3 the visitor must log in (@login_required):
 the seats they chose stay in the session while they log in or sign up. For now the booking is confirmed at step 4
@@ -11,7 +12,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -23,7 +24,7 @@ from django.utils.formats import date_format
 from django.utils import translation
 from main.templatetags import translate_db
 
-from bookings.forms import CustomerForm
+from bookings.forms import CustomerForm, FindBookingForm
 from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity, layout_for_js, price_from,
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
 from bookings.models import Booking, BookingItem, BookingSeat, Showtime
@@ -447,6 +448,59 @@ def ticket(request: HttpRequest, code: str) -> HttpResponse:
     return render(request, "bookings/ticket.html", context)
 
 
+# ---------------------------------------------------------------- My Bookings
+def my_bookings(request: HttpRequest) -> HttpResponse:
+    form = FindBookingForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        booking = Booking.objects.filter(code=form.cleaned_data["code"], phone=form.cleaned_data["phone"], is_box_office=False,
+                                         status__in=[Booking.Status.CONFIRMED, Booking.Status.CANCELLED]).first()
+        if booking:
+            remember_booking(request, booking.code)
+            messages.success(request, _("Booking %(code)s was added to My Bookings.") % {"code": booking.code})
+            return redirect("bookings:my_bookings")
+        form.add_error(None, _("No booking matches this code and mobile number."))
+
+    codes = request.session.get(MY_BOOKINGS, [])
+    # The bookings of the account (on any device) and the ones made on this device
+    mine = Q(code__in=codes)
+    if request.user.is_authenticated:
+        mine |= Q(user=request.user)
+    bookings = list(Booking.objects.filter(mine, is_box_office=False,
+                                           status__in=[Booking.Status.CONFIRMED, Booking.Status.CANCELLED])
+                    .select_related("showtime__movie", "showtime__hall__cinema"))
+    bookings.sort(key=lambda b: b.showtime.starts_at)
+    upcoming = [b for b in bookings if b.is_upcoming]
+    past = [b for b in bookings if not b.is_upcoming]
+    past.sort(key=lambda b: b.showtime.starts_at, reverse=True)
+    return render(request, "bookings/my_bookings.html", {"form": form, "upcoming": upcoming, "past": past})
+
+
 def owns_booking(request, booking) -> bool:
     by_account = request.user.is_authenticated and booking.user_id == request.user.id
     return by_account or booking.code in request.session.get(MY_BOOKINGS, [])
+
+
+def cancel_booking(request: HttpRequest, code: str) -> HttpResponse:
+    """GET: the confirmation page.  POST: cancel the booking and free the seats."""
+    if request.method != "POST":
+        booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema"),
+                                    code=code, is_box_office=False)
+        if not owns_booking(request, booking):
+            raise PermissionDenied
+        if not booking.is_upcoming:
+            messages.error(request, _("This booking can't be cancelled."))
+            return redirect("bookings:my_bookings")
+        return render(request, "bookings/cancel_confirm.html", {"booking": booking})
+    booking = get_object_or_404(Booking, code=code, is_box_office=False)
+    if not owns_booking(request, booking):
+        messages.error(request, _("You can only cancel your own bookings."))
+    elif not booking.is_upcoming:
+        messages.error(request, _("This booking can't be cancelled."))
+    else:
+        with transaction.atomic():
+            booking.status = Booking.Status.CANCELLED
+            booking.save(update_fields=["status"])
+            booking.seats.all().delete()             # the seats are free again
+        messages.success(request, _("Booking %(code)s was cancelled. Seats %(seats)s are free again.")
+                         % {"code": booking.code, "seats": booking.seats_text})
+    return redirect("bookings:my_bookings")

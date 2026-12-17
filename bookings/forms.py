@@ -33,3 +33,16 @@ class CustomerForm(forms.Form):
 
     def clean_phone(self) -> str:
         return clean_saudi_phone(self.cleaned_data["phone"])
+
+
+class FindBookingForm(forms.Form):
+    """My Bookings: find a booking made on another device (booking code + the same mobile number)."""
+
+    code = forms.CharField(max_length=12, label=_("Booking code"), widget=forms.TextInput(attrs={"placeholder": _("e.g. CC7F3A91C2")}))
+    phone = forms.CharField(max_length=20, label=_("Mobile number"), widget=forms.TextInput(attrs={"placeholder": _("05X XXX XXXX"), "inputmode": "tel"}))
+
+    def clean_code(self) -> str:
+        return self.cleaned_data["code"].strip().upper()
+
+    def clean_phone(self) -> str:
+        return clean_saudi_phone(self.cleaned_data["phone"])
