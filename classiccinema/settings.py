@@ -103,3 +103,6 @@ LOGOUT_REDIRECT_URL = "main:home"
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
+
+# The YouTube trailer in the 3D hall needs to know which site it is playing on (Django's default is "same-origin")
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

@@ -5,6 +5,13 @@
 {% block title %}{% blocktranslate trimmed with title=movie.title %}Choose your seats - {{ title }}{% endblocktranslate %}{% endblock %}
 
 {% block head %}
+  {# Three.js is inside the project (main/static/main/vendor/three), no internet needed for it #}
+  <script type="importmap">
+    {"imports": {
+      "three": "{% static 'main/vendor/three/three.module.min.js' %}",
+      "three/addons/": "{% static 'main/vendor/three/addons/' %}"
+    }}
+  </script>
   <script type="module" src="{% static 'main/js/seats.js' %}?v=10"></script>
 {% endblock %}
 
@@ -23,6 +30,9 @@
           <h2>{% translate "Choose your seats" %}</h2>
           <p class="muted">{% blocktranslate trimmed with seats_left=seats_left capacity=hall.capacity max_seats=max_seats %}{{ seats_left }} of {{ capacity }} seats free &middot; up to {{ max_seats }} seats{% endblocktranslate %}</p>
         </div>
+        <button type="button" class="btn btn-yellow view3d-btn" data-open-3d>
+          <span class="btn-icon"><i class="bi bi-badge-3d-fill"></i></span> <span data-3d-label>{% translate "See your view in 3D" %}</span>
+        </button>
       </div>
 
       <div class="seatmap seatmap-{{ hall.experience }}">
@@ -56,6 +66,15 @@
         <span><i class="legend-seat is-selected"></i> {% translate "Your seats" %}</span>
         <span><i class="legend-seat is-sold"></i> {% translate "Taken" %}</span>
       </div>
+
+      <a class="view3d-banner" href="#" data-open-3d>
+        <span class="view3d-icon"><i class="bi bi-badge-3d"></i></span>
+        <span>
+          <b>{% translate "Try your seat before you book" %}</b>
+          <small>{% blocktranslate trimmed with get_experience_display=hall.get_experience_display %}Sit in any seat of this {{ get_experience_display }} hall in 3D, look around, and watch the trailer on the big screen.{% endblocktranslate %}</small>
+        </span>
+        <i class="bi bi-arrow-right-circle-fill"></i>
+      </a>
     </section>
 
     <aside class="card summary-card">
@@ -73,6 +92,50 @@
       <a class="back-link" href="{% url 'bookings:showtimes' movie.id %}?date={{ showtime.starts_at|date:'Y-m-d' }}"><i class="bi bi-arrow-left"></i> {% translate "Change showtime" %}</a>
     </aside>
   </form>
+</div>
+
+{# ------------------------------------------------------------ the 3D hall (opens over the page) #}
+<div class="hall3d" id="hall3d" hidden aria-label="{% translate 'Your view in 3D' %}" role="dialog">
+  <div class="hall3d-host" data-host></div>
+
+  <div class="hall3d-top">
+    <div class="hall3d-title">
+      <span class="xp-badge xp-{{ hall.experience }}">{{ hall.get_experience_display }}</span>
+      <b>{{ movie.title }}</b>
+      <span class="muted">{{ cinema.name|tr }} &middot; {{ hall.name|tr }}</span>
+    </div>
+    <button type="button" class="hall3d-close" data-close-3d aria-label="{% translate 'Close the 3D view' %}"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="hall3d-loading" data-loading><span class="spinner"></span> {% translate "Building the hall&hellip;" %}</div>
+
+  <div class="hall3d-seat" data-seat-card hidden>
+    <p class="eyebrow">{% translate "You are sitting in" %}</p>
+    <h3><span data-seat-label>E7</span> <small data-seat-type>{% translate "Premium" %}</small></h3>
+    <p class="verdict" data-seat-verdict></p>
+    <div class="seat-facts">
+      <div><b data-seat-distance></b><span>{% translate "to the screen" %}</span></div>
+      <div><b data-seat-angle></b><span>{% translate "screen width in view" %}</span></div>
+      <div><b data-seat-height></b><span>{% translate "row height" %}</span></div>
+    </div>
+    <button type="button" class="btn btn-yellow btn-block" data-seat-toggle>
+      <span class="btn-icon"><i class="bi bi-plus-lg"></i></span> <span data-seat-toggle-text>{% translate "Choose this seat" %}</span>
+    </button>
+  </div>
+
+  <div class="hall3d-map" data-minimap aria-label="{% translate 'Jump to a seat' %}">
+    <div class="mini-screen">{% translate "Screen" %}</div>
+    <div class="mini-rows" data-mini-rows></div>
+    <p class="mini-hint">{% translate "Click a seat to move there" %}</p>
+  </div>
+
+  <div class="hall3d-controls">
+    <button type="button" class="ctrl ctrl-main" data-play><i class="bi bi-play-fill"></i> <span>{% translate "Play trailer" %}</span></button>
+    <button type="button" class="ctrl" data-mute hidden><i class="bi bi-volume-up-fill"></i> <span>{% translate "Sound on" %}</span></button>
+    <button type="button" class="ctrl" data-overview><i class="bi bi-arrows-fullscreen"></i> <span>{% translate "Whole hall" %}</span></button>
+    <button type="button" class="ctrl" data-back-seat hidden><i class="bi bi-person-fill"></i> <span>{% translate "Back to my seat" %}</span></button>
+  </div>
+  <p class="hall3d-hint">{% translate "Drag to look around &middot; Click a seat to sit in it &middot; Arrow keys move between seats &middot; Scroll to zoom" %}</p>
 </div>
 
 {{ hall_data|json_script:"hall-data" }}
