@@ -1,0 +1,54 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% translate "Ticket scanner" %}{% endblock %}
+
+{% block head %}
+  <script src="{% static 'main/js/vendor/jsQR.js' %}" defer></script>
+  <script src="{% static 'main/js/scanner.js' %}?v=4" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="container page booking-page scanner-page">
+  {% csrf_token %}
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-qr-code-scan"></i> {% translate "Hall entrance" %}</p>
+      <h1>{% translate "Ticket scanner" %}</h1>
+      <p class="muted">{% blocktranslate trimmed with opens=opens closes=closes %}Point the camera at a ticket's QR code. Valid tickets are admitted automatically.
+        Entry opens {{ opens }} minutes before a show and closes {{ closes }} minutes after it starts.{% endblocktranslate %}</p>
+    </div>
+  </div>
+
+  <div class="scanner" data-scanner data-scan-url="{% url 'bookings:ticket_scan' %}">
+    <div class="scanner-view">
+      <video data-video playsinline muted></video>
+      <canvas data-canvas hidden></canvas>
+      <div class="scanner-frame" aria-hidden="true"></div>
+      <div class="scanner-start" data-start>
+        <button class="btn btn-yellow" type="button" data-start-button>
+          <span class="btn-icon"><i class="bi bi-camera-video-fill"></i></span> {% translate "Start camera" %}
+        </button>
+        <p class="muted text-center mb-0" data-camera-error hidden></p>
+      </div>
+    </div>
+
+    <div class="scan-result is-idle" data-result aria-live="assertive">
+      <i class="bi bi-upc-scan" data-result-icon></i>
+      <div>
+        <b data-result-title>{% translate "Ready" %}</b>
+        <span data-result-text>{% translate "Waiting for a QR code&hellip;" %}</span>
+        <span class="scan-result-meta" data-result-meta></span>
+      </div>
+    </div>
+
+    <div class="scanner-stats d-flex flex-wrap align-items-center gap-3">
+      <span><b data-count-ok>0</b> {% translate "admitted" %}</span>
+      <span><b data-count-bad>0</b> {% translate "refused" %}</span>
+      <label class="scanner-sound d-inline-flex align-items-center gap-1"><input type="checkbox" data-sound checked> {% translate "Sound" %}</label>
+      <a href="{% url 'bookings:check_ticket_entry' %}"><i class="bi bi-keyboard"></i> {% translate "Type a ticket code" %}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

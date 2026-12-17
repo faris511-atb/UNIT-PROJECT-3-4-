@@ -16,7 +16,7 @@ from datetime import date, timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import DatabaseError, IntegrityError
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
@@ -33,13 +33,14 @@ from django.utils.formats import date_format
 from django.utils import translation
 from main.templatetags import translate_db
 
-from bookings.forms import CustomerForm, FindBookingForm
+from bookings.forms import CustomerForm, FindBookingForm, TicketCheckForm
 from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity, layout_for_js, price_from,
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
-from bookings.models import Booking, BookingSeat, Showtime, WebhookEvent
+from bookings.models import Booking, BookingSeat, Showtime, Ticket, WebhookEvent
 from accounts.models import get_profile
-from bookings import checkout, moyasar
+from bookings import checkout, moyasar, tickets as ticket_codes
 from bookings.checkout import CheckoutExpired, SeatTaken
+from bookings.qr import qr_image
 from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
 from food.pricing import best_offer, food_lines, offer_saving
 from movies.views import movies_with_scores
@@ -682,7 +683,7 @@ def can_see_booking(request, booking) -> bool:
 
 @never_cache
 def ticket(request: HttpRequest, code: str) -> HttpResponse:
-    """The success page / e-ticket. The tickets are only valid for a CONFIRMED (verified paid) booking."""
+    """The success page / e-ticket. The QR codes are only shown for a CONFIRMED (verified paid) booking."""
     booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema", "user"),
                                 code=code, is_box_office=False)
     if not can_see_booking(request, booking):
@@ -700,6 +701,7 @@ def ticket(request: HttpRequest, code: str) -> HttpResponse:
     tickets = list(booking.tickets.order_by("id")) if booking.status != Booking.Status.UNPAID else []
     for t in tickets:
         t.seat_name = SEAT_TYPE_NAMES.get(t.seat_type, t.seat_type.title())
+        t.qr = qr_image(ticket_codes.check_url(t)) if confirmed and t.status != Ticket.Status.VOID else ""
     context.update({
         "booking": booking, "tickets": tickets, "is_confirmed": confirmed,
         "payment": booking.payments.filter(is_booking_payment=True).first(),
@@ -774,3 +776,75 @@ def cancel_booking(request: HttpRequest, code: str) -> HttpResponse:
                 messages.warning(request, _("Your refund could not be started automatically. Our team has been "
                                             "notified and will refund you."))
     return redirect("bookings:my_bookings")
+
+
+# ---------------------------------------------------------------- ticket check-in at the hall entrance
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+def check_ticket_entry(request: HttpRequest) -> HttpResponse:
+    """Type a ticket code or paste a scanned QR link."""
+    form = TicketCheckForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        ticket = ticket_codes.find_ticket(form.cleaned_data["code"], allow_plain_code=True)
+        if ticket is None:
+            form.add_error("code", _("No ticket matches this code, or the QR code is not genuine."))
+        else:
+            return redirect("bookings:check_ticket", signed=ticket_codes.signed_value(ticket))
+    return render(request, "bookings/check_ticket.html", {"form": form})
+
+
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+@never_cache
+def check_ticket(request: HttpRequest, signed: str) -> HttpResponse:
+    """The page a scanned QR code opens. GET: is this ticket valid? POST: admit it (once)."""
+    ticket = ticket_codes.find_ticket(signed)
+    if ticket is None:
+        return render(request, "bookings/check_ticket.html", {"form": TicketCheckForm(), "forged": True}, status=404)
+    result = None
+    if request.method == "POST":
+        admitted, text = ticket_codes.admit(ticket, request.user)
+        result = {"ok": admitted, "text": text}
+        logger.info("Check-in %s seat %s by %s: %s", ticket.code, ticket.seat, request.user.username, text)
+    problem = ticket_codes.entry_problem(ticket)
+    return render(request, "bookings/check_ticket.html", {
+        "form": TicketCheckForm(), "ticket": ticket, "booking": ticket.booking, "showtime": ticket.showtime,
+        "problem": problem, "result": result, "signed": signed})
+
+
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+@never_cache
+def ticket_scanner(request: HttpRequest) -> HttpResponse:
+    """The door staff's scanner: the phone / tablet camera reads the QR codes and admits valid tickets by itself."""
+    return render(request, "bookings/scanner.html", {
+        "opens": settings.CHECKIN_OPENS_MINUTES, "closes": settings.CHECKIN_CLOSES_MINUTES})
+
+
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+@require_POST
+def ticket_scan(request: HttpRequest) -> JsonResponse:
+    """Called by scanner.js for every QR read. Admits the ticket if it is genuine, paid, unused and in its entry time.
+    Only SIGNED codes are accepted here (a typed ticket code goes through the Check tickets page)."""
+    try:
+        text = str(json.loads(request.body or b"{}").get("code", ""))[:500]
+    except (ValueError, AttributeError):
+        text = ""
+    ticket = ticket_codes.find_ticket(text)
+    if ticket is None:
+        logger.warning("Scan by %s: not a genuine ticket (%r)", request.user.username, text[:80])
+        return JsonResponse({"ok": False, "status": "forged", "title": _("Not a genuine ticket"),
+                             "text": _("This QR code was not made by ClassicCinema, or it was changed.")})
+    admitted, message = ticket_codes.admit(ticket, request.user)
+    status = "admitted" if admitted else ticket_codes.entry_status(ticket)[0]
+    titles = {"admitted": _("Admitted"), "used": _("Already used"), "early": _("Too early"), "late": _("Too late"),
+              "void": _("Cancelled ticket"), "unpaid": _("Not paid")}
+    logger.info("Scan %s seat %s by %s: %s", ticket.code, ticket.seat, request.user.username, status)
+    starts = timezone.localtime(ticket.showtime.starts_at)
+    return JsonResponse({
+        "ok": admitted, "status": status, "title": titles.get(status, _("Do not admit")), "text": message,
+        "seat": ticket.seat, "code": ticket.code, "movie": ticket.showtime.movie.title,
+        "hall": f"{ticket.showtime.hall.cinema.name} - {ticket.showtime.hall.name}",
+        "starts": f"{date_format(starts, 'D j M')} - {date_format(starts, 'g:i A')}",
+    })

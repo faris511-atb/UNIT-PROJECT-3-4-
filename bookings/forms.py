@@ -46,3 +46,10 @@ class FindBookingForm(forms.Form):
 
     def clean_phone(self) -> str:
         return clean_saudi_phone(self.cleaned_data["phone"])
+
+
+class TicketCheckForm(forms.Form):
+    """Door staff: type the ticket code printed under the QR code, or paste the scanned link."""
+
+    code = forms.CharField(max_length=300, label=_("Ticket code or scanned link"), widget=forms.TextInput(attrs={
+        "placeholder": "e.g. TK7F3A91C2E4", "autocomplete": "off", "autofocus": True}))

@@ -23,7 +23,7 @@
     {% else %}
       <span class="ticket-status"><i class="bi bi-check-lg"></i></span>
       <h1>{% blocktranslate trimmed with first_name=first_name %}Booking confirmed, {{ first_name }}!{% endblocktranslate %}</h1>
-      <p class="muted">{% translate "Your payment was received. Your tickets are below, one for each seat." %}</p>
+      <p class="muted">{% translate "Your payment was received. Show the QR code of each ticket at the entrance of the hall." %}</p>
     {% endif %}
   </div>
 
@@ -67,10 +67,15 @@
 
   {% if tickets %}
     <section class="ticket-list" aria-label="{% translate 'Your tickets' %}">
-      <h2>{% translate "Your tickets" %} <small class="muted">{% translate "one ticket per seat" %}</small></h2>
+      <h2>{% translate "Your tickets" %} <small class="muted">{% translate "one QR code per seat &middot; each can be scanned once" %}</small></h2>
       <div class="ticket-list-grid">
         {% for t in tickets %}
           <article class="seat-ticket is-{{ t.status }}">
+            {% if t.qr %}
+              <img class="ticket-qr" src="{{ t.qr }}" alt="{% blocktranslate trimmed with code=t.code seat=t.seat %}QR code of ticket {{ code }}, seat {{ seat }}{% endblocktranslate %}">
+            {% else %}
+              <div class="ticket-qr ticket-qr-void"><i class="bi bi-slash-circle"></i></div>
+            {% endif %}
             <div class="seat-ticket-body">
               <span class="seat-ticket-admit">{% blocktranslate trimmed with counter=forloop.counter tickets=tickets|length %}Admit one &middot; {{ counter }}/{{ tickets }}{% endblocktranslate %}</span>
               <b class="seat-ticket-seat">{% blocktranslate trimmed with seat=t.seat %}Seat {{ seat }}{% endblocktranslate %}</b>
@@ -96,7 +101,8 @@
     <h3>{% translate "Good to know" %}</h3>
     <ul>
       <li><i class="bi bi-clock-history"></i> {% blocktranslate trimmed with checkin_opens=checkin_opens checkin_closes=checkin_closes %}Entry opens {{ checkin_opens }} minutes before the show and closes {{ checkin_closes }} minutes after it starts.{% endblocktranslate %}</li>
-      {% if summary.food %}<li><i class="bi bi-cup-straw"></i> {% translate "Pick up your snacks at the counter: show your booking reference." %}</li>{% endif %}
+      <li><i class="bi bi-qr-code-scan"></i> {% translate "Show each ticket's QR code at the hall entrance (on your phone is fine). Each code lets one person in, once." %}</li>
+      {% if summary.food %}<li><i class="bi bi-cup-straw"></i> {% translate "Pick up your snacks at the counter: show any of your QR codes." %}</li>{% endif %}
       <li><i class="bi bi-stars"></i> {{ experience_info.tagline }}</li>
       {% if is_mine and booking.is_upcoming %}<li><i class="bi bi-arrow-counterclockwise"></i> {% translate "Plans changed? You can cancel from" %} <a href="{% url 'bookings:my_bookings' %}">{% translate "My Bookings" %}</a> {% translate "before the show starts." %}</li>{% endif %}
     </ul>

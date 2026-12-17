@@ -1,0 +1,66 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check tickets" %}{% endblock %}
+
+{% block content %}
+<div class="container page booking-page check-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-qr-code-scan"></i> {% translate "Hall entrance" %}</p>
+      <h1>{% translate "Check tickets" %}</h1>
+      <p class="muted">{% blocktranslate trimmed %}Scan a ticket's QR code with the phone camera (it opens this page), or type the ticket code printed under it.
+        For a queue, use the{% endblocktranslate %} <a href="{% url 'bookings:ticket_scanner' %}">{% translate "ticket scanner" %}</a>{% translate ": it admits valid tickets automatically." %}</p>
+    </div>
+  </div>
+
+  {% if forged %}
+    <div class="check-result is-bad d-flex align-items-center gap-3"><i class="bi bi-shield-exclamation"></i>
+      <div><b>{% translate "Not a genuine ticket" %}</b><span>{% translate "This QR code was not made by ClassicCinema, or it was changed. Do not let it in." %}</span></div>
+    </div>
+  {% endif %}
+
+  {% if ticket %}
+    {% if result %}
+      <div class="check-result d-flex align-items-center gap-3 {% if result.ok %}is-good{% else %}is-bad{% endif %}">
+        <i class="bi {% if result.ok %}bi-check-circle-fill{% else %}bi-x-octagon-fill{% endif %}"></i>
+        <div><b>{% if result.ok %}{% translate "Admitted" %}{% else %}{% translate "Do not admit" %}{% endif %}</b><span>{{ result.text }}</span></div>
+      </div>
+    {% elif problem %}
+      <div class="check-result is-bad d-flex align-items-center gap-3"><i class="bi bi-x-octagon-fill"></i>
+        <div><b>{% translate "Do not admit" %}</b><span>{{ problem }}</span></div>
+      </div>
+    {% else %}
+      <div class="check-result is-good d-flex align-items-center gap-3"><i class="bi bi-ticket-perforated-fill"></i>
+        <div><b>{% translate "Valid ticket" %}</b><span>{% translate "Check the movie, the time and the hall, then press Admit." %}</span></div>
+      </div>
+    {% endif %}
+
+    <article class="card check-card">
+      <dl class="ticket-grid">
+        <div class="wide"><dt>{% translate "Movie" %}</dt><dd><b>{{ showtime.movie.title }}</b></dd></div>
+        <div><dt>{% translate "When" %}</dt><dd>{{ showtime.starts_at|date:"D j M" }} &middot; {{ showtime.starts_at|time:"g:i A" }}</dd></div>
+        <div><dt>{% translate "Cinema &middot; Hall" %}</dt><dd>{{ showtime.hall.cinema.name }} &middot; {{ showtime.hall.name }}</dd></div>
+        <div><dt>{% translate "Seat" %}</dt><dd class="ticket-seats"><span>{{ ticket.seat }}</span></dd></div>
+        <div><dt>{% translate "Ticket" %}</dt><dd>{{ ticket.code }}</dd></div>
+        <div><dt>{% translate "Booking" %}</dt><dd>{{ booking.code }} &middot; {{ booking.get_status_display }}</dd></div>
+        <div><dt>{% translate "Ticket status" %}</dt><dd>{{ ticket.get_status_display }}{% if ticket.used_at %} {% blocktranslate trimmed with used_at=ticket.used_at|time:"g:i A" %}at {{ used_at }}{% endblocktranslate %}{% if ticket.checked_in_by %} {% blocktranslate trimmed with username=ticket.checked_in_by.username %}by {{ username }}{% endblocktranslate %}{% endif %}{% endif %}</dd></div>
+      </dl>
+      {% if not problem %}
+        <form method="post" class="check-admit">
+          {% csrf_token %}
+          <button class="btn btn-yellow w-100 justify-content-center" type="submit"><span class="btn-icon"><i class="bi bi-door-open-fill"></i></span> {% blocktranslate trimmed with seat=ticket.seat %}Admit seat {{ seat }}{% endblocktranslate %}</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endif %}
+
+  <form class="card form-card check-form" method="post" action="{% url 'bookings:check_ticket_entry' %}">
+    {% csrf_token %}
+    {% include "main/partials/field.html" with field=form.code %}
+    <div class="form-actions">
+      <button class="btn btn-dark" type="submit"><span class="btn-icon"><i class="bi bi-search"></i></span> {% translate "Find ticket" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
