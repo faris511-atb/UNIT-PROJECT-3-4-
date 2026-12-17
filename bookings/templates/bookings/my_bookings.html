@@ -1,0 +1,56 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "My Bookings" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-ticket-perforated-fill"></i> {% if user.is_authenticated %}{% translate "Your account's bookings, on any device" %}{% else %}{% translate "Bookings made on this device" %}{% endif %}</p>
+      <h1>{% translate "My Bookings" %}</h1>
+    </div>
+    <a class="btn btn-yellow" href="{% url 'movies:all' %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Book a movie" %}</a>
+  </div>
+
+  <div class="mybookings-layout">
+    <div>
+      <section class="section-tight">
+        <h2 class="list-title">{% translate "Upcoming" %} <small>{{ upcoming|length }}</small></h2>
+        {% for booking in upcoming %}
+          {% include "bookings/partials/booking_card.html" %}
+        {% empty %}
+          <div class="empty-state small">
+            <i class="bi bi-ticket-perforated"></i>
+            <h2>{% translate "No upcoming bookings" %}</h2>
+            <p>{% translate "Pick a movie and book your seat. Your e-tickets will be kept here." %}</p>
+            <a class="btn btn-yellow" href="{% url 'movies:all' %}"><span class="btn-icon"><i class="bi bi-film"></i></span> {% translate "Browse movies" %}</a>
+          </div>
+        {% endfor %}
+      </section>
+
+      {% if past %}
+        <section class="section-tight">
+          <h2 class="list-title">{% translate "Past and cancelled" %} <small>{{ past|length }}</small></h2>
+          {% for booking in past %}
+            {% include "bookings/partials/booking_card.html" %}
+          {% endfor %}
+        </section>
+      {% endif %}
+    </div>
+
+    {# Find a booking made on another device: POST, so the mobile number is not in the URL #}
+    <aside class="card find-card">
+      <h3><i class="bi bi-search"></i> {% translate "Find a booking" %}</h3>
+      <p class="muted">{% translate "Booked on another device? Enter the booking code and the mobile number you used." %}</p>
+      <form method="post" action="{% url 'bookings:my_bookings' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ form.non_field_errors.0 }}</p>{% endif %}
+        {% include "main/partials/field.html" with field=form.code %}
+        {% include "main/partials/field.html" with field=form.phone %}
+        <button class="btn btn-yellow btn-block" type="submit"><span class="btn-icon"><i class="bi bi-search"></i></span> {% translate "Find booking" %}</button>
+      </form>
+    </aside>
+  </div>
+</div>
+{% endblock %}

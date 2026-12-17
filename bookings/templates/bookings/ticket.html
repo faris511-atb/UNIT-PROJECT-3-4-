@@ -1,0 +1,84 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% blocktranslate trimmed with code=booking.code %}E-ticket {{ code }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page booking-page">
+  {% include "bookings/partials/stepper.html" %}
+
+  <div class="ticket-hero">
+    {% if booking.status == "cancelled" %}
+      <span class="ticket-status cancelled"><i class="bi bi-x-circle-fill"></i></span>
+      <h1>{% translate "This booking was cancelled" %}</h1>
+      <p class="muted">{% blocktranslate trimmed with seats_text=booking.seats_text %}The seats {{ seats_text }} are free again and the tickets can no longer be used.{% endblocktranslate %}</p>
+    {% elif booking.status == "unpaid" %}
+      <span class="ticket-status cancelled"><i class="bi bi-credit-card"></i></span>
+      <h1>{% translate "This booking was not paid" %}</h1>
+      <p class="muted">{% translate "The payment was not completed, so no tickets were issued and the seats were released." %}</p>
+    {% elif booking.status == "pending" %}
+      <span class="ticket-status pending"><i class="bi bi-hourglass-split"></i></span>
+      <h1>{% translate "Waiting for the payment" %}</h1>
+      <p class="muted">{% translate "The tickets are issued as soon as the payment is confirmed." %}</p>
+    {% else %}
+      <span class="ticket-status"><i class="bi bi-check-lg"></i></span>
+      <h1>{% blocktranslate trimmed with first_name=first_name %}Booking confirmed, {{ first_name }}!{% endblocktranslate %}</h1>
+      <p class="muted">{% translate "Show your booking reference at the cinema. You pay at the box office." %}</p>
+    {% endif %}
+  </div>
+
+  <article class="ticket{% if not is_confirmed %} is-cancelled{% endif %}">
+    <div class="ticket-main">
+      <img class="ticket-poster" src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}">
+      <div class="ticket-body">
+        <div class="ticket-title">
+          <span class="xp-badge xp-{{ hall.experience }}">{{ hall.get_experience_display }}</span>
+          <h2>{{ movie.title }}</h2>
+          <p class="muted">{{ movie.get_age_rating_display }} &middot; {{ movie.get_category_display }}</p>
+        </div>
+        <dl class="ticket-grid">
+          <div><dt>{% translate "Date" %}</dt><dd>{{ showtime.starts_at|date:"l j F" }}</dd></div>
+          <div><dt>{% translate "Time" %}</dt><dd>{{ showtime.starts_at|time:"g:i A" }}</dd></div>
+          <div><dt>{% translate "Cinema" %}</dt><dd>{{ cinema.name|tr }}<small class="muted ticket-branch">{{ cinema.area|tr }}, {{ cinema.district|tr }}</small></dd></div>
+          <div><dt>{% translate "Auditorium" %}</dt><dd>{{ hall.name|tr }}</dd></div>
+          <div class="wide"><dt>{% translate "Seats" %}</dt><dd class="ticket-seats">{% for line in summary.lines %}{% for seat in line.seats %}<span>{{ seat }}</span>{% endfor %}{% endfor %}</dd></div>
+          {% if summary.food %}
+            <div class="wide"><dt>{% translate "Snacks to pick up" %}</dt><dd class="ticket-food">{% for f in summary.food %}<span>{{ f.quantity }} &times; {{ f.name|tr }}{% if f.size_name %} ({{ f.size_name|tr }}){% endif %}</span>{% endfor %}</dd></div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+    <div class="ticket-stub">
+      <span class="ticket-ref-label">{% translate "Booking reference" %}</span>
+      <p class="ticket-code">{{ booking.code }}</p>
+      {% if is_confirmed %}<span class="pay-status paid"><i class="bi bi-check-circle-fill"></i> {% translate "CONFIRMED" %}</span>
+      {% elif booking.status == "cancelled" %}<span class="pay-status cancelled">{% translate "CANCELLED" %}</span>
+      {% else %}<span class="pay-status unpaid">{% translate "NOT PAID" %}</span>{% endif %}
+      <p class="ticket-count">{% blocktranslate trimmed count seat_count=booking.seat_count %}{{ seat_count }} ticket{% plural %}{{ seat_count }} tickets{% endblocktranslate %}</p>
+      <div class="ticket-price">
+        {% for line in summary.lines %}<p>{{ line.count }} &times; {{ line.name|tr }} <span>{% blocktranslate trimmed with total=line.total %}{{ total }} SAR{% endblocktranslate %}</span></p>{% endfor %}
+        {% if summary.food_total %}<p>{% translate "Snacks &amp; drinks" %} <span>{% blocktranslate trimmed with food_total=summary.food_total %}{{ food_total }} SAR{% endblocktranslate %}</span></p>{% endif %}
+        {% if summary.discount %}<p class="ticket-deal">{{ summary.offer_name|tr }} <span>{% blocktranslate trimmed with discount=summary.discount %}&minus;{{ discount }} SAR{% endblocktranslate %}</span></p>{% endif %}
+        <p class="ticket-total">{% translate "Total" %} <b>{% blocktranslate trimmed with total=booking.total %}{{ total }} SAR{% endblocktranslate %}</b></p>
+        {% if booking.card_last4 %}<small>{% if payment.card_company %}{{ payment.card_company|upper }} {% else %}{% translate "Card" %} {% endif %}{% blocktranslate trimmed with card_last4=booking.card_last4 %}ending {{ card_last4 }} &middot; VAT included{% endblocktranslate %}</small>{% endif %}
+      </div>
+    </div>
+  </article>
+
+
+  <div class="ticket-actions">
+    <a class="btn btn-yellow" href="{% url 'bookings:my_bookings' %}"><span class="btn-icon"><i class="bi bi-ticket-detailed"></i></span> {% translate "My Bookings" %}</a>
+    <a class="btn btn-dark" href="{% url 'movies:detail' movie.id %}"><span class="btn-icon"><i class="bi bi-film"></i></span> {% translate "About the movie" %}</a>
+    <a class="btn btn-dark" href="{% url 'main:home' %}"><span class="btn-icon"><i class="bi bi-house"></i></span> {% translate "Home" %}</a>
+  </div>
+
+  <section class="good-to-know">
+    <h3>{% translate "Good to know" %}</h3>
+    <ul>
+      {% if summary.food %}<li><i class="bi bi-cup-straw"></i> {% translate "Pick up your snacks at the counter: show your booking reference." %}</li>{% endif %}
+      <li><i class="bi bi-stars"></i> {{ experience_info.tagline }}</li>
+      {% if is_mine and booking.is_upcoming %}<li><i class="bi bi-arrow-counterclockwise"></i> {% translate "Plans changed? You can cancel from" %} <a href="{% url 'bookings:my_bookings' %}">{% translate "My Bookings" %}</a> {% translate "before the show starts." %}</li>{% endif %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

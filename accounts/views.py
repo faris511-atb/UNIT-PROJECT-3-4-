@@ -9,10 +9,12 @@ from django.db.models import Avg, Count, Max
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.forms import LoginForm, ProfileForm, RegisterForm, UserUpdateForm
 from accounts.models import Bookmark, get_profile
+from bookings.models import Booking
 from main.pagination import paginate
 from main.utils import safe_next
 from movies.models import Movie, Review
@@ -62,6 +64,9 @@ def profile(request: HttpRequest) -> HttpResponse:
     # Aggregation: the numbers of the user's reviews in one query
     review_stats = Review.objects.filter(user=user).aggregate(
         total=Count("id"), average=Avg("score"), highest=Max("score"))
+    bookings = Booking.objects.filter(user=user).select_related("showtime__movie", "showtime__hall__cinema")
+    upcoming = [b for b in bookings.filter(status=Booking.Status.CONFIRMED, showtime__starts_at__gt=timezone.now())
+                .order_by("showtime__starts_at")[:3]]
     favorite_ids = profile.favorites.values("id")
     suggestions = []
     if profile.favorite_category:
@@ -69,9 +74,11 @@ def profile(request: HttpRequest) -> HttpResponse:
     return render(request, "accounts/profile.html", {
         "profile": profile,
         "review_stats": review_stats,
-        "counts": {"favorites": profile.favorites.count(), "bookmarks": user.bookmarks.count()},
+        "counts": {"favorites": profile.favorites.count(), "bookmarks": user.bookmarks.count(),
+                   "bookings": bookings.filter(status=Booking.Status.CONFIRMED).count()},
         "favorites": movies_with_scores().filter(id__in=favorite_ids)[:4],
         "recent_reviews": Review.objects.filter(user=user).select_related("movie")[:3],
+        "upcoming": upcoming,
         "suggestions": suggestions,
     })
 

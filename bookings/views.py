@@ -1,26 +1,43 @@
-"""The booking steps: 1 showtime -> 2 seats (+ 3D view). Open to everyone."""
+"""The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks -> 4 your details -> the e-ticket.
+And My Bookings.
 
+Steps 1 and 2 are open to everyone (with the 3D view). From step 3 the visitor must log in (@login_required):
+the seats they chose stay in the session while they log in or sign up. For now the booking is confirmed at step 4
+and paid at the cinema."""
+
+import secrets
 from datetime import date, timedelta
 
 from django.contrib import messages
-from django.db.models import Count
-from django.http import HttpRequest, HttpResponse
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.utils.translation import gettext as _
 from django.utils.formats import date_format
 from django.utils import translation
 from main.templatetags import translate_db
 
+from bookings.forms import CustomerForm, FindBookingForm
 from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity, layout_for_js, price_from,
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
-from bookings.models import BookingSeat, Showtime
-from food.pricing import best_offer, food_lines
+from bookings.models import Booking, BookingItem, BookingSeat, Showtime
+from accounts.models import get_profile
+from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
+from food.pricing import best_offer, food_lines, offer_saving
 from movies.views import movies_with_scores
 
 MAX_SEATS = 8
+MAX_FOOD_QUANTITY = 10       # of one item and size
 DAYS_AHEAD = 7
 CART = "booking"            # the booking in progress (in the session)
+MY_BOOKINGS = "my_bookings"  # the codes of this visitor's bookings (in the session)
 
 
 # ---------------------------------------------------------------- helpers
@@ -78,6 +95,21 @@ def load_cart(request):
     if showtime is None or showtime.is_past:
         return cart, None
     return cart, showtime
+
+
+def remember_booking(request, code: str) -> None:
+    codes = request.session.get(MY_BOOKINGS, [])
+    if code not in codes:
+        codes.insert(0, code)
+    request.session[MY_BOOKINGS] = codes[:50]
+
+
+def new_code() -> str:
+    """A short code that is hard to guess, e.g. "CC7F3A91C2"."""
+    while True:
+        code = "CC" + secrets.token_hex(4).upper()
+        if not Booking.objects.filter(code=code).exists():
+            return code
 
 
 def step_context(step: int, showtime, seats, food=None) -> dict:
@@ -179,8 +211,7 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
                     if cart.get(key):
                         new_cart[key] = cart[key]
             save_cart(request, new_cart)
-            messages.success(request, _("Your seats are saved: %(seats)s.") % {"seats": ", ".join(new_cart["seats"])})
-            return redirect("bookings:seats", showtime_id=showtime.id)
+            return redirect("bookings:snacks")
         selected = [s for s in chosen if s not in sold]
 
     movie = showtime.movie
@@ -207,6 +238,269 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
     return render(request, "bookings/seats.html", context)
 
 
+# ---------------------------------------------------------------- step 4: your details
+@login_required
+def details(request: HttpRequest) -> HttpResponse:
+    cart, showtime = load_cart(request)
+    if showtime is None:
+        messages.error(request, _("Choose a movie, a showtime and your seats first."))
+        return redirect("movies:all")
+
+    # The form is filled from the account and its profile the first time
+    user = request.user
+    initial = cart.get("customer") or {"full_name": user.get_full_name(), "email": user.email,
+                                       "phone": get_profile(user).phone}
+    form = CustomerForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        cart["customer"] = form.cleaned_data
+        save_cart(request, cart)
+        booking = confirm_booking(request, cart, showtime)
+        if booking is None:
+            messages.error(request, _("Sorry, one of your seats was just booked by someone else. Please choose again."))
+            cart["seats"] = []
+            save_cart(request, cart)
+            return redirect("bookings:seats", showtime_id=showtime.id)
+        request.session.pop(CART, None)
+        remember_booking(request, booking.code)
+        messages.success(request, _("Your booking %(code)s is confirmed.") % {"code": booking.code})
+        return redirect("bookings:ticket", code=booking.code)
+
+    context = step_context(4, showtime, cart["seats"], cart.get("food"))
+    context["form"] = form
+    return render(request, "bookings/details.html", context)
+
+
+def confirm_booking(request, cart, showtime):
+    """Save the booking (paid at the cinema for now). The UniqueConstraint on the seats stops a seat being sold
+    twice: if someone else just took one, nothing is saved and None is returned."""
+    seats = cart["seats"]
+    summary = price_summary(showtime, seats, cart.get("food"))
+    customer = cart["customer"]
+    experience = showtime.hall.experience
+    try:
+        with transaction.atomic():
+            booking = Booking.objects.create(
+                code=new_code(), showtime=showtime, user=request.user, full_name=customer["full_name"],
+                phone=customer["phone"], email=customer["email"], seats_text=", ".join(seats),
+                tickets_total=summary["tickets_total"], food_total=summary["food_total"], discount=summary["discount"],
+                offer_name=summary["offer"].name if summary["offer"] else "", total=summary["total"])
+            for label in seats:
+                BookingSeat.objects.create(booking=booking, showtime=showtime, seat=label,
+                                           seat_type=seat_type(experience, split_label(label)[0]),
+                                           price=seat_price(experience, label))
+            for line in summary["food"]:
+                BookingItem.objects.create(booking=booking, item=line["item"], name=line["item"].name,
+                                           size=str(line["size_name"]), quantity=line["quantity"], unit_price=line["unit"])
+    except IntegrityError:
+        return None
+    return booking
+
+
+# ---------------------------------------------------------------- step 3: snacks & drinks
+@login_required
+def snacks(request: HttpRequest) -> HttpResponse:
+    cart, showtime = load_cart(request)
+    if showtime is None:
+        messages.error(request, _("Choose a movie, a showtime and your seats first."))
+        return redirect("movies:all")
+    food = cart.get("food", {})
+    ajax = request.headers.get("X-Requested-With") == "fetch"
+    note = ""
+
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        if action == "add":
+            item = MenuItem.objects.filter(id=request.POST.get("item") or 0, is_available=True).first()
+            size = request.POST.get("size", "") if item and item.has_sizes else ""
+            quantity = to_int(request.POST.get("quantity"), 1)
+            if item and (not item.has_sizes or size in ("S", "M", "L")) and quantity > 0:
+                key = f"{item.id}:{size}"
+                food[key] = min(MAX_FOOD_QUANTITY, food.get(key, 0) + quantity)
+                note = _("Added %(quantity)s × %(item)s") % {"quantity": quantity, "item": _(item.name)} + (
+                    f" ({SIZE_NAMES[size]})" if size else "")
+        elif action == "change":
+            key = request.POST.get("key", "")
+            if key in food:
+                quantity = to_int(request.POST.get("quantity"), 0)
+                if quantity <= 0:
+                    food.pop(key)
+                else:
+                    food[key] = min(MAX_FOOD_QUANTITY, quantity)
+        elif action == "remove":
+            food.pop(request.POST.get("key", ""), None)
+        elif action == "offer":
+            offer = Offer.objects.filter(id=request.POST.get("offer") or 0, is_active=True).first()
+            if offer and len(cart["seats"]) < offer.seats:
+                note = _("The %(deal)s needs %(seats)s seats. You chose %(chosen)s.") % {
+                    "deal": _(offer.name), "seats": offer.seats, "chosen": len(cart["seats"])}
+            elif offer:
+                add_offer_items(food, offer)
+                note = _("%(deal)s added: %(percent)s%% off") % {"deal": _(offer.name), "percent": offer.discount_percent}
+        cart["food"] = food
+        save_cart(request, cart)
+        if action == "continue":
+            return redirect("bookings:details")
+        if ajax:
+            context = snacks_context(cart, showtime)
+            return JsonResponse({
+                "summary": render_to_string("bookings/partials/summary.html", {**context, "editable": True}, request=request),
+                "deals": render_to_string("food/partials/deals.html", context, request=request),
+                "count": context["summary"]["food_count"], "note": note,
+                "in_cart": {item.id: item.in_cart for section in context["sections"] for item in section["items"]},
+            })
+        if note:
+            messages.success(request, note)
+        return redirect(reverse("bookings:snacks") + request.POST.get("anchor", ""))
+
+    return render(request, "bookings/snacks.html", snacks_context(cart, showtime))
+
+
+def to_int(value, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def add_offer_items(food: dict, offer) -> None:
+    """Add what the deal still needs to the order: the first popcorn and drink of the menu (in the deal's size)
+    and the first snack. The visitor can change them after."""
+    size = offer.min_size if offer.min_size != "S" else "M"
+    lines = food_lines(food)
+    have = {
+        "popcorn": sum(l["quantity"] for l in lines if l["category"] == "popcorn" and SIZE_RANK[l["size"]] >= SIZE_RANK[offer.min_size]),
+        "drinks": sum(l["quantity"] for l in lines if l["category"] == "drinks" and l["size"] and SIZE_RANK[l["size"]] >= SIZE_RANK[offer.min_size]),
+        "extras": sum(l["quantity"] for l in lines if l["category"] in ("snacks", "sweets")),
+    }
+    for category, need in (("popcorn", offer.popcorn), ("drinks", offer.drinks), ("extras", offer.extras)):
+        missing = need - have[category]
+        if missing <= 0:
+            continue
+        if category == "extras":
+            item = MenuItem.objects.filter(category="snacks", is_available=True).first()
+            key = f"{item.id}:" if item else None
+        else:
+            item = MenuItem.objects.filter(category=category, is_available=True, has_sizes=True).first()
+            key = f"{item.id}:{size}" if item else None
+        if key:
+            food[key] = min(MAX_FOOD_QUANTITY, food.get(key, 0) + missing)
+
+
+def snacks_context(cart, showtime) -> dict:
+    context = step_context(3, showtime, cart["seats"], cart.get("food"))
+    summary = context["summary"]
+    seat_prices = [seat_price(showtime.hall.experience, label) for label in cart["seats"]]
+    offers = []
+    for offer in Offer.objects.filter(is_active=True):
+        offers.append({"offer": offer, "enough_seats": len(cart["seats"]) >= offer.seats,
+                       "applied": summary["offer"] is not None and summary["offer"].id == offer.id,
+                       "would_save": offer_saving(offer, seat_prices, summary["food"])})
+    sections = []
+    for value, label in MenuItem.Category.choices:
+        items = [item for item in MenuItem.objects.filter(category=value, is_available=True)]
+        if items:
+            sections.append({"key": value, "name": label, "items": items})
+    in_cart = {}
+    for line in summary["food"]:
+        in_cart[line["item"].id] = in_cart.get(line["item"].id, 0) + line["quantity"]
+    for section in sections:
+        for item in section["items"]:
+            item.in_cart = in_cart.get(item.id, 0)
+    context.update({"sections": sections, "offers": offers, "max_quantity": MAX_FOOD_QUANTITY})
+    return context
+
+
+# ---------------------------------------------------------------- step 6: the e-ticket
+def booking_summary(booking, seats) -> dict:
+    """The summary of a saved booking (the prices it was paid with)."""
+    foods = [{"item": None, "name": i.name, "size_name": i.size, "quantity": i.quantity, "unit": i.unit_price, "total": i.line_total}
+             for i in booking.items.all()]
+    return {"lines": ticket_lines(booking.showtime, seats), "food": foods, "count": len(seats),
+            "food_count": sum(f["quantity"] for f in foods), "tickets_total": booking.tickets_total or booking.total,
+            "food_total": booking.food_total, "offer": None, "offer_name": booking.offer_name, "discount": booking.discount,
+            "total": booking.total}
+
+
+def can_see_booking(request, booking) -> bool:
+    """The owner (account or this device), or the team (bookings.view_booking) when they scan the QR code."""
+    return owns_booking(request, booking) or request.user.has_perm("bookings.view_booking")
+
+
+@never_cache
+def ticket(request: HttpRequest, code: str) -> HttpResponse:
+    """The e-ticket: the booking reference, the show, the seats and the snacks."""
+    booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema", "user"),
+                                code=code, is_box_office=False)
+    if not can_see_booking(request, booking):
+        if not request.user.is_authenticated:
+            messages.info(request, _("Log in with the account that made this booking to see the e-ticket."))
+            return redirect(f"{reverse('accounts:login')}?next={request.path}")
+        raise PermissionDenied          # another customer's ticket: 403, nothing private is shown
+    showtime = booking.showtime
+    context = step_context(6, showtime, [])
+    context["summary"] = booking_summary(booking, booking.seat_labels)
+    context.update({
+        "booking": booking, "is_confirmed": booking.status == Booking.Status.CONFIRMED,
+        "is_mine": owns_booking(request, booking),
+        "first_name": booking.full_name.split()[0],
+        "experience_info": EXPERIENCES[showtime.hall.experience],
+    })
+    return render(request, "bookings/ticket.html", context)
+
+
+# ---------------------------------------------------------------- My Bookings
+def my_bookings(request: HttpRequest) -> HttpResponse:
+    form = FindBookingForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        booking = Booking.objects.filter(code=form.cleaned_data["code"], phone=form.cleaned_data["phone"], is_box_office=False,
+                                         status__in=[Booking.Status.CONFIRMED, Booking.Status.CANCELLED]).first()
+        if booking:
+            remember_booking(request, booking.code)
+            messages.success(request, _("Booking %(code)s was added to My Bookings.") % {"code": booking.code})
+            return redirect("bookings:my_bookings")
+        form.add_error(None, _("No booking matches this code and mobile number."))
+
+    codes = request.session.get(MY_BOOKINGS, [])
+    # The bookings of the account (on any device) and the ones made on this device
+    mine = Q(code__in=codes)
+    if request.user.is_authenticated:
+        mine |= Q(user=request.user)
+    bookings = list(Booking.objects.filter(mine, is_box_office=False,
+                                           status__in=[Booking.Status.CONFIRMED, Booking.Status.CANCELLED])
+                    .select_related("showtime__movie", "showtime__hall__cinema"))
+    bookings.sort(key=lambda b: b.showtime.starts_at)
+    upcoming = [b for b in bookings if b.is_upcoming]
+    past = [b for b in bookings if not b.is_upcoming]
+    past.sort(key=lambda b: b.showtime.starts_at, reverse=True)
+    return render(request, "bookings/my_bookings.html", {"form": form, "upcoming": upcoming, "past": past})
+
+
 def owns_booking(request, booking) -> bool:
     by_account = request.user.is_authenticated and booking.user_id == request.user.id
     return by_account or booking.code in request.session.get(MY_BOOKINGS, [])
+
+
+def cancel_booking(request: HttpRequest, code: str) -> HttpResponse:
+    """GET: the confirmation page.  POST: cancel the booking and free the seats."""
+    if request.method != "POST":
+        booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema"),
+                                    code=code, is_box_office=False)
+        if not owns_booking(request, booking):
+            raise PermissionDenied
+        if not booking.is_upcoming:
+            messages.error(request, _("This booking can't be cancelled."))
+            return redirect("bookings:my_bookings")
+        return render(request, "bookings/cancel_confirm.html", {"booking": booking})
+    booking = get_object_or_404(Booking, code=code, is_box_office=False)
+    if not owns_booking(request, booking):
+        messages.error(request, _("You can only cancel your own bookings."))
+    elif not booking.is_upcoming:
+        messages.error(request, _("This booking can't be cancelled."))
+    else:
+        with transaction.atomic():
+            booking.status = Booking.Status.CANCELLED
+            booking.save(update_fields=["status"])
+            booking.seats.all().delete()             # the seats are free again
+        messages.success(request, _("Booking %(code)s was cancelled. Seats %(seats)s are free again.")
+                         % {"code": booking.code, "seats": booking.seats_text})
+    return redirect("bookings:my_bookings")

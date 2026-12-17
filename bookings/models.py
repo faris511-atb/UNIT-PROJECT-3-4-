@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -78,10 +79,17 @@ class Booking(models.Model):
 
     code = models.CharField(max_length=12, unique=True)
     showtime = models.ForeignKey(Showtime, on_delete=models.CASCADE, related_name="bookings")
+    # ForeignKey: the account that made the booking (user.bookings.all()). Empty for old and box office bookings.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="bookings")
     full_name = models.CharField(max_length=150)
     phone = models.CharField(max_length=20)
     email = models.EmailField()
     seats_text = models.CharField(max_length=300)            # "E7, E8" (kept even after a cancel)
+    tickets_total = models.PositiveIntegerField(default=0)   # SAR, VAT included
+    food_total = models.PositiveIntegerField(default=0)
+    discount = models.PositiveIntegerField(default=0)        # the deal (e.g. Couple Deal)
+    offer_name = models.CharField(max_length=80, blank=True)
     total = models.PositiveIntegerField()
     card_last4 = models.CharField(max_length=4, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMED)
@@ -121,3 +129,21 @@ class BookingSeat(models.Model):
 
     def __str__(self) -> str:
         return f"{self.seat} - {self.showtime}"
+
+
+class BookingItem(models.Model):
+    """Food or a drink ordered with the booking (collected at the snack counter with the e-ticket)."""
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="items")
+    item = models.ForeignKey("food.MenuItem", on_delete=models.SET_NULL, null=True, blank=True)
+    name = models.CharField(max_length=80)                   # kept even if the menu item changes later
+    size = models.CharField(max_length=10, blank=True)       # "Medium"
+    quantity = models.PositiveSmallIntegerField()
+    unit_price = models.PositiveIntegerField()
+
+    def __str__(self) -> str:
+        return f"{self.quantity} x {self.name} {self.size}".strip()
+
+    @property
+    def line_total(self) -> int:
+        return self.quantity * self.unit_price

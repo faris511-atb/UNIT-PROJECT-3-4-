@@ -1,0 +1,28 @@
+{% load i18n translate_db %}{# The deals on the snacks step: needs "offers" (offer, enough_seats, applied, would_save) #}
+<div class="deal-list">
+  {% for o in offers %}
+    <article class="deal{% if o.applied %} is-applied{% endif %}">
+      <img src="{{ o.offer.image.url }}" alt="" loading="lazy">
+      <div class="deal-body">
+        <div class="deal-top">
+          <span class="deal-badge">&minus;{{ o.offer.discount_percent }}%</span>
+          <h3>{{ o.offer.name|tr }}</h3>
+        </div>
+        <p>{{ o.offer.includes|join:" + " }}</p>
+        {% if o.applied %}
+          <span class="deal-state ok"><i class="bi bi-check-circle-fill"></i> {% translate "Applied to your order" %}</span>
+        {% elif not o.enough_seats %}
+          <span class="deal-state">{% blocktranslate trimmed count seats=o.offer.seats %}Needs {{ seats }} seat{% plural %}Needs {{ seats }} seats{% endblocktranslate %}</span>
+        {% else %}
+          <form method="post" action="{% url 'bookings:snacks' %}" data-ajax>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="offer">
+            <input type="hidden" name="offer" value="{{ o.offer.id }}">
+            <input type="hidden" name="anchor" value="#deals">
+            <button class="btn btn-yellow btn-sm" type="submit"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add deal" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+</div>

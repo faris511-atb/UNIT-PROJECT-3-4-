@@ -8,7 +8,7 @@
       <a class="menu-link {% if app == 'main' %}active{% endif %}" href="{% url 'main:home' %}">{% translate "Home" %}</a>
 
       <div class="dropdown">
-        <a class="menu-link {% if app == 'movies' or app == 'bookings' %}active{% endif %}" href="{% url 'movies:all' %}">{% translate "Movies" %} <i class="bi bi-chevron-down caret"></i></a>
+        <a class="menu-link {% if app == 'movies' or app == 'bookings' and url_name != 'my_bookings' %}active{% endif %}" href="{% url 'movies:all' %}">{% translate "Movies" %} <i class="bi bi-chevron-down caret"></i></a>
         <div class="dropdown-menu">
           <a href="{% url 'movies:all' %}"><i class="bi bi-collection-play"></i> {% translate "All movies" %}</a>
           {% if perms.movies.add_movie %}<a href="{% url 'movies:add' %}"><i class="bi bi-plus-circle"></i> {% translate "Add a movie" %}</a>{% endif %}
@@ -36,6 +36,10 @@
       <i class="bi bi-search"></i>
       <input type="search" name="q" placeholder="{% translate 'Search movies' %}" aria-label="{% translate 'Search movies by title' %}">
     </form>
+
+    <a class="nav-tickets {% if url_name == 'my_bookings' %}active{% endif %}" href="{% url 'bookings:my_bookings' %}">
+      <i class="bi bi-ticket-perforated"></i> <span>{% translate "My bookings" %}</span>
+    </a>
 
     <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="{% if theme == 'light' %}true{% else %}false{% endif %}"
             aria-label="{% if theme == 'light' %}{% translate "Switch to dark mode" %}{% else %}{% translate "Switch to light mode" %}{% endif %}" title="{% translate 'Light / dark mode' %}">

@@ -1,0 +1,38 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% blocktranslate trimmed with title=movie.title %}Your details - {{ title }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page booking-page">
+  {% include "bookings/partials/stepper.html" %}
+  {% include "bookings/partials/show_header.html" %}
+
+  <div class="booking-grid">
+    <form class="card form-card" method="post" action="{% url 'bookings:details' %}">
+      {% csrf_token %}
+      <h2 class="form-title"><i class="bi bi-person-vcard"></i> {% translate "Your details" %}</h2>
+      <p class="muted form-intro">{% translate "We filled this from your account. Your e-ticket is saved in" %} <b>{% translate "My Bookings" %}</b> {% translate "on your account, and you can also find it with the booking code and your mobile number." %}</p>
+      {% include "main/partials/field.html" with field=form.full_name %}
+      <div class="form-row form-row-2">
+        {% include "main/partials/field.html" with field=form.phone %}
+        {% include "main/partials/field.html" with field=form.email %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-arrow-right"></i></span> {% translate "Continue to payment" %}</button>
+        <a class="btn btn-dark" href="{% url 'bookings:snacks' %}"><span class="btn-icon"><i class="bi bi-arrow-left"></i></span> {% translate "Back to snacks" %}</a>
+      </div>
+    </form>
+
+    <aside class="card summary-card">
+      <h3>{% translate "Your booking" %}</h3>
+      <dl class="summary-show">
+        <div><dt>{% translate "Cinema" %}</dt><dd>{{ cinema.name|tr }}</dd></div>
+        <div><dt>{% translate "Hall" %}</dt><dd>{{ hall.name|tr }} &middot; {{ hall.get_experience_display }}</dd></div>
+        <div><dt>{% translate "When" %}</dt><dd>{{ showtime.starts_at|date:"D j M" }} &middot; {{ showtime.starts_at|time:"g:i A" }}</dd></div>
+      </dl>
+      {% include "bookings/partials/summary.html" %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

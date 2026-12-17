@@ -1,12 +1,11 @@
 """Sign up, log in and the profile forms."""
 
-import re
-
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 from accounts.models import Profile
+from bookings.forms import clean_saudi_phone
 from main.validators import check_image_size
 from django.utils.translation import gettext_lazy as _
 
@@ -104,17 +103,3 @@ def clean_person_name(value: str) -> str:
     if any(char.isdigit() for char in name):
         raise forms.ValidationError(_("A name can't have numbers."))
     return name
-
-
-def clean_saudi_phone(value: str) -> str:
-    """"05X XXX XXXX" / "+9665XXXXXXXX" -> "05XXXXXXXX" """
-    phone = re.sub(r"[\s-]", "", value)
-    if phone.startswith("+966"):
-        phone = "0" + phone[4:]
-    elif phone.startswith("966"):
-        phone = "0" + phone[3:]
-    elif phone.startswith("5"):
-        phone = "0" + phone
-    if not re.fullmatch(r"05\d{8}", phone):
-        raise forms.ValidationError(_("Enter a Saudi mobile number, e.g. 05X XXX XXXX."))
-    return phone

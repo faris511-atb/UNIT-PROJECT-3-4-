@@ -1,0 +1,91 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+{% load static %}
+
+{% block title %}{% blocktranslate trimmed with title=movie.title %}Snacks &amp; Drinks - {{ title }}{% endblocktranslate %}{% endblock %}
+
+{% block head %}
+  <script src="{% static 'main/js/snacks.js' %}?v=3" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="container page booking-page">
+  {% include "bookings/partials/stepper.html" %}
+  {% include "bookings/partials/show_header.html" %}
+
+  <div class="booking-grid">
+    <div class="menu-col">
+      <nav class="menu-tabs" aria-label="{% translate 'Menu sections' %}">
+        <a href="#deals"><i class="bi bi-tag-fill"></i> {% translate "Deals" %}</a>
+        {% for section in sections %}<a href="#menu-{{ section.key }}">{{ section.name }}</a>{% endfor %}
+      </nav>
+
+      <section class="menu-section" id="deals">
+        <h2>{% translate "Deals" %} <small>{% translate "the discount is added by itself when your order has the deal" %}</small></h2>
+        <div data-deals>{% include "food/partials/deals.html" %}</div>
+      </section>
+
+      {% for section in sections %}
+        <section class="menu-section" id="menu-{{ section.key }}">
+          <h2>{{ section.name }}</h2>
+          <div class="menu-grid">
+            {% for item in section.items %}
+              <form class="menu-card" method="post" action="{% url 'bookings:snacks' %}" data-ajax>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="item" value="{{ item.id }}">
+                <input type="hidden" name="anchor" value="#menu-{{ section.key }}">
+                <div class="menu-img">
+                  <img src="{{ item.image.url }}" alt="{{ item.name|tr }}" loading="lazy">
+                  {% if item.badge %}<span class="menu-badge">{{ item.badge|tr }}</span>{% endif %}
+                  <span class="in-cart" data-in-cart="{{ item.id }}"{% if not item.in_cart %} hidden{% endif %}><i class="bi bi-bag-check-fill"></i> {{ item.in_cart }}</span>
+                </div>
+                <div class="menu-body">
+                  <h3>{{ item.name|tr }}</h3>
+                  <p>{{ item.description|tr }}</p>
+                  {% if item.has_sizes %}
+                    <div class="size-pills" role="radiogroup" aria-label="{% translate 'Size' %}">
+                      {% for code, name, price in item.size_options %}
+                        <label class="size-pill">
+                          <input type="radio" name="size" value="{{ code }}" {% if code == "M" %}checked{% endif %}>
+                          <span><b>{{ code }}</b><small>{% blocktranslate trimmed with price=price %}{{ price }} SAR{% endblocktranslate %}</small></span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <p class="menu-price">{% blocktranslate trimmed with price=item.price %}{{ price }} SAR{% endblocktranslate %}</p>
+                  {% endif %}
+                  <div class="menu-actions">
+                    <div class="qty">
+                      <button type="button" data-qty="-1" aria-label="{% translate 'One less' %}"><i class="bi bi-dash"></i></button>
+                      <input type="number" name="quantity" value="1" min="1" max="{{ max_quantity }}" aria-label="{% translate 'Quantity' %}">
+                      <button type="button" data-qty="1" aria-label="{% translate 'One more' %}"><i class="bi bi-plus"></i></button>
+                    </div>
+                    <button class="btn btn-yellow btn-sm" type="submit"><span class="btn-icon"><i class="bi bi-bag-plus-fill"></i></span> {% translate "Add" %}</button>
+                  </div>
+                </div>
+              </form>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+
+    <aside class="card summary-card">
+      <h3>{% translate "Your order" %}</h3>
+      <dl class="summary-show">
+        <div><dt>{% translate "Cinema" %}</dt><dd>{{ cinema.name|tr }}</dd></div>
+        <div><dt>{% translate "When" %}</dt><dd>{{ showtime.starts_at|date:"D j M" }} &middot; {{ showtime.starts_at|time:"g:i A" }}</dd></div>
+      </dl>
+      <div data-summary>{% include "bookings/partials/summary.html" with editable=True %}</div>
+      <form method="post" action="{% url 'bookings:snacks' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="continue">
+        <button class="btn btn-yellow btn-block" type="submit"><span class="btn-icon"><i class="bi bi-arrow-right"></i></span> <span data-continue-text>{% if summary.food %}{% translate "Continue" %}{% else %}{% translate "Continue without snacks" %}{% endif %}</span></button>
+      </form>
+      <a class="back-link" href="{% url 'bookings:seats' showtime.id %}"><i class="bi bi-arrow-left"></i> {% translate "Change seats" %}</a>
+      <p class="pickup-note"><i class="bi bi-qr-code"></i> {% translate "Pick up your snacks at the counter with the QR code of your e-ticket." %}</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load i18n translate_db %}{# One booking in My Bookings: needs "booking" #}
+{% with show=booking.showtime %}
+<article class="booking-card{% if booking.status == 'cancelled' %} is-cancelled{% elif not booking.is_upcoming %} is-past{% endif %}">
+  <a class="booking-card-poster" href="{% url 'bookings:ticket' booking.code %}">
+    <img src="{{ show.movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=show.movie.title %}{{ title }} poster{% endblocktranslate %}">
+  </a>
+  <div class="booking-card-body">
+    <div class="booking-card-top">
+      <span class="xp-badge xp-{{ show.hall.experience }}">{{ show.hall.get_experience_display }}</span>
+      {% if booking.status == "cancelled" %}<span class="status-pill cancelled">{% translate "Cancelled" %}</span>
+      {% elif booking.is_upcoming %}<span class="status-pill upcoming">{% translate "Upcoming" %}</span>
+      {% else %}<span class="status-pill past">{% translate "Watched" %}</span>{% endif %}
+      <span class="booking-code">{{ booking.code }}</span>
+    </div>
+    <h3><a href="{% url 'bookings:ticket' booking.code %}">{{ show.movie.title }}</a></h3>
+    <p class="booking-card-meta">
+      <span><i class="bi bi-calendar-event"></i> {{ show.starts_at|date:"D j M" }} &middot; {{ show.starts_at|time:"g:i A" }}</span>
+      <span><i class="bi bi-geo-alt"></i> {{ show.hall.cinema.name|tr }} &middot; {{ show.hall.name|tr }}</span>
+      <span><i class="bi bi-grid-3x3-gap"></i> {% blocktranslate trimmed with seats_text=booking.seats_text %}Seats {{ seats_text }}{% endblocktranslate %}</span>
+      {% if booking.food_total %}<span><i class="bi bi-cup-straw"></i> {% blocktranslate trimmed with food_total=booking.food_total %}Snacks {{ food_total }} SAR{% endblocktranslate %}</span>{% endif %}
+      {% if booking.offer_name %}<span><i class="bi bi-tag-fill"></i> {{ booking.offer_name }}</span>{% endif %}
+    </p>
+  </div>
+  <div class="booking-card-side">
+    <b>{% blocktranslate trimmed with total=booking.total %}{{ total }} SAR{% endblocktranslate %}</b>
+    <a class="btn btn-dark" href="{% url 'bookings:ticket' booking.code %}"><span class="btn-icon"><i class="bi bi-qr-code"></i></span> {% translate "E-ticket" %}</a>
+    {% if booking.is_upcoming %}
+      <a class="link-danger" href="{% url 'bookings:cancel' booking.code %}"><i class="bi bi-x-circle"></i> {% translate "Cancel booking" %}</a>
+    {% endif %}
+  </div>
+</article>
+{% endwith %}
