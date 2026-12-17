@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from bookings.models import Booking, BookingSeat, Cinema, Hall, Showtime
+from bookings.models import Booking, BookingItem, BookingSeat, Cinema, Hall, Showtime
 
 
 class HallInline(admin.TabularInline):
@@ -32,12 +32,17 @@ class BookingSeatInline(admin.TabularInline):
     extra = 0
 
 
+class BookingItemInline(admin.TabularInline):
+    model = BookingItem
+    extra = 0
+
+
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     list_display = ["code", "full_name", "showtime", "seats_text", "total", "status", "created_at"]
     list_filter = ["status", "is_box_office", "showtime__hall__cinema"]
     search_fields = ["code", "full_name", "phone", "email"]
-    inlines = [BookingSeatInline]
+    inlines = [BookingSeatInline, BookingItemInline]
 
 
 @admin.register(BookingSeat)

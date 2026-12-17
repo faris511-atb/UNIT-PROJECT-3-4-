@@ -1,11 +1,15 @@
-"""The booking steps: 1 showtime -> 2 seats (+ 3D view). Open to everyone."""
+"""The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks. Open to everyone.
+From step 3 the visitor must log in (@login_required): the seats they chose stay in the session."""
 
 from datetime import date, timedelta
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.formats import date_format
@@ -15,10 +19,12 @@ from main.templatetags import translate_db
 from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity, layout_for_js, price_from,
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
 from bookings.models import BookingSeat, Showtime
-from food.pricing import best_offer, food_lines
+from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
+from food.pricing import best_offer, food_lines, offer_saving
 from movies.views import movies_with_scores
 
 MAX_SEATS = 8
+MAX_FOOD_QUANTITY = 10       # of one item and size
 DAYS_AHEAD = 7
 CART = "booking"            # the booking in progress (in the session)
 
@@ -179,8 +185,7 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
                     if cart.get(key):
                         new_cart[key] = cart[key]
             save_cart(request, new_cart)
-            messages.success(request, _("Your seats are saved: %(seats)s.") % {"seats": ", ".join(new_cart["seats"])})
-            return redirect("bookings:seats", showtime_id=showtime.id)
+            return redirect("bookings:snacks")
         selected = [s for s in chosen if s not in sold]
 
     movie = showtime.movie
@@ -205,6 +210,121 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
         },
     })
     return render(request, "bookings/seats.html", context)
+
+
+# ---------------------------------------------------------------- step 3: snacks & drinks
+@login_required
+def snacks(request: HttpRequest) -> HttpResponse:
+    cart, showtime = load_cart(request)
+    if showtime is None:
+        messages.error(request, _("Choose a movie, a showtime and your seats first."))
+        return redirect("movies:all")
+    food = cart.get("food", {})
+    ajax = request.headers.get("X-Requested-With") == "fetch"
+    note = ""
+
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        if action == "add":
+            item = MenuItem.objects.filter(id=request.POST.get("item") or 0, is_available=True).first()
+            size = request.POST.get("size", "") if item and item.has_sizes else ""
+            quantity = to_int(request.POST.get("quantity"), 1)
+            if item and (not item.has_sizes or size in ("S", "M", "L")) and quantity > 0:
+                key = f"{item.id}:{size}"
+                food[key] = min(MAX_FOOD_QUANTITY, food.get(key, 0) + quantity)
+                note = _("Added %(quantity)s × %(item)s") % {"quantity": quantity, "item": _(item.name)} + (
+                    f" ({SIZE_NAMES[size]})" if size else "")
+        elif action == "change":
+            key = request.POST.get("key", "")
+            if key in food:
+                quantity = to_int(request.POST.get("quantity"), 0)
+                if quantity <= 0:
+                    food.pop(key)
+                else:
+                    food[key] = min(MAX_FOOD_QUANTITY, quantity)
+        elif action == "remove":
+            food.pop(request.POST.get("key", ""), None)
+        elif action == "offer":
+            offer = Offer.objects.filter(id=request.POST.get("offer") or 0, is_active=True).first()
+            if offer and len(cart["seats"]) < offer.seats:
+                note = _("The %(deal)s needs %(seats)s seats. You chose %(chosen)s.") % {
+                    "deal": _(offer.name), "seats": offer.seats, "chosen": len(cart["seats"])}
+            elif offer:
+                add_offer_items(food, offer)
+                note = _("%(deal)s added: %(percent)s%% off") % {"deal": _(offer.name), "percent": offer.discount_percent}
+        cart["food"] = food
+        save_cart(request, cart)
+        if action == "continue":
+            messages.success(request, _("Your snacks are saved."))
+            return redirect("bookings:snacks")
+        if ajax:
+            context = snacks_context(cart, showtime)
+            return JsonResponse({
+                "summary": render_to_string("bookings/partials/summary.html", {**context, "editable": True}, request=request),
+                "deals": render_to_string("food/partials/deals.html", context, request=request),
+                "count": context["summary"]["food_count"], "note": note,
+                "in_cart": {item.id: item.in_cart for section in context["sections"] for item in section["items"]},
+            })
+        if note:
+            messages.success(request, note)
+        return redirect(reverse("bookings:snacks") + request.POST.get("anchor", ""))
+
+    return render(request, "bookings/snacks.html", snacks_context(cart, showtime))
+
+
+def to_int(value, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def add_offer_items(food: dict, offer) -> None:
+    """Add what the deal still needs to the order: the first popcorn and drink of the menu (in the deal's size)
+    and the first snack. The visitor can change them after."""
+    size = offer.min_size if offer.min_size != "S" else "M"
+    lines = food_lines(food)
+    have = {
+        "popcorn": sum(l["quantity"] for l in lines if l["category"] == "popcorn" and SIZE_RANK[l["size"]] >= SIZE_RANK[offer.min_size]),
+        "drinks": sum(l["quantity"] for l in lines if l["category"] == "drinks" and l["size"] and SIZE_RANK[l["size"]] >= SIZE_RANK[offer.min_size]),
+        "extras": sum(l["quantity"] for l in lines if l["category"] in ("snacks", "sweets")),
+    }
+    for category, need in (("popcorn", offer.popcorn), ("drinks", offer.drinks), ("extras", offer.extras)):
+        missing = need - have[category]
+        if missing <= 0:
+            continue
+        if category == "extras":
+            item = MenuItem.objects.filter(category="snacks", is_available=True).first()
+            key = f"{item.id}:" if item else None
+        else:
+            item = MenuItem.objects.filter(category=category, is_available=True, has_sizes=True).first()
+            key = f"{item.id}:{size}" if item else None
+        if key:
+            food[key] = min(MAX_FOOD_QUANTITY, food.get(key, 0) + missing)
+
+
+def snacks_context(cart, showtime) -> dict:
+    context = step_context(3, showtime, cart["seats"], cart.get("food"))
+    summary = context["summary"]
+    seat_prices = [seat_price(showtime.hall.experience, label) for label in cart["seats"]]
+    offers = []
+    for offer in Offer.objects.filter(is_active=True):
+        offers.append({"offer": offer, "enough_seats": len(cart["seats"]) >= offer.seats,
+                       "applied": summary["offer"] is not None and summary["offer"].id == offer.id,
+                       "would_save": offer_saving(offer, seat_prices, summary["food"])})
+    sections = []
+    for value, label in MenuItem.Category.choices:
+        items = [item for item in MenuItem.objects.filter(category=value, is_available=True)]
+        if items:
+            sections.append({"key": value, "name": label, "items": items})
+    in_cart = {}
+    for line in summary["food"]:
+        in_cart[line["item"].id] = in_cart.get(line["item"].id, 0) + line["quantity"]
+    for section in sections:
+        for item in section["items"]:
+            item.in_cart = in_cart.get(item.id, 0)
+    context.update({"sections": sections, "offers": offers, "max_quantity": MAX_FOOD_QUANTITY})
+    return context
 
 
 def owns_booking(request, booking) -> bool:

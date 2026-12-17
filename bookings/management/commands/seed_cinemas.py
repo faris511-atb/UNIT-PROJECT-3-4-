@@ -115,6 +115,8 @@ class Command(BaseCommand):
         booking = Booking.objects.create(
             code="BX" + f"{showtime.id:08d}", showtime=showtime, full_name="Box Office", phone="", email="boxoffice@classiccinema.sa",
             seats_text=", ".join(labels)[:300], total=sum(seat_price(experience, label) for label in labels), is_box_office=True)
+        booking.tickets_total = booking.total
+        booking.save(update_fields=["tickets_total"])
         BookingSeat.objects.bulk_create([
             BookingSeat(booking=booking, showtime=showtime, seat=label,
                         seat_type=seat_type(experience, split_label(label)[0]), price=seat_price(experience, label))

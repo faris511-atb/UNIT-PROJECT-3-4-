@@ -7,4 +7,5 @@ app_name = "bookings"
 urlpatterns = [
     path("movie/<int:movie_id>/", views.showtimes, name="showtimes"),
     path("showtime/<int:showtime_id>/seats/", views.select_seats, name="seats"),
+    path("snacks/", views.snacks, name="snacks"),
 ]
