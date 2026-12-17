@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -78,6 +79,9 @@ class Booking(models.Model):
 
     code = models.CharField(max_length=12, unique=True)
     showtime = models.ForeignKey(Showtime, on_delete=models.CASCADE, related_name="bookings")
+    # ForeignKey: the account that made the booking (user.bookings.all()). Empty for old and box office bookings.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="bookings")
     full_name = models.CharField(max_length=150)
     phone = models.CharField(max_length=20)
     email = models.EmailField()

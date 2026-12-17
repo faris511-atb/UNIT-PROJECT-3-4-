@@ -39,9 +39,10 @@ class BookingItemInline(admin.TabularInline):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ["code", "full_name", "showtime", "seats_text", "total", "status", "created_at"]
+    list_display = ["code", "full_name", "user", "showtime", "seats_text", "total", "status", "created_at"]
     list_filter = ["status", "is_box_office", "showtime__hall__cinema"]
-    search_fields = ["code", "full_name", "phone", "email"]
+    search_fields = ["code", "full_name", "phone", "email", "user__username"]
+    raw_id_fields = ["user"]
     inlines = [BookingSeatInline, BookingItemInline]
 
 

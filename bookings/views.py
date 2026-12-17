@@ -1,24 +1,33 @@
-"""The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks. Open to everyone.
-From step 3 the visitor must log in (@login_required): the seats they chose stay in the session."""
+"""The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks -> 4 your details -> the e-ticket.
 
+Steps 1 and 2 are open to everyone (with the 3D view). From step 3 the visitor must log in (@login_required):
+the seats they chose stay in the session while they log in or sign up. For now the booking is confirmed at step 4
+and paid at the cinema."""
+
+import secrets
 from datetime import date, timedelta
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.utils.translation import gettext as _
 from django.utils.formats import date_format
 from django.utils import translation
 from main.templatetags import translate_db
 
+from bookings.forms import CustomerForm
 from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity, layout_for_js, price_from,
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
-from bookings.models import BookingSeat, Showtime
+from bookings.models import Booking, BookingItem, BookingSeat, Showtime
+from accounts.models import get_profile
 from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
 from food.pricing import best_offer, food_lines, offer_saving
 from movies.views import movies_with_scores
@@ -27,6 +36,7 @@ MAX_SEATS = 8
 MAX_FOOD_QUANTITY = 10       # of one item and size
 DAYS_AHEAD = 7
 CART = "booking"            # the booking in progress (in the session)
+MY_BOOKINGS = "my_bookings"  # the codes of this visitor's bookings (in the session)
 
 
 # ---------------------------------------------------------------- helpers
@@ -84,6 +94,21 @@ def load_cart(request):
     if showtime is None or showtime.is_past:
         return cart, None
     return cart, showtime
+
+
+def remember_booking(request, code: str) -> None:
+    codes = request.session.get(MY_BOOKINGS, [])
+    if code not in codes:
+        codes.insert(0, code)
+    request.session[MY_BOOKINGS] = codes[:50]
+
+
+def new_code() -> str:
+    """A short code that is hard to guess, e.g. "CC7F3A91C2"."""
+    while True:
+        code = "CC" + secrets.token_hex(4).upper()
+        if not Booking.objects.filter(code=code).exists():
+            return code
 
 
 def step_context(step: int, showtime, seats, food=None) -> dict:
@@ -212,6 +237,64 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
     return render(request, "bookings/seats.html", context)
 
 
+# ---------------------------------------------------------------- step 4: your details
+@login_required
+def details(request: HttpRequest) -> HttpResponse:
+    cart, showtime = load_cart(request)
+    if showtime is None:
+        messages.error(request, _("Choose a movie, a showtime and your seats first."))
+        return redirect("movies:all")
+
+    # The form is filled from the account and its profile the first time
+    user = request.user
+    initial = cart.get("customer") or {"full_name": user.get_full_name(), "email": user.email,
+                                       "phone": get_profile(user).phone}
+    form = CustomerForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        cart["customer"] = form.cleaned_data
+        save_cart(request, cart)
+        booking = confirm_booking(request, cart, showtime)
+        if booking is None:
+            messages.error(request, _("Sorry, one of your seats was just booked by someone else. Please choose again."))
+            cart["seats"] = []
+            save_cart(request, cart)
+            return redirect("bookings:seats", showtime_id=showtime.id)
+        request.session.pop(CART, None)
+        remember_booking(request, booking.code)
+        messages.success(request, _("Your booking %(code)s is confirmed.") % {"code": booking.code})
+        return redirect("bookings:ticket", code=booking.code)
+
+    context = step_context(4, showtime, cart["seats"], cart.get("food"))
+    context["form"] = form
+    return render(request, "bookings/details.html", context)
+
+
+def confirm_booking(request, cart, showtime):
+    """Save the booking (paid at the cinema for now). The UniqueConstraint on the seats stops a seat being sold
+    twice: if someone else just took one, nothing is saved and None is returned."""
+    seats = cart["seats"]
+    summary = price_summary(showtime, seats, cart.get("food"))
+    customer = cart["customer"]
+    experience = showtime.hall.experience
+    try:
+        with transaction.atomic():
+            booking = Booking.objects.create(
+                code=new_code(), showtime=showtime, user=request.user, full_name=customer["full_name"],
+                phone=customer["phone"], email=customer["email"], seats_text=", ".join(seats),
+                tickets_total=summary["tickets_total"], food_total=summary["food_total"], discount=summary["discount"],
+                offer_name=summary["offer"].name if summary["offer"] else "", total=summary["total"])
+            for label in seats:
+                BookingSeat.objects.create(booking=booking, showtime=showtime, seat=label,
+                                           seat_type=seat_type(experience, split_label(label)[0]),
+                                           price=seat_price(experience, label))
+            for line in summary["food"]:
+                BookingItem.objects.create(booking=booking, item=line["item"], name=line["item"].name,
+                                           size=str(line["size_name"]), quantity=line["quantity"], unit_price=line["unit"])
+    except IntegrityError:
+        return None
+    return booking
+
+
 # ---------------------------------------------------------------- step 3: snacks & drinks
 @login_required
 def snacks(request: HttpRequest) -> HttpResponse:
@@ -255,8 +338,7 @@ def snacks(request: HttpRequest) -> HttpResponse:
         cart["food"] = food
         save_cart(request, cart)
         if action == "continue":
-            messages.success(request, _("Your snacks are saved."))
-            return redirect("bookings:snacks")
+            return redirect("bookings:details")
         if ajax:
             context = snacks_context(cart, showtime)
             return JsonResponse({
@@ -325,6 +407,44 @@ def snacks_context(cart, showtime) -> dict:
             item.in_cart = in_cart.get(item.id, 0)
     context.update({"sections": sections, "offers": offers, "max_quantity": MAX_FOOD_QUANTITY})
     return context
+
+
+# ---------------------------------------------------------------- step 6: the e-ticket
+def booking_summary(booking, seats) -> dict:
+    """The summary of a saved booking (the prices it was paid with)."""
+    foods = [{"item": None, "name": i.name, "size_name": i.size, "quantity": i.quantity, "unit": i.unit_price, "total": i.line_total}
+             for i in booking.items.all()]
+    return {"lines": ticket_lines(booking.showtime, seats), "food": foods, "count": len(seats),
+            "food_count": sum(f["quantity"] for f in foods), "tickets_total": booking.tickets_total or booking.total,
+            "food_total": booking.food_total, "offer": None, "offer_name": booking.offer_name, "discount": booking.discount,
+            "total": booking.total}
+
+
+def can_see_booking(request, booking) -> bool:
+    """The owner (account or this device), or the team (bookings.view_booking) when they scan the QR code."""
+    return owns_booking(request, booking) or request.user.has_perm("bookings.view_booking")
+
+
+@never_cache
+def ticket(request: HttpRequest, code: str) -> HttpResponse:
+    """The e-ticket: the booking reference, the show, the seats and the snacks."""
+    booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema", "user"),
+                                code=code, is_box_office=False)
+    if not can_see_booking(request, booking):
+        if not request.user.is_authenticated:
+            messages.info(request, _("Log in with the account that made this booking to see the e-ticket."))
+            return redirect(f"{reverse('accounts:login')}?next={request.path}")
+        raise PermissionDenied          # another customer's ticket: 403, nothing private is shown
+    showtime = booking.showtime
+    context = step_context(6, showtime, [])
+    context["summary"] = booking_summary(booking, booking.seat_labels)
+    context.update({
+        "booking": booking, "is_confirmed": booking.status == Booking.Status.CONFIRMED,
+        "is_mine": owns_booking(request, booking),
+        "first_name": booking.full_name.split()[0],
+        "experience_info": EXPERIENCES[showtime.hall.experience],
+    })
+    return render(request, "bookings/ticket.html", context)
 
 
 def owns_booking(request, booking) -> bool:
