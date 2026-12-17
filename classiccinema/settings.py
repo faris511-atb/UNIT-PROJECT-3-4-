@@ -70,6 +70,9 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        # IMMEDIATE: a transaction takes SQLite's write lock when it starts, so two payments for the same seats
+        # wait for each other instead of failing with "database is locked" (PostgreSQL / MySQL use row locks).
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
     }
 }
 
@@ -103,6 +106,61 @@ LOGOUT_REDIRECT_URL = "main:home"
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
+
+# The public address of the site (Moyasar sends the customer back to it after paying)
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
+
+# The site can be opened at SITE_URL too (for example a Cloudflare / ngrok tunnel to test on a phone): allow its host,
+# and trust its https:// origin for forms (the tunnel talks to runserver over http, so Django must be told).
+from urllib.parse import urlparse as _urlparse  # noqa: E402
+_site = _urlparse(SITE_URL)
+if _site.hostname and _site.hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_site.hostname)
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+if _site.scheme == "https" and _site.netloc:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{_site.netloc}")
+# While developing (DEBUG), any Cloudflare quick tunnel works without editing .env each time its address changes.
+if DEBUG:
+    ALLOWED_HOSTS.append(".trycloudflare.com")
+    CSRF_TRUSTED_ORIGINS.append("https://*.trycloudflare.com")
+
+# ---------------------------------------------------------------- Moyasar (the payment gateway)
+# Test (sandbox) keys start with pk_test_ / sk_test_, live keys with pk_live_ / sk_live_. Moving to production means
+# changing these values in .env, not the code. The secret key and the webhook secret are only used by the server:
+# they are never put in a page, a cookie or a JSON response.
+MOYASAR_PUBLISHABLE_KEY = os.environ.get("MOYASAR_PUBLISHABLE_KEY", "").strip()
+MOYASAR_SECRET_KEY = os.environ.get("MOYASAR_SECRET_KEY", "").strip()
+MOYASAR_WEBHOOK_SECRET = os.environ.get("MOYASAR_WEBHOOK_SECRET", "").strip()
+MOYASAR_API_URL = os.environ.get("MOYASAR_API_URL", "https://api.moyasar.com/v1").rstrip("/")
+MOYASAR_FORM_VERSION = os.environ.get("MOYASAR_FORM_VERSION", "1.15.0")
+# creditcard, applepay, stcpay (Apple Pay and STC Pay must also be turned on in the Moyasar dashboard)
+MOYASAR_METHODS = [m.strip() for m in os.environ.get("MOYASAR_METHODS", "creditcard").split(",") if m.strip()]
+MOYASAR_SUPPORTED_NETWORKS = [n.strip() for n in os.environ.get("MOYASAR_SUPPORTED_NETWORKS", "mada,visa,mastercard").split(",") if n.strip()]
+MOYASAR_TIMEOUT = int(os.environ.get("MOYASAR_TIMEOUT", "15"))
+CURRENCY = "SAR"
+# How long the chosen seats are held for the customer while they pay
+BOOKING_HOLD_MINUTES = int(os.environ.get("BOOKING_HOLD_MINUTES", "15"))
+# Ticket check-in at the hall entrance: a ticket is let in from CHECKIN_OPENS_MINUTES before the show
+# until CHECKIN_CLOSES_MINUTES after it starts. Outside that time the scanner refuses it.
+CHECKIN_OPENS_MINUTES = int(os.environ.get("CHECKIN_OPENS_MINUTES", "60"))
+CHECKIN_CLOSES_MINUTES = int(os.environ.get("CHECKIN_CLOSES_MINUTES", "30"))
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        # payments.log: every payment check, webhook and refund (no card numbers, no keys)
+        "payments_file": {"class": "logging.handlers.RotatingFileHandler", "filename": BASE_DIR / "payments.log",
+                          "maxBytes": 2_000_000, "backupCount": 5, "formatter": "plain", "encoding": "utf-8"},
+    },
+    "loggers": {
+        "bookings": {"handlers": ["console"], "level": "INFO"},
+        "bookings.payments": {"handlers": ["console", "payments_file"], "level": "INFO", "propagate": False},
+    },
+}
 
 # The YouTube trailer in the 3D hall needs to know which site it is playing on (Django's default is "same-origin")
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

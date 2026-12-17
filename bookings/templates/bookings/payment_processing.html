@@ -1,0 +1,20 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Confirming your payment" %}{% endblock %}
+
+{% block head %}
+  {# Moyasar could not be reached to check the payment: try again in a few seconds #}
+  <meta http-equiv="refresh" content="5">
+{% endblock %}
+
+{% block content %}
+<div class="container page booking-page">
+  <div class="ticket-hero">
+    <span class="ticket-status pending"><i class="bi bi-hourglass-split"></i></span>
+    <h1>{% translate "Confirming your payment&hellip;" %}</h1>
+    <p class="muted">{% translate "We're checking booking" %} <b>{{ booking.code }}</b> {% translate "with the payment gateway. This page refreshes by itself." %}</p>
+    <p class="muted">{% translate "Please don't pay again: if the payment went through, your booking is confirmed automatically and your tickets are emailed to you." %}</p>
+  </div>
+</div>
+{% endblock %}
