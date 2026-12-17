@@ -1,0 +1,70 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+{% load static %}
+
+{% block title %}{% blocktranslate trimmed with title=movie.title %}Payment - {{ title }}{% endblocktranslate %}{% endblock %}
+
+{% block head %}
+  {% if payments_ready %}
+    {# Moyasar's payment form: the card details go from the browser straight to Moyasar, never to this site #}
+    <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/{{ moyasar_version }}/moyasar.css">
+    <script src="https://cdn.moyasar.com/mpf/{{ moyasar_version }}/moyasar.js" defer></script>
+    <script src="{% static 'main/js/payment.js' %}?v=4" defer></script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container page booking-page">
+  {% include "bookings/partials/stepper.html" %}
+  {% include "bookings/partials/show_header.html" %}
+
+  <div class="booking-grid">
+    <section class="card form-card pay-card">
+      {% csrf_token %}
+      <h2 class="form-title"><i class="bi bi-credit-card-2-front"></i> {% translate "Payment" %}</h2>
+
+      <div class="pay-hold d-flex align-items-center gap-2" data-hold>
+        <i class="bi bi-hourglass-split"></i>
+        <span>{% translate "Your seats" %} <b>{{ booking.seats_text }}</b> {% translate "are held for you for" %} <b data-hold-left>{{ hold_minutes }}:00</b>.</span>
+      </div>
+
+      {% if not payments_ready %}
+        <p class="pay-error"><i class="bi bi-exclamation-octagon-fill"></i> {% blocktranslate trimmed %}Online payment is not set up on this site yet
+          (the Moyasar keys are missing from{% endblocktranslate %} <code>.env</code>{% translate "). No booking can be paid." %}</p>
+      {% else %}
+        {% if test_mode %}
+          <p class="demo-note"><i class="bi bi-cone-striped"></i> {% translate "Test mode: no real money is charged. Use a Moyasar test card, e.g. 4111 1111 1111 1111, any future date, any CVC." %}</p>
+        {% endif %}
+        <p class="pay-error" data-pay-error hidden></p>
+        <div class="pay-panel">
+          <div class="mysr-form"></div>
+          <noscript><p class="pay-error">{% translate "Please turn on JavaScript to pay securely with Moyasar." %}</p></noscript>
+        </div>
+        <p class="pay-secure d-flex align-items-center gap-2"><i class="bi bi-shield-lock-fill"></i> {% translate "Secured by Moyasar. Your card details go straight to the payment gateway: ClassicCinema never sees or stores them." %}</p>
+        {{ moyasar_data|json_script:"moyasar-data" }}
+      {% endif %}
+
+      <div class="form-actions">
+        <a class="btn btn-dark" href="{% url 'bookings:details' %}"><span class="btn-icon"><i class="bi bi-arrow-left"></i></span> {% translate "Back" %}</a>
+        <form method="post" action="{% url 'bookings:payment_cancel' booking.code %}" class="inline-form">
+          {% csrf_token %}
+          <button class="link-danger" type="submit"><i class="bi bi-x-circle"></i> {% translate "Cancel payment and release my seats" %}</button>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card summary-card">
+      <h3>{% translate "Your booking" %}</h3>
+      <dl class="summary-show">
+        <div><dt>{% translate "Booking" %}</dt><dd>{{ booking.code }}</dd></div>
+        <div><dt>{% translate "Name" %}</dt><dd>{{ customer.full_name }}</dd></div>
+        <div><dt>{% translate "Email" %}</dt><dd>{{ customer.email }}</dd></div>
+        <div><dt>{% translate "Cinema" %}</dt><dd>{{ cinema.name|tr }}</dd></div>
+        <div><dt>{% translate "Hall" %}</dt><dd>{{ hall.name|tr }} &middot; {{ hall.get_experience_display }}</dd></div>
+        <div><dt>{% translate "When" %}</dt><dd>{{ showtime.starts_at|date:"D j M" }} &middot; {{ showtime.starts_at|time:"g:i A" }}</dd></div>
+      </dl>
+      {% include "bookings/partials/summary.html" %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

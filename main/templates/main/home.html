@@ -1,27 +1,125 @@
 {% extends "main/base.html" %}
 {% load i18n translate_db %}
+{% load static %}
 
 {% block title %}{% translate "Book Movie Tickets in Riyadh" %}{% endblock %}
 {% block body_class %}has-hero{% endblock %}
+{% block head %}<script src="{% static 'main/js/home.js' %}?v=1" defer></script>{% endblock %}
 
 {% block content %}
   {# ------------------------------------------------------------------ the big screen #}
   {# On load: the house lights dim, the projector beam turns on, then the screen lights up (CSS animation, once) #}
-  <section class="theater">
+  <section class="theater" data-theater>
     <div class="theater-curtain left" aria-hidden="true"></div>
     <div class="theater-curtain right" aria-hidden="true"></div>
     <div class="house-lights" aria-hidden="true"></div>
 
     <div class="container theater-inner">
+      {% if now_showing %}
+        <div class="screen" data-screen>
+          {% for movie in now_showing %}
+            <article class="screen-slide{% if forloop.first %} is-active{% endif %}" data-slide="{{ forloop.counter0 }}" {% if not forloop.first %}aria-hidden="true"{% endif %}>
+              <img class="screen-img" src="{{ movie.wide_image }}" alt="" {% if not forloop.first %}loading="lazy"{% endif %}>
+              <div class="screen-copy">
+                <p class="screen-meta">
+                  <span class="age">{{ movie.age_rating }}</span>
+                  <span>{{ movie.get_category_display }}</span>
+                  <span>{{ movie.release_year }}</span>
+                  {% if movie.review_count %}<span><i class="bi bi-star-fill"></i> {{ movie.avg_score|floatformat:1 }}</span>{% endif %}
+                </p>
+                <h1 class="screen-title">{{ movie.title }}</h1>
+                <div class="screen-times">
+                  <span class="screen-times-day">{{ movie.next_show|date:"l" }}</span>
+                  {% for show in movie.next_times %}
+                    <a class="time-chip" href="{% url 'bookings:seats' show.id %}" title="{{ show.hall.cinema.name|tr }}, {{ show.hall.get_experience_display }}">{{ show.starts_at|time:"g:i" }}<small>{{ show.starts_at|time:"A" }}</small></a>
+                  {% endfor %}
+                </div>
+                <div class="actions">
+                  <a class="btn btn-yellow" href="{% url 'bookings:showtimes' movie.id %}"><span class="btn-icon"><i class="bi bi-ticket-perforated-fill"></i></span> {% translate "Book seats" %}</a>
+                  <a class="btn btn-ghost" href="{% url 'movies:detail' movie.id %}"><span class="btn-icon"><i class="bi bi-info-circle"></i></span> {% translate "About the movie" %}</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+          <div class="screen-progress" aria-hidden="true"><span data-progress></span></div>
+        </div>
+
+        <div class="beam" aria-hidden="true"><span class="dust"></span></div>
+
+        {# rows of seats in front of the screen; the lit one is "your seat" #}
+        <div class="hall-rows" aria-hidden="true">
+          <div class="hall-row r1">{% for i in "123456789012" %}<i></i>{% endfor %}</div>
+          <div class="hall-row r2">{% for i in "12345678901" %}<i{% if forloop.counter == 7 %} class="mine"{% endif %}></i>{% endfor %}</div>
+          <div class="hall-row r3">{% for i in "1234567890" %}<i></i>{% endfor %}</div>
+        </div>
+
+        <div class="reel film-row" role="tablist" aria-label="{% translate 'Now showing' %}" data-reel>
+          {% for movie in now_showing %}
+            <button class="reel-item film-frame{% if forloop.first %} is-active{% endif %}" type="button" role="tab" data-pick="{{ forloop.counter0 }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ movie.title }}">
+              <img src="{{ movie.featured_image.url }}" alt="">
+            </button>
+          {% endfor %}
+        </div>
+      {% else %}
         <div class="screen screen-empty">
           <div class="screen-copy">
-          <h1 class="screen-title">{% translate "The screen is waiting" %}</h1>
-          <p>{% translate "Add a movie and its showtimes to light it up." %}</p>
-          {% if perms.movies.add_movie %}<a class="btn btn-yellow" href="{% url 'movies:add' %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add a movie" %}</a>{% endif %}
+            <h1 class="screen-title">{% translate "The screen is waiting" %}</h1>
+            <p>{% translate "Add a movie and its showtimes to light it up." %}</p>
+            {% if perms.movies.add_movie %}<a class="btn btn-yellow" href="{% url 'movies:add' %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add a movie" %}</a>{% endif %}
+          </div>
         </div>
-      </div>
+      {% endif %}
     </div>
   </section>
+
+  <div class="container">
+    {# ---------------------------------------------------------------- this week: every movie with its next times #}
+    {% if now_showing %}
+      <section class="section" id="this-week">
+        <div class="section-head">
+          <h2>{% translate "This week" %}</h2>
+          <p class="section-note">{% blocktranslate trimmed with shows=counts.shows cinemas=counts.cinemas %}{{ shows }} shows in {{ cinemas }} cinemas. Pick a time to choose your seats.{% endblocktranslate %}</p>
+        </div>
+        <div class="schedule">
+          {% for movie in now_showing %}
+            <article class="schedule-row">
+              <a class="schedule-poster" href="{% url 'movies:detail' movie.id %}"><img src="{{ movie.featured_image.url }}" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}" loading="lazy"></a>
+              <div class="schedule-info">
+                <h3><a href="{% url 'movies:detail' movie.id %}">{{ movie.title }}</a></h3>
+                <p class="muted">{{ movie.get_category_display }}, {{ movie.age_rating }}{% if movie.review_count %} <span class="score"><i class="bi bi-star-fill"></i> {{ movie.avg_score|floatformat:1 }}</span>{% endif %}</p>
+                <div class="xp-mini">{% for key, name in movie.experience_list %}<span class="xp-badge xp-{{ key }}">{{ name }}</span>{% endfor %}</div>
+              </div>
+              <div class="schedule-times">
+                <span class="schedule-day">{{ movie.next_show|date:"D j M" }}</span>
+                <div>
+                  {% for show in movie.next_times %}
+                    <a class="time-chip" href="{% url 'bookings:seats' show.id %}" title="{{ show.hall.cinema.name|tr }}, {{ show.hall.get_experience_display }}">{{ show.starts_at|time:"g:i" }}<small>{{ show.starts_at|time:"A" }}</small><em class="xp-dot xp-{{ show.hall.experience }}"></em></a>
+                  {% endfor %}
+                  <a class="time-more" href="{% url 'bookings:showtimes' movie.id %}">{% translate "All times" %}</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+  </div>
+
+  {# ---------------------------------------------------------------- a film strip of stills, running slowly across the page #}
+  {% if stills %}
+    <section class="film-run" aria-label="{% translate 'Stills from this week&#39;s movies' %}">
+      <div class="film-run-track">
+        {% for url, movie in stills %}
+          <a class="film-frame" href="{% url 'movies:detail' movie.id %}" title="{{ movie.title }}"><img src="{{ url }}" alt="{{ movie.title }}" loading="lazy"></a>
+        {% endfor %}
+        {# the same frames again, so the strip loops without a gap #}
+        {% for url, movie in stills %}
+          <a class="film-frame" href="{% url 'movies:detail' movie.id %}" tabindex="-1" aria-hidden="true"><img src="{{ url }}" alt="" loading="lazy"></a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 
   <div class="container">
     {# ---------------------------------------------------------------- deals: printed like tickets #}
@@ -51,6 +149,62 @@
                 <small>{% translate "SAR" %}</small>
                 <s>{% blocktranslate trimmed with full=o.full %}{{ full }} SAR{% endblocktranslate %}</s>
               </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {# ---------------------------------------------------------------- experiences: three doors, the one you point at opens #}
+    <section class="section">
+      <div class="section-head">
+        <h2>{% translate "Pick your hall" %}</h2>
+        <p class="section-note">{% translate "These pictures are the real 3D halls you can sit in before you book." %}</p>
+      </div>
+      <div class="doors">
+        {% for xp in experiences %}
+          <article class="door door-{{ xp.key }}" tabindex="0">
+            <img src="{% static 'main/images/experiences/' %}{{ xp.key }}.jpg?v=3" alt="{% blocktranslate trimmed with name=xp.name|tr %}Inside a {{ name }} hall{% endblocktranslate %}" loading="lazy">
+            <div class="door-copy">
+              <h3>{{ xp.name|tr }}</h3>
+              <p class="door-price">{% translate "from" %} <b>{% blocktranslate trimmed with price_from=xp.price_from %}{{ price_from }} SAR{% endblocktranslate %}</b></p>
+              <div class="door-more">
+                <p>{{ xp.tagline|tr }}</p>
+                <ul>
+                  {% for feature in xp.features %}<li>{{ feature }}</li>{% endfor %}
+                  <li>{% blocktranslate trimmed count halls=xp.halls with seats=xp.seats %}{{ seats }} seats per hall, {{ halls }} hall{% plural %}{{ seats }} seats per hall, {{ halls }} halls{% endblocktranslate %}</li>
+                </ul>
+                {% if featured %}<a class="btn btn-yellow" href="{% url 'bookings:showtimes' featured.id %}?experience={{ xp.key }}"><span class="btn-icon"><i class="bi bi-ticket-perforated"></i></span> {% blocktranslate trimmed with name=xp.name %}Book {{ name }}{% endblocktranslate %}</a>{% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# ---------------------------------------------------------------- how booking works: a film strip of 4 frames #}
+    <section class="section">
+      <div class="section-head"><h2>{% translate "Book in four steps" %}</h2></div>
+      <ol class="filmstrip">
+        <li><i class="bi bi-film"></i><b>{% translate "Pick a movie and a time" %}</b><small>{% translate "Any cinema, any hall, all week." %}</small></li>
+        <li><i class="bi bi-badge-3d"></i><b>{% translate "Sit in your seat in 3D" %}</b><small>{% translate "See the screen from there before you choose." %}</small></li>
+        <li><i class="bi bi-cup-straw"></i><b>{% translate "Add popcorn and drinks" %}</b><small>{% translate "Deals are applied by themselves." %}</small></li>
+        <li><i class="bi bi-qr-code"></i><b>{% translate "Pay and show the QR" %}</b><small>{% translate "Your e-ticket stays in My bookings." %}</small></li>
+      </ol>
+    </section>
+
+    {# ---------------------------------------------------------------- cinemas #}
+    {% if cinemas %}
+      <section class="section" id="cinemas">
+        <div class="section-head"><h2>{% translate "Our cinemas in Riyadh" %}</h2></div>
+        <div class="cinema-board">
+          {% for cinema in cinemas %}
+            <article class="cinema-board-row">
+              <h3>{{ cinema.name|cut:"ClassicCinema " }}</h3>
+              <p class="muted"><i class="bi bi-geo-alt"></i> {{ cinema.area|tr }}, {{ cinema.district|tr }}</p>
+              <p class="cinema-desc">{{ cinema.description|tr }}</p>
+              <div class="xp-mini">{% for key, name in cinema.experience_list %}<span class="xp-badge xp-{{ key }}">{{ name }}</span>{% endfor %}</div>
+              <p class="cinema-today"><b>{{ cinema.shows_today }}</b> {% translate "shows left today" %}</p>
             </article>
           {% endfor %}
         </div>

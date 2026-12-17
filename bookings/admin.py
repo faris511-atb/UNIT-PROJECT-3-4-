@@ -1,6 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
-from bookings.models import Booking, BookingItem, BookingSeat, Cinema, Hall, Showtime
+from bookings.models import (Booking, BookingItem, BookingSeat, Cinema, Hall, Payment,
+                             Showtime, Ticket, WebhookEvent)
 
 
 class HallInline(admin.TabularInline):
@@ -37,13 +38,89 @@ class BookingItemInline(admin.TabularInline):
     extra = 0
 
 
+class ReadOnlyInline(admin.TabularInline):
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+class PaymentInline(ReadOnlyInline):
+    model = Payment
+    fields = ["moyasar_id", "status", "amount", "currency", "method", "card_company", "card_last4", "message",
+              "is_booking_payment", "needs_attention", "refund_reason", "created_at"]
+    readonly_fields = fields
+
+
+class TicketInline(ReadOnlyInline):
+    model = Ticket
+    fields = ["code", "seat", "status", "used_at", "checked_in_by"]
+    readonly_fields = fields
+
+
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ["code", "full_name", "user", "showtime", "seats_text", "total", "status", "created_at"]
+    list_display = ["code", "full_name", "user", "showtime", "seats_text", "total", "status", "paid_at", "created_at"]
     list_filter = ["status", "is_box_office", "showtime__hall__cinema"]
-    search_fields = ["code", "full_name", "phone", "email", "user__username"]
+    search_fields = ["code", "full_name", "phone", "email", "user__username", "payments__moyasar_id"]
     raw_id_fields = ["user"]
-    inlines = [BookingSeatInline, BookingItemInline]
+    readonly_fields = ["paid_at", "hold_expires_at", "card_last4"]
+    inlines = [BookingSeatInline, BookingItemInline, PaymentInline, TicketInline]
+
+
+class ReadOnlyAdmin(admin.ModelAdmin):
+    """Payment records and logs are never edited by hand: they mirror Moyasar."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Payment)
+class PaymentAdmin(ReadOnlyAdmin):
+    list_display = ["moyasar_id", "booking", "status", "amount_sar", "currency", "method", "card_company",
+                    "is_booking_payment", "needs_attention", "live", "created_at"]
+    list_filter = ["status", "needs_attention", "is_booking_payment", "live", "method"]
+    search_fields = ["moyasar_id", "booking__code", "booking__email"]
+    actions = ["check_with_moyasar"]
+
+    @admin.action(description="Check again with Moyasar")
+    def check_with_moyasar(self, request, queryset):
+        from bookings import checkout, moyasar
+        for payment in queryset:
+            try:
+                outcome = checkout.fetch_and_apply(payment.moyasar_id, source="admin")
+            except moyasar.MoyasarError as error:
+                self.message_user(request, f"{payment.moyasar_id}: {error}", messages.ERROR)
+                continue
+            self.message_user(request, f"{payment.moyasar_id}: {outcome.result}")
+
+
+@admin.register(Ticket)
+class TicketAdmin(admin.ModelAdmin):
+    list_display = ["code", "booking", "seat", "showtime", "status", "used_at", "checked_in_by"]
+    list_filter = ["status", "showtime__hall__cinema"]
+    search_fields = ["code", "booking__code"]
+    readonly_fields = ["code", "booking", "showtime", "seat", "seat_type", "used_at", "checked_in_by", "created_at"]
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(WebhookEvent)
+class WebhookEventAdmin(ReadOnlyAdmin):
+    list_display = ["received_at", "type", "payment_id", "live", "result"]
+    list_filter = ["type", "live", "result"]
+    search_fields = ["event_id", "payment_id"]
 
 
 @admin.register(BookingSeat)

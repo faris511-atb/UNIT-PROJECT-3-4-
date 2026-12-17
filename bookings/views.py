@@ -1,34 +1,46 @@
-"""The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks -> 4 your details -> the e-ticket.
+"""The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks -> 4 your details -> 5 payment -> 6 e-ticket.
 And My Bookings.
 
 Steps 1 and 2 are open to everyone (with the 3D view). From step 3 the visitor must log in (@login_required):
-the seats they chose stay in the session while they log in or sign up. For now the booking is confirmed at step 4
-and paid at the cinema."""
+the seats they chose stay in the session while they log in or sign up.
 
+Payment (Moyasar): "Continue to payment" on step 4 HOLDS the seats (a PENDING booking, bookings/checkout.py). Step 5
+shows Moyasar's payment form. When Moyasar sends the customer back (payment_return) or calls the webhook, the server
+fetches the payment from Moyasar's API and only then confirms the booking and makes the tickets."""
+
+import json
+import logging
 import secrets
 from datetime import date, timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError, transaction
+from django.contrib.auth.decorators import login_required, permission_required
+from django.db import DatabaseError, IntegrityError
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext as _
 from django.utils.formats import date_format
 from django.utils import translation
 from main.templatetags import translate_db
 
-from bookings.forms import CustomerForm, FindBookingForm
+from bookings.forms import CustomerForm, FindBookingForm, TicketCheckForm
 from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity, layout_for_js, price_from,
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
-from bookings.models import Booking, BookingItem, BookingSeat, Showtime
+from bookings.models import Booking, BookingSeat, Showtime, Ticket, WebhookEvent
 from accounts.models import get_profile
+from bookings import checkout, moyasar, tickets as ticket_codes
+from bookings.checkout import CheckoutExpired, SeatTaken
+from bookings.qr import qr_image
 from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
 from food.pricing import best_offer, food_lines, offer_saving
 from movies.views import movies_with_scores
@@ -38,11 +50,15 @@ MAX_FOOD_QUANTITY = 10       # of one item and size
 DAYS_AHEAD = 7
 CART = "booking"            # the booking in progress (in the session)
 MY_BOOKINGS = "my_bookings"  # the codes of this visitor's bookings (in the session)
+HOLD = "pending"            # in the cart: the code of the PENDING booking that holds the seats while paying
+
+logger = logging.getLogger("bookings.payments")
 
 
 # ---------------------------------------------------------------- helpers
 def sold_seats(showtime, exclude_booking=None) -> set[str]:
-    """Seats that are already sold."""
+    """Seats that are sold or held by another customer's checkout (expired holds are freed first)."""
+    checkout.release_expired_holds(showtime)
     seats = BookingSeat.objects.filter(showtime=showtime)
     if exclude_booking is not None:
         seats = seats.exclude(booking=exclude_booking)
@@ -95,6 +111,24 @@ def load_cart(request):
     if showtime is None or showtime.is_past:
         return cart, None
     return cart, showtime
+
+
+def cart_hold(request, cart):
+    """The PENDING / UNPAID booking that this cart's checkout made (None if there is none)."""
+    code = cart.get(HOLD)
+    if not code or not request.user.is_authenticated:
+        return None
+    return Booking.objects.select_related("showtime__movie", "showtime__hall__cinema").filter(
+        code=code, user=request.user, is_box_office=False).first()
+
+
+def drop_hold(request, cart, reason: str) -> None:
+    """The cart changed (other seats, other snacks): the old hold no longer matches, so free its seats."""
+    booking = cart_hold(request, cart)
+    if booking is not None and booking.status == Booking.Status.PENDING:
+        checkout.abandon(booking, reason)
+    if cart.pop(HOLD, None):
+        save_cart(request, cart)
 
 
 def remember_booking(request, code: str) -> None:
@@ -184,7 +218,8 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
 
     experience = showtime.hall.experience
     cart = get_cart(request)
-    sold = sold_seats(showtime)
+    own_hold = cart_hold(request, cart)
+    sold = sold_seats(showtime, exclude_booking=own_hold)     # the customer's own held seats are not "taken"
     same = cart.get("showtime_id") == showtime.id
     selected = [s for s in cart.get("seats", []) if s not in sold] if same else []
     error = ""
@@ -205,6 +240,7 @@ def select_seats(request: HttpRequest, showtime_id: int) -> HttpResponse:
             error = _("Sorry, %(seats)s was just booked. Please choose another seat.") % {
                 "seats": ", ".join(sorted(taken, key=seat_sort_key))}
         else:
+            drop_hold(request, cart, "seats changed")
             new_cart = {"showtime_id": showtime.id, "seats": sorted(chosen, key=seat_sort_key)}
             if same:
                 for key in ("customer", "food"):
@@ -254,46 +290,263 @@ def details(request: HttpRequest) -> HttpResponse:
     if request.method == "POST" and form.is_valid():
         cart["customer"] = form.cleaned_data
         save_cart(request, cart)
-        booking = confirm_booking(request, cart, showtime)
-        if booking is None:
-            messages.error(request, _("Sorry, one of your seats was just booked by someone else. Please choose again."))
+        try:
+            hold_for_cart(request, cart, showtime)
+        except SeatTaken as error:
+            messages.error(request, _("Sorry, %(seats)s was just booked by someone else. Please choose again.") % {"seats": error})
             cart["seats"] = []
             save_cart(request, cart)
             return redirect("bookings:seats", showtime_id=showtime.id)
-        request.session.pop(CART, None)
-        remember_booking(request, booking.code)
-        messages.success(request, _("Your booking %(code)s is confirmed.") % {"code": booking.code})
-        return redirect("bookings:ticket", code=booking.code)
+        return redirect("bookings:payment")
 
     context = step_context(4, showtime, cart["seats"], cart.get("food"))
     context["form"] = form
     return render(request, "bookings/details.html", context)
 
 
-def confirm_booking(request, cart, showtime):
-    """Save the booking (paid at the cinema for now). The UniqueConstraint on the seats stops a seat being sold
-    twice: if someone else just took one, nothing is saved and None is returned."""
+# ---------------------------------------------------------------- step 5: payment (Moyasar)
+def hold_for_cart(request, cart, showtime) -> Booking:
+    """Hold the cart's seats in a PENDING booking (or keep the hold already made for exactly this cart)."""
     seats = cart["seats"]
     summary = price_summary(showtime, seats, cart.get("food"))
     customer = cart["customer"]
-    experience = showtime.hall.experience
-    try:
-        with transaction.atomic():
-            booking = Booking.objects.create(
-                code=new_code(), showtime=showtime, user=request.user, full_name=customer["full_name"],
-                phone=customer["phone"], email=customer["email"], seats_text=", ".join(seats),
-                tickets_total=summary["tickets_total"], food_total=summary["food_total"], discount=summary["discount"],
-                offer_name=summary["offer"].name if summary["offer"] else "", total=summary["total"])
-            for label in seats:
-                BookingSeat.objects.create(booking=booking, showtime=showtime, seat=label,
-                                           seat_type=seat_type(experience, split_label(label)[0]),
-                                           price=seat_price(experience, label))
-            for line in summary["food"]:
-                BookingItem.objects.create(booking=booking, item=line["item"], name=line["item"].name,
-                                           size=str(line["size_name"]), quantity=line["quantity"], unit_price=line["unit"])
-    except IntegrityError:
-        return None
+    booking = cart_hold(request, cart)
+    same_cart = (booking is not None and booking.status == Booking.Status.PENDING and booking.showtime_id == showtime.id
+                 and booking.seat_labels == seats and booking.total == summary["total"])
+    if same_cart:
+        Booking.objects.filter(pk=booking.pk).update(full_name=customer["full_name"], phone=customer["phone"],
+                                                     email=customer["email"])
+        return booking
+    drop_hold(request, cart, "checkout started again")
+    booking = checkout.hold_seats(showtime=showtime, seats=seats, summary=summary, customer=customer,
+                                  user=request.user, code=new_code())
+    cart[HOLD] = booking.code
+    save_cart(request, cart)
     return booking
+
+
+def payment_urls(booking, request=None) -> dict:
+    """callback: where Moyasar sends the customer back. The address the customer is using right now (this PC, the
+    phone through the tunnel...), so it still works after SITE_URL's tunnel changed. Only hosts in ALLOWED_HOSTS
+    reach this code."""
+    path = reverse("bookings:payment_return", args=[booking.code])
+    if request is None:
+        return_url = settings.SITE_URL.rstrip("/") + path
+    else:
+        # a tunnel talks to runserver over http, but the customer's browser uses https (X-Forwarded-Proto)
+        https = request.is_secure() or request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"
+        return_url = ("https" if https else "http") + "://" + request.get_host() + path
+    callback = return_url
+    return {"callback": callback,
+            "prepare": reverse("bookings:payment_prepare", args=[booking.code]),
+            "save": reverse("bookings:payment_save", args=[booking.code])}
+
+
+@login_required
+@never_cache
+def payment(request: HttpRequest) -> HttpResponse:
+    cart, showtime = load_cart(request)
+    booking = cart_hold(request, cart) if cart else None
+    if booking is not None and booking.status == Booking.Status.CONFIRMED:
+        return redirect("bookings:ticket", code=booking.code)          # already paid (e.g. the Back button)
+    if showtime is None:
+        messages.error(request, _("Choose a movie, a showtime and your seats first."))
+        return redirect("movies:all")
+    if not cart.get("customer"):
+        return redirect("bookings:details")
+    if booking is None or booking.status not in (Booking.Status.PENDING, Booking.Status.UNPAID):
+        try:
+            booking = hold_for_cart(request, cart, showtime)
+        except SeatTaken as error:
+            return seats_lost(request, cart, showtime, str(error))
+    elif not booking.hold_is_active:
+        try:
+            booking = checkout.renew_hold(booking)
+        except SeatTaken as error:
+            return seats_lost(request, cart, showtime, str(error))
+        except CheckoutExpired:
+            drop_hold(request, cart, "checkout too old")
+            messages.error(request, _("Your checkout expired. Please check your seats and continue again."))
+            return redirect("bookings:seats", showtime_id=showtime.id)
+
+    context = step_context(5, showtime, booking.seat_labels, cart.get("food"))
+    attempts = list(booking.payments.order_by("-created_at")[:3])
+    context.update({
+        "customer": cart["customer"], "booking": booking, "attempts": attempts,
+        "payments_ready": moyasar.is_configured(), "test_mode": not moyasar.is_live(),
+        "moyasar_version": settings.MOYASAR_FORM_VERSION,
+        "hold_minutes": settings.BOOKING_HOLD_MINUTES,
+        # Everything payment.js needs. Public values only: the secret key never leaves the server.
+        "moyasar_data": {"config": moyasar.form_config(booking, payment_urls(booking, request)["callback"]),
+                         "prepareUrl": payment_urls(booking)["prepare"], "saveUrl": payment_urls(booking)["save"],
+                         "holdExpiresAt": booking.hold_expires_at.isoformat() if booking.hold_expires_at else None},
+    })
+    return render(request, "bookings/payment.html", context)
+
+
+def seats_lost(request, cart, showtime, taken: str) -> HttpResponse:
+    drop_hold(request, cart, "seat taken")
+    messages.error(request, _("Sorry, %(seats)s was booked by someone else while you were away. Please choose again.")
+                   % {"seats": taken})
+    cart["seats"] = []
+    save_cart(request, cart)
+    return redirect("bookings:seats", showtime_id=showtime.id)
+
+
+def own_pending_booking(request, code) -> Booking:
+    booking = get_object_or_404(Booking.objects.select_related("showtime"), code=code, is_box_office=False)
+    if booking.user_id != request.user.id:
+        raise PermissionDenied
+    return booking
+
+
+@login_required
+@require_POST
+def payment_prepare(request: HttpRequest, code: str) -> JsonResponse:
+    """Moyasar's on_initiating: called by payment.js right before the card is sent to Moyasar.
+    Refuses (409) when the booking is already paid, so the same booking can't be paid twice, or when a seat
+    was lost; otherwise renews the seat hold so it covers 3-D Secure."""
+    booking = own_pending_booking(request, code)
+    if booking.status == Booking.Status.CONFIRMED:
+        return JsonResponse({"ok": False, "error": _("This booking is already paid."),
+                             "redirect": reverse("bookings:ticket", args=[booking.code])}, status=409)
+    if booking.status == Booking.Status.CANCELLED or not moyasar.is_configured():
+        return JsonResponse({"ok": False, "error": _("This booking can't be paid.")}, status=409)
+    try:
+        booking = checkout.renew_hold(booking)
+    except (SeatTaken, CheckoutExpired):
+        return JsonResponse({"ok": False, "error": _("Your seat hold ended and a seat was taken. Please choose again."),
+                             "redirect": reverse("bookings:seats", args=[booking.showtime_id])}, status=409)
+    return JsonResponse({"ok": True, "holdExpiresAt": booking.hold_expires_at.isoformat()})
+
+
+@login_required
+@require_POST
+def payment_save(request: HttpRequest, code: str) -> JsonResponse:
+    """Moyasar's on_completed: the payment was created (before 3-D Secure). Keep its id, so the payment can still be
+    checked if the customer's connection drops during 3-D Secure (python manage.py reconcile_payments)."""
+    booking = own_pending_booking(request, code)
+    try:
+        payment_id = str(json.loads(request.body or b"{}").get("id", ""))
+    except (ValueError, AttributeError):
+        payment_id = ""
+    if not moyasar.valid_payment_id(payment_id):
+        return JsonResponse({"ok": False}, status=400)
+    try:
+        data = moyasar.fetch_payment(payment_id)          # check it really is this booking's payment
+    except moyasar.MoyasarError as error:
+        logger.warning("Could not save payment %s for %s yet: %s", payment_id, booking.code, error)
+        return JsonResponse({"ok": True}, status=201)    # the callback / webhook will still check it
+    if str((data.get("metadata") or {}).get("booking_code")) == booking.code:
+        outcome = checkout.apply_payment(data, booking=booking, source="form")
+    return JsonResponse({"ok": True}, status=201)
+
+
+@never_cache
+@require_GET
+def payment_return(request: HttpRequest, code: str) -> HttpResponse:
+    """Moyasar's callback_url: the customer is sent back here with ?id=...&status=...&message=...
+    The status in the address is NOT trusted: the payment is fetched from Moyasar with the secret key."""
+    booking = get_object_or_404(Booking.objects.select_related("showtime"), code=code, is_box_office=False)
+    payment_id = request.GET.get("id", "")
+    if not moyasar.valid_payment_id(payment_id):
+        messages.warning(request, _("The payment was cancelled. Your seats are still held for a few minutes."))
+        return redirect("bookings:payment")
+    try:
+        outcome = checkout.fetch_and_apply(payment_id, booking=booking, source="callback")
+    except (moyasar.MoyasarError, DatabaseError) as error:
+        logger.error("Callback for %s could not check payment %s: %s", booking.code, payment_id, error)
+        # Nothing was confirmed. The page reloads itself and tries again (the webhook may also confirm it).
+        return render(request, "bookings/payment_processing.html", {"booking": booking}, status=202)
+    return payment_outcome_response(request, outcome, booking)
+
+
+def payment_outcome_response(request, outcome, booking) -> HttpResponse:
+    cart = get_cart(request)
+    result = outcome.result
+    if result in ("confirmed", "already_paid", "duplicate_refunded"):
+        booking = outcome.booking
+        is_owner = request.user.is_authenticated and booking.user_id == request.user.id
+        if cart.get(HOLD) == booking.code:
+            request.session.pop(CART, None)
+        if is_owner:                                    # someone else opening this address gets no access to it
+            remember_booking(request, booking.code)
+            profile = get_profile(request.user)
+            if not profile.phone:                       # keep the mobile number for the next booking
+                profile.phone = booking.phone
+                profile.save(update_fields=["phone"])
+        if outcome.newly_confirmed:
+            messages.success(request, _("Payment received. Your booking %(code)s is confirmed.") % {"code": booking.code})
+        elif result == "duplicate_refunded":
+            messages.info(request, outcome.message)
+        return redirect("bookings:ticket", code=booking.code)
+    if result == "seats_lost":
+        request.session.pop(CART, None)
+        messages.error(request, outcome.message)
+        return redirect("bookings:seats", showtime_id=booking.showtime_id)
+    if result == "failed":
+        messages.error(request, _("Payment declined: %(reason)s No money was taken. You can try again.")
+                       % {"reason": outcome.message})
+    elif result == "pending":
+        messages.warning(request, _("The payment was not completed. No money was taken. You can try again."))
+    else:
+        messages.error(request, outcome.message or _("The payment could not be confirmed."))
+    return redirect("bookings:payment")
+
+
+@login_required
+@require_POST
+def payment_cancel(request: HttpRequest, code: str) -> HttpResponse:
+    """The customer gives up paying: free the seats now (instead of waiting for the hold to end)."""
+    booking = own_pending_booking(request, code)
+    cart = get_cart(request)
+    if booking.status == Booking.Status.PENDING:
+        checkout.abandon(booking, "cancelled by the customer")
+    if cart.get(HOLD) == booking.code:
+        cart.pop(HOLD)
+        save_cart(request, cart)
+    messages.info(request, _("Payment cancelled. No money was taken and your seats were released."))
+    return redirect("bookings:seats", showtime_id=booking.showtime_id)
+
+
+@csrf_exempt
+@require_POST
+def moyasar_webhook(request: HttpRequest) -> HttpResponse:
+    """Moyasar calls this for payment events (set it up in the Moyasar dashboard with the same secret token as
+    MOYASAR_WEBHOOK_SECRET). The secret is checked, every event is handled once (WebhookEvent.event_id), and the
+    payment is fetched again from the API before anything is changed."""
+    secret = settings.MOYASAR_WEBHOOK_SECRET
+    if not secret:
+        return HttpResponse("Webhooks are not configured", status=503)
+    try:
+        event = json.loads(request.body)
+    except ValueError:
+        return HttpResponse("Bad JSON", status=400)
+    if not isinstance(event, dict) or not constant_time_compare(str(event.get("secret_token", "")), secret):
+        logger.warning("Webhook refused: wrong secret token (from %s)", request.META.get("REMOTE_ADDR"))
+        return HttpResponse("Forbidden", status=403)
+    event_id, event_type = str(event.get("id", "")), str(event.get("type", ""))
+    data = event.get("data") if isinstance(event.get("data"), dict) else {}
+    payment_id = str(data.get("id", ""))
+    if not event_id:
+        return HttpResponse("No event id", status=400)
+    if WebhookEvent.objects.filter(event_id=event_id).exists():
+        return HttpResponse("Already handled")
+    if not event_type.startswith("payment_") or not moyasar.valid_payment_id(payment_id):
+        WebhookEvent.objects.create(event_id=event_id, type=event_type[:40], payment_id=payment_id[:64],
+                                    live=bool(event.get("live")), result="ignored")
+        return HttpResponse("Ignored")
+    try:
+        outcome = checkout.fetch_and_apply(payment_id, source=f"webhook:{event_type}")
+    except (moyasar.MoyasarError, DatabaseError) as error:
+        logger.error("Webhook %s: payment %s could not be checked: %s", event_id, payment_id, error)
+        return HttpResponse("Try again later", status=503)            # Moyasar sends it again later
+    try:
+        WebhookEvent.objects.create(event_id=event_id, type=event_type[:40], payment_id=payment_id,
+                                    live=bool(event.get("live")), result=outcome.result)
+    except IntegrityError:
+        pass                                                           # the same event arrived twice at once
+    return HttpResponse("OK")
 
 
 # ---------------------------------------------------------------- step 3: snacks & drinks
@@ -309,6 +562,8 @@ def snacks(request: HttpRequest) -> HttpResponse:
 
     if request.method == "POST":
         action = request.POST.get("action", "")
+        if action != "continue":
+            drop_hold(request, cart, "snacks changed")          # the total changes, so the old hold is not valid
         if action == "add":
             item = MenuItem.objects.filter(id=request.POST.get("item") or 0, is_available=True).first()
             size = request.POST.get("size", "") if item and item.has_sizes else ""
@@ -428,7 +683,7 @@ def can_see_booking(request, booking) -> bool:
 
 @never_cache
 def ticket(request: HttpRequest, code: str) -> HttpResponse:
-    """The e-ticket: the booking reference, the show, the seats and the snacks."""
+    """The success page / e-ticket. The QR codes are only shown for a CONFIRMED (verified paid) booking."""
     booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema", "user"),
                                 code=code, is_box_office=False)
     if not can_see_booking(request, booking):
@@ -436,11 +691,21 @@ def ticket(request: HttpRequest, code: str) -> HttpResponse:
             messages.info(request, _("Log in with the account that made this booking to see the e-ticket."))
             return redirect(f"{reverse('accounts:login')}?next={request.path}")
         raise PermissionDenied          # another customer's ticket: 403, nothing private is shown
+    if booking.status == Booking.Status.PENDING and booking.user_id == request.user.id:
+        return redirect("bookings:payment")                             # not paid yet: back to the payment step
     showtime = booking.showtime
+    seats = booking.seat_labels
     context = step_context(6, showtime, [])
-    context["summary"] = booking_summary(booking, booking.seat_labels)
+    context["summary"] = booking_summary(booking, seats)
+    confirmed = booking.status == Booking.Status.CONFIRMED
+    tickets = list(booking.tickets.order_by("id")) if booking.status != Booking.Status.UNPAID else []
+    for t in tickets:
+        t.seat_name = SEAT_TYPE_NAMES.get(t.seat_type, t.seat_type.title())
+        t.qr = qr_image(ticket_codes.check_url(t)) if confirmed and t.status != Ticket.Status.VOID else ""
     context.update({
-        "booking": booking, "is_confirmed": booking.status == Booking.Status.CONFIRMED,
+        "booking": booking, "tickets": tickets, "is_confirmed": confirmed,
+        "payment": booking.payments.filter(is_booking_payment=True).first(),
+        "checkin_opens": settings.CHECKIN_OPENS_MINUTES, "checkin_closes": settings.CHECKIN_CLOSES_MINUTES,
         "is_mine": owns_booking(request, booking),
         "first_name": booking.full_name.split()[0],
         "experience_info": EXPERIENCES[showtime.hall.experience],
@@ -497,10 +762,89 @@ def cancel_booking(request: HttpRequest, code: str) -> HttpResponse:
     elif not booking.is_upcoming:
         messages.error(request, _("This booking can't be cancelled."))
     else:
-        with transaction.atomic():
-            booking.status = Booking.Status.CANCELLED
-            booking.save(update_fields=["status"])
-            booking.seats.all().delete()             # the seats are free again
-        messages.success(request, _("Booking %(code)s was cancelled. Seats %(seats)s are free again.")
-                         % {"code": booking.code, "seats": booking.seats_text})
+        # Tickets void, seats free, payment refunded (checkout.cancel_confirmed changes CONFIRMED once only)
+        cancelled, refunded = checkout.cancel_confirmed(booking)
+        if not cancelled:
+            messages.error(request, _("This booking can't be cancelled."))
+        else:
+            messages.success(request, _("Booking %(code)s was cancelled. Seats %(seats)s are free again.")
+                             % {"code": booking.code, "seats": booking.seats_text})
+            if refunded:
+                messages.info(request, _("%(total)s SAR was refunded to your card. Banks usually show it "
+                                         "within 5 to 14 days.") % {"total": booking.total})
+            elif refunded is False:
+                messages.warning(request, _("Your refund could not be started automatically. Our team has been "
+                                            "notified and will refund you."))
     return redirect("bookings:my_bookings")
+
+
+# ---------------------------------------------------------------- ticket check-in at the hall entrance
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+def check_ticket_entry(request: HttpRequest) -> HttpResponse:
+    """Type a ticket code or paste a scanned QR link."""
+    form = TicketCheckForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        ticket = ticket_codes.find_ticket(form.cleaned_data["code"], allow_plain_code=True)
+        if ticket is None:
+            form.add_error("code", _("No ticket matches this code, or the QR code is not genuine."))
+        else:
+            return redirect("bookings:check_ticket", signed=ticket_codes.signed_value(ticket))
+    return render(request, "bookings/check_ticket.html", {"form": form})
+
+
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+@never_cache
+def check_ticket(request: HttpRequest, signed: str) -> HttpResponse:
+    """The page a scanned QR code opens. GET: is this ticket valid? POST: admit it (once)."""
+    ticket = ticket_codes.find_ticket(signed)
+    if ticket is None:
+        return render(request, "bookings/check_ticket.html", {"form": TicketCheckForm(), "forged": True}, status=404)
+    result = None
+    if request.method == "POST":
+        admitted, text = ticket_codes.admit(ticket, request.user)
+        result = {"ok": admitted, "text": text}
+        logger.info("Check-in %s seat %s by %s: %s", ticket.code, ticket.seat, request.user.username, text)
+    problem = ticket_codes.entry_problem(ticket)
+    return render(request, "bookings/check_ticket.html", {
+        "form": TicketCheckForm(), "ticket": ticket, "booking": ticket.booking, "showtime": ticket.showtime,
+        "problem": problem, "result": result, "signed": signed})
+
+
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+@never_cache
+def ticket_scanner(request: HttpRequest) -> HttpResponse:
+    """The door staff's scanner: the phone / tablet camera reads the QR codes and admits valid tickets by itself."""
+    return render(request, "bookings/scanner.html", {
+        "opens": settings.CHECKIN_OPENS_MINUTES, "closes": settings.CHECKIN_CLOSES_MINUTES})
+
+
+@login_required
+@permission_required("bookings.check_in_ticket", raise_exception=True)
+@require_POST
+def ticket_scan(request: HttpRequest) -> JsonResponse:
+    """Called by scanner.js for every QR read. Admits the ticket if it is genuine, paid, unused and in its entry time.
+    Only SIGNED codes are accepted here (a typed ticket code goes through the Check tickets page)."""
+    try:
+        text = str(json.loads(request.body or b"{}").get("code", ""))[:500]
+    except (ValueError, AttributeError):
+        text = ""
+    ticket = ticket_codes.find_ticket(text)
+    if ticket is None:
+        logger.warning("Scan by %s: not a genuine ticket (%r)", request.user.username, text[:80])
+        return JsonResponse({"ok": False, "status": "forged", "title": _("Not a genuine ticket"),
+                             "text": _("This QR code was not made by ClassicCinema, or it was changed.")})
+    admitted, message = ticket_codes.admit(ticket, request.user)
+    status = "admitted" if admitted else ticket_codes.entry_status(ticket)[0]
+    titles = {"admitted": _("Admitted"), "used": _("Already used"), "early": _("Too early"), "late": _("Too late"),
+              "void": _("Cancelled ticket"), "unpaid": _("Not paid")}
+    logger.info("Scan %s seat %s by %s: %s", ticket.code, ticket.seat, request.user.username, status)
+    starts = timezone.localtime(ticket.showtime.starts_at)
+    return JsonResponse({
+        "ok": admitted, "status": status, "title": titles.get(status, _("Do not admit")), "text": message,
+        "seat": ticket.seat, "code": ticket.code, "movie": ticket.showtime.movie.title,
+        "hall": f"{ticket.showtime.hall.cinema.name} - {ticket.showtime.hall.name}",
+        "starts": f"{date_format(starts, 'D j M')} - {date_format(starts, 'g:i A')}",
+    })
