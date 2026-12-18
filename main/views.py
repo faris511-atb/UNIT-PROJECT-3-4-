@@ -94,3 +94,8 @@ def home(request: HttpRequest) -> HttpResponse:
                                    .order_by("-movie_count", "name")[:6],
         "latest_reviews": Review.objects.select_related("movie", "user")[:6],
     })
+
+
+def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
+    """Shown when a form is sent without a valid CSRF token (e.g. an old page, or a form from another site)."""
+    return render(request, "main/csrf_failure.html", {"reason": reason}, status=403)

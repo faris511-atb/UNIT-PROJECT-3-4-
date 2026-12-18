@@ -1,0 +1,3784 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: ClassicCinema\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 18:47+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: ClassicCinema team\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Last name"
+msgstr "اسم العائلة"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "An account with this email already exists."
+msgstr "يوجد حساب بهذا البريد الإلكتروني."
+
+msgid "Enter your email."
+msgstr "أدخل بريدك الإلكتروني."
+
+msgid "Another account uses this email."
+msgstr "حساب آخر يستخدم هذا البريد الإلكتروني."
+
+msgid "The movies you love, your favorite seat..."
+msgstr "الأفلام اللي تحبها، مقعدك المفضل..."
+
+msgid "05X XXX XXXX"
+msgstr "05X XXX XXXX"
+
+msgid "This field is required."
+msgstr "هذا الحقل مطلوب."
+
+msgid "A name can't have numbers."
+msgstr "الاسم ما يحتوي على أرقام."
+
+msgid "Movies & reviews"
+msgstr "الأفلام والتقييمات"
+
+msgid "Actors"
+msgstr "الممثلون"
+
+msgid "Snacks menu & deals"
+msgstr "قائمة الوجبات والعروض"
+
+msgid "Cinemas & bookings"
+msgstr "دور السينما والحجوزات"
+
+msgid "Profiles & bookmarks"
+msgstr "الملفات الشخصية والمحفوظات"
+
+msgid "Users & groups"
+msgstr "المستخدمون والمجموعات"
+
+msgid "Only a superuser can change another superuser."
+msgstr "فقط المشرف العام يقدر يعدّل مشرفًا عامًا آخر."
+
+msgid "Edit profile"
+msgstr "تعديل الملف الشخصي"
+
+msgid "Back to my profile"
+msgstr "العودة لملفي الشخصي"
+
+msgid "Edit Profile"
+msgstr "تعديل الملف الشخصي"
+
+msgid "Current photo"
+msgstr "الصورة الحالية"
+
+msgid "Current photo. Choose a new file to replace it (up to 5 MB)."
+msgstr "الصورة الحالية. اختر ملفًا جديدًا لاستبدالها (حتى 5 ميجابايت)."
+
+msgid "Profile photo"
+msgstr "الصورة الشخصية"
+
+msgid "Remove photo"
+msgstr "حذف الصورة"
+
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "Welcome back"
+msgstr "أهلًا بعودتك"
+
+msgid "New to ClassicCinema?"
+msgstr "جديد في كلاسيك سينما؟"
+
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+msgid "My profile"
+msgstr "ملفي الشخصي"
+
+#, python-format
+msgid "%(number)s movie"
+msgid_plural "%(number)s movies"
+msgstr[0] "%(number)s فيلم"
+msgstr[1] "%(number)s فيلم"
+msgstr[2] "%(number)s فيلم"
+msgstr[3] "%(number)s أفلام"
+msgstr[4] "%(number)s فيلمًا"
+msgstr[5] "%(number)s فيلم"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Nothing here yet"
+msgstr "لا يوجد شيء هنا بعد"
+
+msgid "Browse movies"
+msgstr "تصفّح الأفلام"
+
+msgid "My reviews"
+msgstr "تقييماتي"
+
+msgid "My Reviews"
+msgstr "تقييماتي"
+
+msgid "Reviews"
+msgstr "التقييمات"
+
+msgid "Average score you give"
+msgstr "متوسط تقييماتك"
+
+msgid "Highest score you gave"
+msgstr "أعلى تقييم أعطيته"
+
+msgid "No reviews yet"
+msgstr "لا توجد تقييمات بعد"
+
+msgid "Watched something? Open the movie and rate it."
+msgstr "شاهدت فيلمًا؟ افتح صفحته وقيّمه."
+
+msgid "Admin"
+msgstr "مدير"
+
+msgid "No bio yet."
+msgstr "لا توجد نبذة بعد."
+
+#, python-format
+msgid "Loves %(get_favorite_category_display)s"
+msgstr "يحب أفلام %(get_favorite_category_display)s"
+
+#, python-format
+msgid "&middot; Member since %(date_joined)s"
+msgstr "&middot; عضو منذ %(date_joined)s"
+
+msgid "Favorites"
+msgstr "المفضلة"
+
+msgid "Watch later"
+msgstr "للمشاهدة لاحقًا"
+
+msgid "Bookings"
+msgstr "الحجوزات"
+
+msgid "Your average score"
+msgstr "متوسط تقييمك"
+
+msgid "Your highest score"
+msgstr "أعلى تقييم لك"
+
+msgid "Next at the movies"
+msgstr "موعدك القادم في السينما"
+
+msgid "All bookings"
+msgstr "كل الحجوزات"
+
+msgid "View all"
+msgstr "عرض الكل"
+
+msgid "No favorites yet. Tap"
+msgstr "لا توجد أفلام مفضلة بعد. اضغط"
+
+msgid "on a movie to add it."
+msgstr "على أي فيلم لإضافته."
+
+#, python-format
+msgid "More %(get_favorite_category_display)s for you"
+msgstr "المزيد من أفلام %(get_favorite_category_display)s لك"
+
+msgid "Your latest reviews"
+msgstr "آخر تقييماتك"
+
+msgid "All reviews"
+msgstr "كل التقييمات"
+
+msgid "Sign up"
+msgstr "إنشاء حساب"
+
+msgid "Join ClassicCinema"
+msgstr "انضم إلى كلاسيك سينما"
+
+msgid "Create your account"
+msgstr "أنشئ حسابك"
+
+msgid ""
+"Book faster, keep your tickets on every device, save your favorite movies "
+"and review what you watch."
+msgstr ""
+"احجز أسرع، واحتفظ بتذاكرك على كل أجهزتك، واحفظ أفلامك المفضلة، وقيّم ما "
+"تشاهده."
+
+msgid "Already have an account?"
+msgstr "لديك حساب؟"
+
+msgid "Permissions"
+msgstr "الصلاحيات"
+
+msgid "Team &amp; permissions"
+msgstr "الفريق والصلاحيات"
+
+msgid ""
+"Every account on ClassicCinema. Make a customer an employee, then give them "
+"a group or single permissions."
+msgstr ""
+"كل الحسابات في كلاسيك سينما. حوّل العميل إلى موظف، ثم أعطه مجموعة أو صلاحيات"
+" مفردة."
+
+msgid "Accounts"
+msgstr "الحسابات"
+
+msgid "Customers"
+msgstr "العملاء"
+
+msgid "Employees"
+msgstr "الموظفون"
+
+msgid "Superusers"
+msgstr "المشرفون العامّون"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Name, username or email"
+msgstr "الاسم أو اسم المستخدم أو البريد"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Group"
+msgstr "المجموعة"
+
+msgid "Any group"
+msgstr "أي مجموعة"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "Joined"
+msgstr "تاريخ الانضمام"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "You"
+msgstr "أنت"
+
+msgid "Superuser"
+msgstr "مشرف عام"
+
+msgid "Employee"
+msgstr "موظف"
+
+msgid "Customer"
+msgstr "عميل"
+
+msgid "Blocked"
+msgstr "محظور"
+
+msgid "Make customer"
+msgstr "اجعله عميلًا"
+
+msgid "Make employee"
+msgstr "اجعله موظفًا"
+
+msgid "No accounts match. Try another name or role."
+msgstr "لا توجد حسابات مطابقة. جرّب اسمًا أو دورًا آخر."
+
+#, python-format
+msgid "Permissions of %(username)s"
+msgstr "صلاحيات %(username)s"
+
+msgid "All accounts"
+msgstr "كل الحسابات"
+
+#, python-format
+msgid "@%(username)s &middot; %(email)s &middot; joined %(date_joined)s"
+msgstr "@%(username)s &middot; %(email)s &middot; انضم في %(date_joined)s"
+
+msgid "Superuser: has every permission"
+msgstr "مشرف عام: لديه كل الصلاحيات"
+
+msgid "This is your account: you can't turn off your own access."
+msgstr "هذا حسابك: لا يمكنك إيقاف صلاحياتك بنفسك."
+
+msgid ""
+"A group gives a ready set of permissions. Tick more than one if needed."
+msgstr "المجموعة تعطي مجموعة جاهزة من الصلاحيات. يمكنك اختيار أكثر من مجموعة."
+
+msgid "No groups yet. Run"
+msgstr "لا توجد مجموعات بعد. شغّل"
+
+msgid "python manage.py setup_roles"
+msgstr "python manage.py setup_roles"
+
+msgid "Single permissions"
+msgstr "صلاحيات مفردة"
+
+msgid "Tick any action for any part of the site."
+msgstr "اختر أي إجراء لأي جزء من الموقع."
+
+msgid "marks what the user already gets from a group."
+msgstr "يعني أن المستخدم يحصل عليها من مجموعة."
+
+msgid "What"
+msgstr "القسم"
+
+msgid "From a group"
+msgstr "من مجموعة"
+
+msgid "Save access"
+msgstr "حفظ الصلاحيات"
+
+#, python-format
+msgid "Welcome to ClassicCinema, %(name)s! Your account is ready."
+msgstr "أهلًا بك في كلاسيك سينما يا %(name)s! حسابك جاهز."
+
+#, python-format
+msgid "Welcome back, %(name)s!"
+msgstr "أهلًا بعودتك يا %(name)s!"
+
+msgid "You are logged out. See you at the movies!"
+msgstr "تم تسجيل خروجك. نراك في السينما!"
+
+msgid "Your profile was updated."
+msgstr "تم تحديث ملفك الشخصي."
+
+msgid "Your profile photo was removed."
+msgstr "تم حذف صورتك الشخصية."
+
+msgid "My Favorites"
+msgstr "المفضلة"
+
+msgid "No favorites yet. Tap the heart on any movie to add it here."
+msgstr "لا توجد أفلام مفضلة بعد. اضغط على القلب في أي فيلم لإضافته هنا."
+
+#, python-format
+msgid "“%(title)s” was removed from your favorites."
+msgstr "تمت إزالة «%(title)s» من المفضلة."
+
+#, python-format
+msgid "“%(title)s” was added to your favorites."
+msgstr "تمت إضافة «%(title)s» إلى المفضلة."
+
+msgid "Watch Later"
+msgstr "للمشاهدة لاحقًا"
+
+msgid "No bookmarks yet. Bookmark a movie to watch it later."
+msgstr "لا توجد أفلام محفوظة بعد. احفظ فيلمًا لتشاهده لاحقًا."
+
+#, python-format
+msgid "“%(title)s” was bookmarked to watch later."
+msgstr "تم حفظ «%(title)s» للمشاهدة لاحقًا."
+
+#, python-format
+msgid "The bookmark on “%(title)s” was removed."
+msgstr "تمت إزالة «%(title)s» من قائمة المشاهدة لاحقًا."
+
+msgid "Everyone"
+msgstr "الكل"
+
+msgid "You can't change your own employee status."
+msgstr "لا يمكنك تغيير صفتك كموظف بنفسك."
+
+#, python-format
+msgid "%(user)s is now an employee. Give them a group or permissions next."
+msgstr "أصبح %(user)s موظفًا. أعطه مجموعة أو صلاحيات الآن."
+
+#, python-format
+msgid "%(user)s is a customer again."
+msgstr "عاد %(user)s عميلًا."
+
+msgid "You can't change your own access. Ask another superuser."
+msgstr "لا يمكنك تغيير صلاحياتك بنفسك. اطلب ذلك من مشرف عام آخر."
+
+#, python-format
+msgid "The access of %(user)s was saved."
+msgstr "تم حفظ صلاحيات %(user)s."
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Search by name, e.g. tom"
+msgstr "ابحث بالاسم، مثلًا: tom"
+
+msgid "e.g. Tom Hanks"
+msgstr "مثلًا: Tom Hanks"
+
+msgid "A short biography"
+msgstr "نبذة قصيرة"
+
+msgid "The name must be at least 2 characters."
+msgstr "يجب أن يكون الاسم حرفين على الأقل."
+
+msgid "The name can't have numbers."
+msgstr "الاسم ما يحتوي على أرقام."
+
+msgid "An actor with this name is already on the site."
+msgstr "يوجد ممثل بهذا الاسم في الموقع."
+
+msgid "Write at least 5 words about the actor."
+msgstr "اكتب 5 كلمات على الأقل عن الممثل."
+
+#, python-format
+msgid "Delete %(name)s"
+msgstr "حذف %(name)s"
+
+msgid "Delete Actor"
+msgstr "حذف الممثل"
+
+#, python-format
+msgid "Delete %(name)s?"
+msgstr "حذف %(name)s؟"
+
+#, python-format
+msgid ""
+"%(name)s will be removed from the cast of %(movie_count)s movie. The movies "
+"stay on the site."
+msgid_plural ""
+"%(name)s will be removed from the cast of %(movie_count)s movies. The movies"
+" stay on the site."
+msgstr[0] ""
+"سيُزال %(name)s من طاقم %(movie_count)s فيلم. الأفلام تبقى في الموقع."
+msgstr[1] ""
+"سيُزال %(name)s من طاقم %(movie_count)s فيلم. الأفلام تبقى في الموقع."
+msgstr[2] ""
+"سيُزال %(name)s من طاقم %(movie_count)s فيلم. الأفلام تبقى في الموقع."
+msgstr[3] ""
+"سيُزال %(name)s من طاقم %(movie_count)s أفلام. الأفلام تبقى في الموقع."
+msgstr[4] ""
+"سيُزال %(name)s من طاقم %(movie_count)s فيلمًا. الأفلام تبقى في الموقع."
+msgstr[5] ""
+"سيُزال %(name)s من طاقم %(movie_count)s فيلم. الأفلام تبقى في الموقع."
+
+msgid "You can't undo this."
+msgstr "لا يمكن التراجع عن هذا."
+
+msgid "Yes, delete"
+msgstr "نعم، احذف"
+
+msgid "Actor"
+msgstr "ممثل"
+
+#, python-format
+msgid "%(movies)s movie"
+msgid_plural "%(movies)s movies"
+msgstr[0] "%(movies)s فيلم"
+msgstr[1] "%(movies)s فيلم"
+msgstr[2] "%(movies)s فيلم"
+msgstr[3] "%(movies)s أفلام"
+msgstr[4] "%(movies)s فيلمًا"
+msgstr[5] "%(movies)s فيلم"
+
+msgid "Bio"
+msgstr "نبذة"
+
+msgid "Edit Actor"
+msgstr "تعديل الممثل"
+
+msgid "Delete"
+msgstr "حذف"
+
+#, python-format
+msgid "Movies with %(name)s"
+msgstr "أفلام %(name)s"
+
+msgid "All actors"
+msgstr "كل الممثلين"
+
+#, python-format
+msgid "%(name)s is not in any movie yet. Add them to a cast from Edit Movie."
+msgstr "%(name)s ليس في أي فيلم بعد. أضفه إلى طاقم فيلم من صفحة تعديل الفيلم."
+
+#, python-format
+msgid "Edit %(name)s"
+msgstr "تعديل %(name)s"
+
+msgid "Add Actor"
+msgstr "إضافة ممثل"
+
+msgid "Back to the actor"
+msgstr "العودة للممثل"
+
+msgid "All Actors"
+msgstr "كل الممثلين"
+
+msgid "Current avatar"
+msgstr "الصورة الحالية"
+
+msgid "Current avatar. Choose a new file to replace it."
+msgstr "الصورة الحالية. اختر ملفًا جديدًا لاستبدالها."
+
+msgid "Profile picture"
+msgstr "الصورة الشخصية"
+
+msgid "Browse"
+msgstr "تصفّح"
+
+msgid "Found"
+msgstr "وجدنا"
+
+msgid "actor with “"
+msgid_plural "actors with “"
+msgstr[0] "ممثل باسم فيه «"
+msgstr[1] "ممثل باسم فيه «"
+msgstr[2] "ممثل باسم فيه «"
+msgstr[3] "ممثلين باسم فيه «"
+msgstr[4] "ممثلًا باسم فيه «"
+msgstr[5] "ممثل باسم فيه «"
+
+msgid "” in the name"
+msgstr "»"
+
+msgid "actor on ClassicCinema"
+msgid_plural "actors on ClassicCinema"
+msgstr[0] "ممثل في كلاسيك سينما"
+msgstr[1] "ممثل في كلاسيك سينما"
+msgstr[2] "ممثل في كلاسيك سينما"
+msgstr[3] "ممثلين في كلاسيك سينما"
+msgstr[4] "ممثلًا في كلاسيك سينما"
+msgstr[5] "ممثل في كلاسيك سينما"
+
+#, python-format
+msgid "No actors match “%(q)s”"
+msgstr "لا يوجد ممثل يطابق «%(q)s»"
+
+msgid "Check the spelling or try a shorter part of the name."
+msgstr "تأكد من الكتابة أو جرّب جزءًا أقصر من الاسم."
+
+msgid "Show all actors"
+msgstr "عرض كل الممثلين"
+
+#, python-format
+msgid "%(movie_count)s movie"
+msgid_plural "%(movie_count)s movies"
+msgstr[0] "%(movie_count)s فيلم"
+msgstr[1] "%(movie_count)s فيلم"
+msgstr[2] "%(movie_count)s فيلم"
+msgstr[3] "%(movie_count)s أفلام"
+msgstr[4] "%(movie_count)s فيلمًا"
+msgstr[5] "%(movie_count)s فيلم"
+
+#, python-format
+msgid "%(name)s was added."
+msgstr "تمت إضافة %(name)s."
+
+#, python-format
+msgid "%(name)s was updated."
+msgstr "تم تحديث %(name)s."
+
+#, python-format
+msgid "%(name)s was deleted."
+msgstr "تم حذف %(name)s."
+
+msgid "This payment does not belong to a booking of this site."
+msgstr "هذه الدفعة لا تخص أي حجز في هذا الموقع."
+
+msgid "This payment belongs to another booking."
+msgstr "هذه الدفعة تخص حجزًا آخر."
+
+msgid ""
+"The payment amount did not match your booking. Any money taken is being "
+"refunded."
+msgstr "مبلغ الدفعة لا يطابق حجزك. سيتم استرجاع أي مبلغ تم خصمه."
+
+msgid "The payment was declined."
+msgstr "تم رفض الدفع."
+
+msgid "This payment was refunded."
+msgstr "تم استرجاع هذه الدفعة."
+
+msgid "The payment is not finished yet."
+msgstr "الدفع لم يكتمل بعد."
+
+msgid "This booking was already paid, so the extra payment is being refunded."
+msgstr "هذا الحجز مدفوع مسبقًا، لذلك سيتم استرجاع الدفعة الزائدة."
+
+msgid ""
+"Your payment arrived after the seat hold ended and someone else booked these"
+" seats. Your payment is being refunded in full."
+msgstr ""
+"وصلت دفعتك بعد انتهاء مدة حجز المقاعد، وحجزها شخص آخر. سيتم استرجاع المبلغ "
+"كاملًا."
+
+#, python-format
+msgid "Booking confirmed: %(title)s (%(code)s)"
+msgstr "تأكيد الحجز: %(title)s (%(code)s)"
+
+#, python-format
+msgid "Booking cancelled: %(title)s (%(code)s)"
+msgstr "إلغاء الحجز: %(title)s (%(code)s)"
+
+msgid "Enter a Saudi mobile number, e.g. 05X XXX XXXX."
+msgstr "أدخل رقم جوال سعودي، مثلًا 05X XXX XXXX."
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "e.g. Mohammed Alhaj"
+msgstr "مثلًا: محمد الحاج"
+
+msgid "Mobile number"
+msgstr "رقم الجوال"
+
+msgid "name@example.com"
+msgstr "name@example.com"
+
+msgid "Enter your full name (letters only)."
+msgstr "أدخل اسمك الكامل (أحرف فقط)."
+
+msgid "Booking code"
+msgstr "رمز الحجز"
+
+msgid "e.g. CC7F3A91C2"
+msgstr "مثلًا: CC7F3A91C2"
+
+msgid "Ticket code or scanned link"
+msgstr "رمز التذكرة أو الرابط الممسوح"
+
+msgid "Standard"
+msgstr "عادي"
+
+msgid "Comfortable recliners, a wide screen, great sound."
+msgstr "مقاعد مريحة قابلة للإمالة، وشاشة عريضة، وصوت رائع."
+
+msgid "Reclining leather seats"
+msgstr "مقاعد جلدية قابلة للإمالة"
+
+msgid "Premium rows with tray tables"
+msgstr "صفوف بريميوم مع طاولات جانبية"
+
+msgid "7.1 surround sound"
+msgstr "صوت محيطي 7.1"
+
+msgid "IMAX"
+msgstr "آيماكس"
+
+msgid ""
+"A giant curved screen from wall to wall, and a steep hall so every seat sees"
+" it all."
+msgstr ""
+"شاشة منحنية عملاقة من الجدار إلى الجدار، وقاعة مدرّجة يرى فيها كل مقعد "
+"الشاشة كاملة."
+
+msgid "Giant curved wall-to-wall screen"
+msgstr "شاشة منحنية عملاقة من الجدار إلى الجدار"
+
+msgid "Steep stadium rows"
+msgstr "صفوف مدرّجة عالية"
+
+msgid "Laser projection and deep bass"
+msgstr "عرض بالليزر وصوت جهير عميق"
+
+msgid "Suites"
+msgstr "الأجنحة"
+
+msgid "Private sofa pods with warm lights and space to relax."
+msgstr "كبائن أرائك خاصة بإضاءة دافئة ومساحة للاسترخاء."
+
+msgid "Private sofa pods for two"
+msgstr "كبائن أرائك خاصة لشخصين"
+
+msgid "Fully reclining seats"
+msgstr "مقاعد تنفرد بالكامل"
+
+msgid "Warm lounge lighting"
+msgstr "إضاءة دافئة كالصالة"
+
+msgid "Premium"
+msgstr "بريميوم"
+
+msgid "Suite"
+msgstr "جناح"
+
+msgid "The mall or place, e.g. U Walk"
+msgstr "المول أو المكان، مثلًا يو ووك"
+
+msgid "e.g. Al Raed, Riyadh"
+msgstr "مثلًا: الرائد، الرياض"
+
+msgid "Awaiting payment"
+msgstr "بانتظار الدفع"
+
+msgid "Confirmed"
+msgstr "مؤكد"
+
+msgid "Cancelled"
+msgstr "ملغي"
+
+msgid "Not paid"
+msgstr "غير مدفوع"
+
+msgid "Initiated"
+msgstr "بدأت"
+
+msgid "Paid"
+msgstr "مدفوع"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "Authorized"
+msgstr "مصرّح"
+
+msgid "Captured"
+msgstr "محصّل"
+
+msgid "Refunded"
+msgstr "مسترجع"
+
+msgid "Voided"
+msgstr "ملغاة"
+
+msgid "Verified"
+msgstr "تم التحقق"
+
+msgid ""
+"Money was taken but could not be matched or refunded automatically: check it"
+" in Moyasar."
+msgstr ""
+"تم خصم مبلغ ولكن لم يتم ربطه أو استرجاعه تلقائيًا: تحقق منه في لوحة ميسر."
+
+msgid "Valid"
+msgstr "صالحة"
+
+msgid "Used"
+msgstr "مستخدمة"
+
+msgid "Void"
+msgstr "ملغاة"
+
+msgid "Sent"
+msgstr "أُرسل"
+
+msgid "Booking confirmed (e-tickets)"
+msgstr "تأكيد الحجز (التذاكر)"
+
+msgid "Booking cancelled"
+msgstr "إلغاء الحجز"
+
+msgid "Choose a hall"
+msgstr "اختر القاعة"
+
+msgid "Cinema and hall"
+msgstr "السينما والقاعة"
+
+msgid "First day"
+msgstr "أول يوم"
+
+msgid "Start times"
+msgstr "أوقات العرض"
+
+msgid "One or more, separated by commas, for example 16:45, 19:30, 22:15"
+msgstr "وقت أو أكثر بينها فاصلة، مثل 16:45, 19:30, 22:15"
+
+msgid "Repeat for (days)"
+msgstr "التكرار (أيام)"
+
+#, python-format
+msgid "1 = only the first day. Up to %(days)s days."
+msgstr "1 = أول يوم فقط. حتى %(days)s يومًا."
+
+msgid "Choose a hall."
+msgstr "اختر القاعة."
+
+#, python-format
+msgid "“%(time)s” is not a time. Write it like 19:30."
+msgstr "«%(time)s» ليس وقتًا. اكتبه مثل 19:30."
+
+msgid "Write at least one start time."
+msgstr "اكتب وقت عرض واحدًا على الأقل."
+
+#, python-format
+msgid "At most %(count)s times a day."
+msgstr "%(count)s أوقات في اليوم كحد أقصى."
+
+#, python-format
+msgid "Showtimes can be added up to %(days)s days ahead."
+msgstr "يمكن إضافة العروض حتى %(days)s يومًا مقدمًا."
+
+#, python-format
+msgid "%(when)s is in the past."
+msgstr "%(when)s وقت مضى."
+
+#, python-format
+msgid ""
+"%(first)s and %(second)s are too close: the hall needs %(gap)s between two "
+"showings."
+msgstr ""
+"%(first)s و%(second)s متقاربان جدًا: القاعة تحتاج %(gap)s بين كل عرضين."
+
+#, python-format
+msgid ""
+"%(hall)s already shows %(movie)s at %(when)s: too close to %(new)s (the hall"
+" needs %(gap)s between two showings)."
+msgstr ""
+"%(hall)s فيها عرض %(movie)s في %(when)s: قريب جدًا من %(new)s (القاعة تحتاج "
+"%(gap)s بين كل عرضين)."
+
+#, python-format
+msgid "%(minutes)s minute"
+msgid_plural "%(minutes)s minutes"
+msgstr[0] "%(minutes)s دقيقة"
+msgstr[1] "%(minutes)s دقيقة"
+msgstr[2] "%(minutes)s دقيقة"
+msgstr[3] "%(minutes)s دقيقة"
+msgstr[4] "%(minutes)s دقيقة"
+msgstr[5] "%(minutes)s دقيقة"
+
+msgid "Online bookings"
+msgstr "الحجوزات الإلكترونية"
+
+msgid "Box office (sample data)"
+msgstr "شباك التذاكر (بيانات تجريبية)"
+
+msgid "Online + box office"
+msgstr "الإلكترونية + شباك التذاكر"
+
+#, python-format
+msgid "Cancel booking %(code)s"
+msgstr "إلغاء الحجز %(code)s"
+
+#, python-format
+msgid "Cancel Booking %(code)s"
+msgstr "إلغاء الحجز %(code)s"
+
+msgid "Cancel this booking?"
+msgstr "إلغاء هذا الحجز؟"
+
+#, python-format
+msgid "&middot; %(starts_at)s at %(starts_at2)s"
+msgstr "&middot; %(starts_at)s الساعة %(starts_at2)s"
+
+#, python-format
+msgid "%(name)s, %(name2)s &middot; Seats"
+msgstr "%(name)s، %(name2)s &middot; المقاعد"
+
+msgid "The seats will be free for other people. You can't undo this."
+msgstr "ستصبح المقاعد متاحة لغيرك. لا يمكن التراجع عن هذا."
+
+msgid "Yes, cancel booking"
+msgstr "نعم، ألغِ الحجز"
+
+msgid "Keep my booking"
+msgstr "احتفظ بحجزي"
+
+msgid "Check tickets"
+msgstr "فحص التذاكر"
+
+msgid "Hall entrance"
+msgstr "مدخل القاعة"
+
+msgid ""
+"Scan a ticket's QR code with the phone camera (it opens this page), or type "
+"the ticket code printed under it. For a queue, use the"
+msgstr ""
+"امسح رمز QR في التذكرة بكاميرا الجوال (يفتح هذه الصفحة)، أو اكتب رمز التذكرة"
+" المطبوع تحته. للطوابير، استخدم"
+
+msgid "ticket scanner"
+msgstr "ماسح التذاكر"
+
+msgid ": it admits valid tickets automatically."
+msgstr ": يُدخل التذاكر الصالحة تلقائيًا."
+
+msgid "Not a genuine ticket"
+msgstr "تذكرة غير أصلية"
+
+msgid ""
+"This QR code was not made by ClassicCinema, or it was changed. Do not let it"
+" in."
+msgstr "رمز QR هذا لم يصدر من كلاسيك سينما، أو تم تعديله. لا تسمح بالدخول."
+
+msgid "Admitted"
+msgstr "تم الدخول"
+
+msgid "Do not admit"
+msgstr "لا تسمح بالدخول"
+
+msgid "Valid ticket"
+msgstr "تذكرة صالحة"
+
+msgid "Check the movie, the time and the hall, then press Admit."
+msgstr "تأكد من الفيلم والوقت والقاعة، ثم اضغط «إدخال»."
+
+msgid "Movie"
+msgstr "الفيلم"
+
+msgid "When"
+msgstr "الموعد"
+
+msgid "Cinema &middot; Hall"
+msgstr "السينما &middot; القاعة"
+
+msgid "Seat"
+msgstr "المقعد"
+
+msgid "Ticket"
+msgstr "التذكرة"
+
+msgid "Booking"
+msgstr "الحجز"
+
+msgid "Ticket status"
+msgstr "حالة التذكرة"
+
+#, python-format
+msgid "at %(used_at)s"
+msgstr "الساعة %(used_at)s"
+
+#, python-format
+msgid "by %(username)s"
+msgstr "بواسطة %(username)s"
+
+#, python-format
+msgid "Admit seat %(seat)s"
+msgstr "إدخال المقعد %(seat)s"
+
+msgid "Find ticket"
+msgstr "ابحث عن التذكرة"
+
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+#, python-format
+msgid "Welcome back, %(first_name)s"
+msgstr "أهلًا بعودتك يا %(first_name)s"
+
+msgid "Team only"
+msgstr "للفريق فقط"
+
+msgid "Visitors' home"
+msgstr "صفحة الزوار الرئيسية"
+
+msgid "Admin panel"
+msgstr "لوحة الإدارة"
+
+msgid "Sales source"
+msgstr "مصدر المبيعات"
+
+msgid "Box office bookings are sample data from"
+msgstr "حجوزات شباك التذاكر بيانات تجريبية من"
+
+msgid "seed_cinemas --sample-sales"
+msgstr "seed_cinemas --sample-sales"
+
+msgid ". Remove them with"
+msgstr ". احذفها بالأمر"
+
+msgid "python manage.py remove_sample_sales"
+msgstr "python manage.py remove_sample_sales"
+
+msgid ""
+"Live numbers from the real online bookings, paid and verified through "
+"Moyasar."
+msgstr ""
+"أرقام مباشرة من الحجوزات الإلكترونية الحقيقية، المدفوعة والمتحقق منها عبر "
+"ميسر."
+
+msgid "AI sales report"
+msgstr "تقرير المبيعات بالذكاء الاصطناعي"
+
+msgid "Write it again"
+msgstr "اكتبه من جديد"
+
+msgid "Write the report"
+msgstr "اكتب التقرير"
+
+msgid ""
+"The AI report isn't available right now. Check OPENAI_API_KEY in the .env "
+"file, then try again."
+msgstr ""
+"تقرير الذكاء الاصطناعي غير متاح الآن. تأكد من OPENAI_API_KEY في ملف .env ثم "
+"حاول مرة ثانية."
+
+msgid ""
+"A short summary of these numbers: what sold best, and one idea for next "
+"week."
+msgstr "ملخص قصير لهذه الأرقام: وش انباع أكثر، وفكرة للأسبوع الجاي."
+
+msgid "No paid bookings yet"
+msgstr "لا توجد حجوزات مدفوعة بعد"
+
+msgid ""
+"The numbers fill in as soon as a customer pays for a booking. Try it with a "
+"Moyasar test card."
+msgstr ""
+"تظهر الأرقام بمجرد أن يدفع عميل قيمة حجز. جرّبها ببطاقة اختبار من ميسر."
+
+msgid "Book a movie"
+msgstr "احجز فيلمًا"
+
+msgid "Total revenue"
+msgstr "إجمالي الإيرادات"
+
+#, python-format
+msgid "%(bookings)s booking &middot; average %(average)s"
+msgid_plural "%(bookings)s bookings &middot; average %(average)s"
+msgstr[0] "%(bookings)s حجز &middot; المتوسط %(average)s"
+msgstr[1] "%(bookings)s حجز &middot; المتوسط %(average)s"
+msgstr[2] "%(bookings)s حجز &middot; المتوسط %(average)s"
+msgstr[3] "%(bookings)s حجوزات &middot; المتوسط %(average)s"
+msgstr[4] "%(bookings)s حجزًا &middot; المتوسط %(average)s"
+msgstr[5] "%(bookings)s حجز &middot; المتوسط %(average)s"
+
+msgid "Ticket sales"
+msgstr "مبيعات التذاكر"
+
+#, python-format
+msgid "%(tickets)s ticket sold"
+msgid_plural "%(tickets)s tickets sold"
+msgstr[0] "%(tickets)s تذكرة مباعة"
+msgstr[1] "%(tickets)s تذكرة مباعة"
+msgstr[2] "%(tickets)s تذكرة مباعة"
+msgstr[3] "%(tickets)s تذاكر مباعة"
+msgstr[4] "%(tickets)s تذكرة مباعة"
+msgstr[5] "%(tickets)s تذكرة مباعة"
+
+msgid "Snacks &amp; drinks"
+msgstr "الوجبات والمشروبات"
+
+msgid "before deal discounts"
+msgstr "قبل خصومات العروض"
+
+msgid "Deal discounts"
+msgstr "خصومات العروض"
+
+#, python-format
+msgid "%(cancelled)s cancelled booking"
+msgid_plural "%(cancelled)s cancelled bookings"
+msgstr[0] "%(cancelled)s حجز ملغي"
+msgstr[1] "%(cancelled)s حجز ملغي"
+msgstr[2] "%(cancelled)s حجز ملغي"
+msgstr[3] "%(cancelled)s حجوزات ملغاة"
+msgstr[4] "%(cancelled)s حجزًا ملغيًا"
+msgstr[5] "%(cancelled)s حجز ملغي"
+
+msgid "Payments &amp; tickets"
+msgstr "المدفوعات والتذاكر"
+
+msgid "online bookings, live"
+msgstr "الحجوزات الإلكترونية، مباشر"
+
+msgid "Paid through Moyasar"
+msgstr "مدفوع عبر ميسر"
+
+#, python-format
+msgid "%(paid_count)s payment verified"
+msgid_plural "%(paid_count)s payments verified"
+msgstr[0] "%(paid_count)s دفعة متحقق منها"
+msgstr[1] "%(paid_count)s دفعة متحقق منها"
+msgstr[2] "%(paid_count)s دفعة متحقق منها"
+msgstr[3] "%(paid_count)s دفعات متحقق منها"
+msgstr[4] "%(paid_count)s دفعة متحقق منها"
+msgstr[5] "%(paid_count)s دفعة متحقق منها"
+
+#, python-format
+msgid "%(failed)s declined attempt"
+msgid_plural "%(failed)s declined attempts"
+msgstr[0] "%(failed)s محاولة مرفوضة"
+msgstr[1] "%(failed)s محاولة مرفوضة"
+msgstr[2] "%(failed)s محاولة مرفوضة"
+msgstr[3] "%(failed)s محاولات مرفوضة"
+msgstr[4] "%(failed)s محاولة مرفوضة"
+msgstr[5] "%(failed)s محاولة مرفوضة"
+
+#, python-format
+msgid "%(refunded_count)s refund"
+msgid_plural "%(refunded_count)s refunds"
+msgstr[0] "%(refunded_count)s استرجاع"
+msgstr[1] "%(refunded_count)s استرجاع"
+msgstr[2] "%(refunded_count)s استرجاع"
+msgstr[3] "%(refunded_count)s عمليات استرجاع"
+msgstr[4] "%(refunded_count)s عملية استرجاع"
+msgstr[5] "%(refunded_count)s استرجاع"
+
+#, python-format
+msgid "%(attention)s needs attention"
+msgid_plural "%(attention)s need attention"
+msgstr[0] "%(attention)s تحتاج متابعة"
+msgstr[1] "%(attention)s تحتاج متابعة"
+msgstr[2] "%(attention)s تحتاج متابعة"
+msgstr[3] "%(attention)s تحتاج متابعة"
+msgstr[4] "%(attention)s تحتاج متابعة"
+msgstr[5] "%(attention)s تحتاج متابعة"
+
+msgid "Paying right now"
+msgstr "يدفعون الآن"
+
+#, python-format
+msgid "seat hold open &middot; %(conversion)s%% of checkouts paid"
+msgid_plural "seat holds open &middot; %(conversion)s%% of checkouts paid"
+msgstr[0] ""
+"حجز مقاعد مؤقت مفتوح &middot; %(conversion)s%% من عمليات الدفع اكتملت"
+msgstr[1] ""
+"حجز مقاعد مؤقت مفتوح &middot; %(conversion)s%% من عمليات الدفع اكتملت"
+msgstr[2] ""
+"حجز مقاعد مؤقت مفتوح &middot; %(conversion)s%% من عمليات الدفع اكتملت"
+msgstr[3] ""
+"حجوزات مقاعد مؤقتة مفتوحة &middot; %(conversion)s%% من عمليات الدفع اكتملت"
+msgstr[4] ""
+"حجز مقاعد مؤقت مفتوح &middot; %(conversion)s%% من عمليات الدفع اكتملت"
+msgstr[5] ""
+"حجز مقاعد مؤقت مفتوح &middot; %(conversion)s%% من عمليات الدفع اكتملت"
+
+msgid "At the door"
+msgstr "عند الباب"
+
+msgid "tickets checked in"
+msgstr "تذكرة تم إدخالها"
+
+#, python-format
+msgid "&middot; %(attendance)s%% of past shows"
+msgstr "&middot; %(attendance)s%% من العروض السابقة"
+
+#, python-format
+msgid "&middot; %(upcoming_tickets)s upcoming"
+msgstr "&middot; %(upcoming_tickets)s قادمة"
+
+msgid "Confirmation emails"
+msgstr "رسائل التأكيد"
+
+#, python-format
+msgid "sent &middot; %(emails_failed)s failed"
+msgstr "أُرسلت &middot; %(emails_failed)s فشلت"
+
+#, python-format
+msgid "&middot; %(not_emailed)s booking not emailed yet"
+msgid_plural "&middot; %(not_emailed)s bookings not emailed yet"
+msgstr[0] "&middot; %(not_emailed)s حجز لم يُرسل له بريد بعد"
+msgstr[1] "&middot; %(not_emailed)s حجز لم يُرسل له بريد بعد"
+msgstr[2] "&middot; %(not_emailed)s حجز لم يُرسل له بريد بعد"
+msgstr[3] "&middot; %(not_emailed)s حجوزات لم يُرسل لها بريد بعد"
+msgstr[4] "&middot; %(not_emailed)s حجزًا لم يُرسل لها بريد بعد"
+msgstr[5] "&middot; %(not_emailed)s حجز لم يُرسل له بريد بعد"
+
+msgid "Sales by show day"
+msgstr "المبيعات حسب يوم العرض"
+
+#, python-format
+msgid "%(sales_total)s in the last 7 days and the next 6 (sold in advance)"
+msgstr "%(sales_total)s في آخر 7 أيام والـ6 القادمة (مبيعات مسبقة)"
+
+msgid "Tickets"
+msgstr "التذاكر"
+
+msgid "Snacks"
+msgstr "الوجبات"
+
+msgid "Bar chart of sales by show day. The table below has the same numbers."
+msgstr "رسم بياني للمبيعات حسب يوم العرض. الجدول تحته فيه نفس الأرقام."
+
+msgid "Today"
+msgstr "اليوم"
+
+#, python-format
+msgid "Tickets %(tickets)s"
+msgstr "التذاكر %(tickets)s"
+
+#, python-format
+msgid "Snacks %(food)s"
+msgstr "الوجبات %(food)s"
+
+#, python-format
+msgid "Total %(total)s"
+msgstr "الإجمالي %(total)s"
+
+msgid "Show as a table"
+msgstr "اعرضها كجدول"
+
+msgid "Day"
+msgstr "اليوم"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Experiences"
+msgstr "التجارب"
+
+#, python-format
+msgid "%(name)s hall"
+msgstr "قاعة %(name)s"
+
+msgid "Most booked"
+msgstr "الأكثر حجزًا"
+
+msgid "Revenue"
+msgstr "الإيرادات"
+
+msgid "Halls"
+msgstr "القاعات"
+
+#, python-format
+msgid "%(share)s%% of all tickets"
+msgstr "%(share)s%% من كل التذاكر"
+
+msgid "Movies"
+msgstr "الأفلام"
+
+#, python-format
+msgid "%(movies)s movie with sales"
+msgid_plural "%(movies)s movies with sales"
+msgstr[0] "%(movies)s فيلم عليه مبيعات"
+msgstr[1] "%(movies)s فيلم عليه مبيعات"
+msgstr[2] "%(movies)s فيلم عليه مبيعات"
+msgstr[3] "%(movies)s أفلام عليها مبيعات"
+msgstr[4] "%(movies)s فيلمًا عليها مبيعات"
+msgstr[5] "%(movies)s فيلم عليه مبيعات"
+
+msgid "Tickets sold"
+msgstr "التذاكر المباعة"
+
+msgid "Total earned"
+msgstr "إجمالي الدخل"
+
+msgid "Share"
+msgstr "النسبة"
+
+msgid "No sales yet."
+msgstr "لا توجد مبيعات بعد."
+
+msgid "All movies"
+msgstr "كل الأفلام"
+
+msgid "Cinemas"
+msgstr "دور السينما"
+
+msgid "Cinema"
+msgstr "السينما"
+
+msgid "Where the money comes from"
+msgstr "مصدر الإيرادات"
+
+msgid "Total revenue (VAT included)"
+msgstr "إجمالي الإيرادات (شامل الضريبة)"
+
+msgid "Latest online bookings"
+msgstr "آخر الحجوزات الإلكترونية"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Seats"
+msgstr "المقاعد"
+
+msgid "No online bookings yet."
+msgstr "لا توجد حجوزات إلكترونية بعد."
+
+#, python-format
+msgid "Your details - %(title)s"
+msgstr "بياناتك - %(title)s"
+
+msgid "Your details"
+msgstr "بياناتك"
+
+msgid "We filled this from your account. Your e-ticket is saved in"
+msgstr "عبّأنا هذه البيانات من حسابك. تذكرتك الإلكترونية محفوظة في"
+
+msgid "My Bookings"
+msgstr "حجوزاتي"
+
+msgid ""
+"on your account, and you can also find it with the booking code and your "
+"mobile number."
+msgstr "في حسابك، وتقدر تجدها أيضًا برمز الحجز ورقم جوالك."
+
+msgid "Continue to payment"
+msgstr "المتابعة إلى الدفع"
+
+msgid "Back to snacks"
+msgstr "العودة للوجبات"
+
+msgid "Your booking"
+msgstr "حجزك"
+
+msgid "Hall"
+msgstr "القاعة"
+
+msgid "ClassicCinema &middot; Riyadh, Saudi Arabia"
+msgstr "كلاسيك سينما &middot; الرياض، المملكة العربية السعودية"
+
+msgid ""
+"You received this email because a booking was made with this address at"
+msgstr "وصلك هذا البريد لأنه تم حجز باستخدام هذا العنوان في"
+
+msgid "Booking cancelled - ClassicCinema"
+msgstr "إلغاء الحجز - كلاسيك سينما"
+
+#, python-format
+msgid ""
+"Booking %(code)s cancelled &middot; %(title)s &middot; %(starts_at)s at "
+"%(starts_at2)s"
+msgstr ""
+"تم إلغاء الحجز %(code)s &middot; %(title)s &middot; %(starts_at)s الساعة "
+"%(starts_at2)s"
+
+#, python-format
+msgid "&middot; %(total)s SAR refunded"
+msgstr "&middot; تم استرجاع %(total)s ريال"
+
+msgid "&#10005;&nbsp; CANCELLED"
+msgstr "&#10005;&nbsp; ملغي"
+
+msgid "Booking Cancelled"
+msgstr "تم إلغاء الحجز"
+
+msgid "Booking reference"
+msgstr "رقم الحجز"
+
+#, python-format
+msgid "Dear %(first_name)s,"
+msgstr "عزيزي %(first_name)s،"
+
+msgid "Your booking was cancelled"
+msgstr "تم إلغاء حجزك"
+
+#, python-format
+msgid "on %(cancelled_at)s at %(cancelled_at2)s"
+msgstr "في %(cancelled_at)s الساعة %(cancelled_at2)s"
+
+msgid ""
+". The seats are free again and the QR tickets of this booking can no longer "
+"be used."
+msgstr ""
+". أصبحت المقاعد متاحة من جديد، ولم يعد بالإمكان استخدام تذاكر QR الخاصة بهذا"
+" الحجز."
+
+msgid "Booking status"
+msgstr "حالة الحجز"
+
+msgid "CANCELLED"
+msgstr "ملغي"
+
+msgid "Refund"
+msgstr "الاسترجاع"
+
+msgid "REFUNDED"
+msgstr "تم الاسترجاع"
+
+msgid "IN PROGRESS"
+msgstr "قيد التنفيذ"
+
+msgid "Amount refunded"
+msgstr "المبلغ المسترجع"
+
+#, python-format
+msgid "%(total)s SAR"
+msgstr "%(total)s ريال"
+
+msgid "What happens now"
+msgstr "ماذا يحدث الآن"
+
+#, python-format
+msgid ""
+"&bull; %(total)s SAR was refunded to the card you paid with. Banks usually "
+"show it within 5 to 14 days."
+msgstr ""
+"&bull; تم استرجاع %(total)s ريال إلى البطاقة التي دفعت بها. عادةً تظهر في "
+"حسابك خلال 5 إلى 14 يومًا."
+
+#, python-format
+msgid ""
+"&bull; Your refund could not be started automatically. Our team has been "
+"notified and will refund %(total)s SAR to your card."
+msgstr ""
+"&bull; لم نتمكن من بدء الاسترجاع تلقائيًا. تم إبلاغ فريقنا وسيسترجع "
+"%(total)s ريال إلى بطاقتك."
+
+msgid ""
+"&bull; The QR tickets of this booking no longer open the hall entrance."
+msgstr "&bull; تذاكر QR الخاصة بهذا الحجز لم تعد تفتح مدخل القاعة."
+
+msgid "&bull; Want to see it another time? Book again on ClassicCinema."
+msgstr "&bull; تبي تشوف الفيلم في وقت ثاني؟ احجز من جديد في كلاسيك سينما."
+
+msgid "You received this email because a booking made with this address at"
+msgstr "وصلك هذا البريد لأن حجزًا بهذا العنوان في"
+
+msgid "was cancelled."
+msgstr "تم إلغاؤه."
+
+msgid "BOOKING CANCELLED"
+msgstr "تم إلغاء الحجز"
+
+msgid ""
+"Your booking was cancelled. The seats are free again and the QR tickets of "
+"this booking can no longer be used."
+msgstr ""
+"تم إلغاء حجزك. أصبحت المقاعد متاحة من جديد، ولم يعد بالإمكان استخدام تذاكر "
+"QR الخاصة بهذا الحجز."
+
+msgid "Cinema:"
+msgstr "السينما:"
+
+msgid "Date:"
+msgstr "التاريخ:"
+
+msgid "Time:"
+msgstr "الوقت:"
+
+msgid "Auditorium:"
+msgstr "القاعة:"
+
+msgid "Seats:"
+msgstr "المقاعد:"
+
+msgid "Booking reference:"
+msgstr "رقم الحجز:"
+
+msgid "Booking status:"
+msgstr "حالة الحجز:"
+
+#, python-format
+msgid ""
+"Refunded: %(total)s SAR to the card you paid with (banks usually show it "
+"within 5 to 14 days)"
+msgstr ""
+"تم الاسترجاع: %(total)s ريال إلى البطاقة التي دفعت بها (عادةً يظهر خلال 5 "
+"إلى 14 يومًا)"
+
+#, python-format
+msgid ""
+"Refund: in progress. Our team has been notified and will refund %(total)s "
+"SAR to your card."
+msgstr ""
+"الاسترجاع: قيد التنفيذ. تم إبلاغ فريقنا وسيسترجع %(total)s ريال إلى بطاقتك."
+
+msgid "ClassicCinema, Riyadh"
+msgstr "كلاسيك سينما، الرياض"
+
+#, python-format
+msgid "%(title)s poster"
+msgstr "ملصق %(title)s"
+
+msgid "Auditorium"
+msgstr "القاعة"
+
+msgid "Date &amp; time"
+msgstr "التاريخ والوقت"
+
+#, python-format
+msgid "%(seats)s ticket"
+msgid_plural "%(seats)s tickets"
+msgstr[0] "%(seats)s تذكرة"
+msgstr[1] "%(seats)s تذكرة"
+msgstr[2] "%(seats)s تذكرة"
+msgstr[3] "%(seats)s تذاكر"
+msgstr[4] "%(seats)s تذكرة"
+msgstr[5] "%(seats)s تذكرة"
+
+msgid "Snacks to pick up"
+msgstr "وجبات للاستلام"
+
+msgid "Booking confirmed - ClassicCinema"
+msgstr "تأكيد الحجز - كلاسيك سينما"
+
+#, python-format
+msgid ""
+"%(title)s &middot; %(starts_at)s at %(starts_at2)s &middot; Seats %(seats)s "
+"&middot; Booking %(code)s"
+msgstr ""
+"%(title)s &middot; %(starts_at)s الساعة %(starts_at2)s &middot; المقاعد "
+"%(seats)s &middot; الحجز %(code)s"
+
+msgid "Booking confirmed - PAID"
+msgstr "تم تأكيد الحجز - مدفوع"
+
+msgid "&#10003;&nbsp; PAID"
+msgstr "&#10003;&nbsp; مدفوع"
+
+msgid "Booking Confirmed"
+msgstr "تم تأكيد الحجز"
+
+msgid ""
+"Thank you for booking with ClassicCinema. Your payment was received and your"
+" seats are reserved. Your tickets are below: show the QR codes at the hall "
+"entrance."
+msgstr ""
+"شكرًا لحجزك مع كلاسيك سينما. استلمنا دفعتك ومقاعدك محجوزة لك. تذاكرك "
+"بالأسفل: اعرض رموز QR عند مدخل القاعة."
+
+msgid "Payment status"
+msgstr "حالة الدفع"
+
+msgid "PAID"
+msgstr "مدفوع"
+
+#, python-format
+msgid "%(food_total)s SAR"
+msgstr "%(food_total)s ريال"
+
+#, python-format
+msgid "&minus;%(discount)s SAR"
+msgstr "&minus;%(discount)s ريال"
+
+msgid "Total paid"
+msgstr "المبلغ المدفوع"
+
+msgid "VAT included."
+msgstr "شامل ضريبة القيمة المضافة."
+
+#, python-format
+msgid "Paid %(paid_at)s."
+msgstr "تم الدفع %(paid_at)s."
+
+msgid "Your tickets"
+msgstr "تذاكرك"
+
+msgid "One QR code per seat. Each ticket can be scanned once."
+msgstr "رمز QR لكل مقعد. كل تذكرة تُمسح مرة واحدة."
+
+#, python-format
+msgid "QR code, ticket %(code)s"
+msgstr "رمز QR، التذكرة %(code)s"
+
+#, python-format
+msgid "ADMIT ONE &middot; %(counter)s OF %(tickets)s"
+msgstr "دخول شخص واحد &middot; %(counter)s من %(tickets)s"
+
+#, python-format
+msgid "Seat %(seat)s"
+msgstr "المقعد %(seat)s"
+
+msgid "View your e-tickets online"
+msgstr "اعرض تذاكرك على الموقع"
+
+msgid "Good to know"
+msgstr "معلومات مهمة"
+
+#, python-format
+msgid ""
+"&bull; Entry opens %(checkin_opens)s minutes before the show and closes "
+"%(checkin_closes)s minutes after it starts."
+msgstr ""
+"&bull; يفتح الدخول قبل العرض بـ%(checkin_opens)s دقيقة ويُغلق بعد بدايته "
+"بـ%(checkin_closes)s دقيقة."
+
+msgid ""
+"&bull; Show the QR codes on your phone or printed. Each code lets one person"
+" in, once."
+msgstr ""
+"&bull; اعرض رموز QR من جوالك أو مطبوعة. كل رمز يُدخل شخصًا واحدًا مرة واحدة."
+
+msgid ""
+"&bull; Show any of your QR codes at the snack counter to pick up your order."
+msgstr "&bull; اعرض أي رمز QR من تذاكرك عند كاونتر الوجبات لاستلام طلبك."
+
+msgid ""
+"&bull; Plans changed? You can cancel from My Bookings before the show "
+"starts."
+msgstr "&bull; تغيّرت خططك؟ تقدر تلغي من «حجوزاتي» قبل بداية العرض."
+
+msgid "BOOKING CONFIRMED - PAID"
+msgstr "تم تأكيد الحجز - مدفوع"
+
+msgid ""
+"Thank you for booking with ClassicCinema. Your payment was received and your"
+" seats are reserved."
+msgstr "شكرًا لحجزك مع كلاسيك سينما. استلمنا دفعتك ومقاعدك محجوزة لك."
+
+msgid "Tickets:"
+msgstr "التذاكر:"
+
+msgid "Snacks to pick up:"
+msgstr "وجبات للاستلام:"
+
+msgid "Payment status:"
+msgstr "حالة الدفع:"
+
+#, python-format
+msgid "Total paid: %(total)s SAR (VAT included)"
+msgstr "المبلغ المدفوع: %(total)s ريال (شامل الضريبة)"
+
+msgid "Your tickets (one QR code per seat, each can be scanned once):"
+msgstr "تذاكرك (رمز QR لكل مقعد، وكل رمز يُمسح مرة واحدة):"
+
+#, python-format
+msgid "Seat %(seat)s - ticket %(code)s"
+msgstr "المقعد %(seat)s - تذكرة %(code)s"
+
+msgid "Open your e-tickets with the QR codes:"
+msgstr "اعرض تذاكرك ورموز QR:"
+
+msgid ""
+"Your e-tickets with the QR codes are also in My Bookings on the "
+"ClassicCinema site."
+msgstr "تذاكرك ورموز QR موجودة أيضًا في «حجوزاتي» على موقع كلاسيك سينما."
+
+#, python-format
+msgid ""
+"Entry opens %(opens)s minutes before the show and closes %(closes)s minutes "
+"after it starts."
+msgstr ""
+"يفتح الدخول قبل العرض بـ%(opens)s دقيقة ويُغلق بعد بدايته بـ%(closes)s "
+"دقيقة."
+
+msgid "Your account's bookings, on any device"
+msgstr "حجوزات حسابك، على أي جهاز"
+
+msgid "Bookings made on this device"
+msgstr "حجوزات تمت على هذا الجهاز"
+
+msgid "Upcoming"
+msgstr "القادمة"
+
+msgid "No upcoming bookings"
+msgstr "لا توجد حجوزات قادمة"
+
+msgid "Pick a movie and book your seat. Your e-tickets will be kept here."
+msgstr "اختر فيلمًا واحجز مقعدك. تذاكرك الإلكترونية تُحفظ هنا."
+
+msgid "Past and cancelled"
+msgstr "السابقة والملغاة"
+
+msgid "Find a booking"
+msgstr "ابحث عن حجز"
+
+msgid ""
+"Booked on another device? Enter the booking code and the mobile number you "
+"used."
+msgstr "حجزت من جهاز آخر؟ أدخل رمز الحجز ورقم الجوال الذي استخدمته."
+
+msgid "Find booking"
+msgstr "ابحث عن الحجز"
+
+msgid "Watched"
+msgstr "تمت المشاهدة"
+
+#, python-format
+msgid "Seats %(seats_text)s"
+msgstr "المقاعد %(seats_text)s"
+
+#, python-format
+msgid "Snacks %(food_total)s SAR"
+msgstr "وجبات بـ%(food_total)s ريال"
+
+msgid "E-ticket"
+msgstr "التذكرة الإلكترونية"
+
+msgid "Cancel booking"
+msgstr "إلغاء الحجز"
+
+msgid "Showtimes"
+msgstr "العروض"
+
+#, python-format
+msgid "%(count)s coming"
+msgid_plural "%(count)s coming"
+msgstr[0] "لا عروض قادمة"
+msgstr[1] "عرض واحد قادم"
+msgstr[2] "عرضان قادمان"
+msgstr[3] "%(count)s عروض قادمة"
+msgstr[4] "%(count)s عرضًا قادمًا"
+msgstr[5] "%(count)s عرض قادم"
+
+msgid "See the booking page"
+msgstr "صفحة الحجز"
+
+#, python-format
+msgid ""
+"Two showings in the same hall need %(hall_gap)s between them. Customers can "
+"book the showtimes of the next 7 days."
+msgstr ""
+"يحتاج كل عرضين في القاعة نفسها %(hall_gap)s بينهما. يحجز العملاء عروض الأيام"
+" السبعة القادمة."
+
+msgid "Add showtimes"
+msgstr "إضافة العروض"
+
+#, python-format
+msgid "%(sold)s / %(seats)s seats"
+msgstr "%(sold)s / %(seats)s مقعد"
+
+msgid "Seats are sold for this showtime, so it can't be deleted."
+msgstr "بيعت مقاعد في هذا العرض، فلا يمكن حذفه."
+
+msgid "Delete this showtime"
+msgstr "حذف هذا العرض"
+
+msgid "No coming showtimes: customers can't book this movie yet."
+msgstr "لا توجد عروض قادمة: لا يستطيع العملاء حجز هذا الفيلم بعد."
+
+msgid "Booking steps"
+msgstr "خطوات الحجز"
+
+msgid "Showtime"
+msgstr "موعد العرض"
+
+msgid "Payment"
+msgstr "الدفع"
+
+#, python-format
+msgid "%(number)s &times; %(name)s ticket"
+msgid_plural "%(number)s &times; %(name)s tickets"
+msgstr[0] "%(number)s &times; تذكرة %(name)s"
+msgstr[1] "%(number)s &times; تذكرة %(name)s"
+msgstr[2] "%(number)s &times; تذكرة %(name)s"
+msgstr[3] "%(number)s &times; تذاكر %(name)s"
+msgstr[4] "%(number)s &times; تذكرة %(name)s"
+msgstr[5] "%(number)s &times; تذكرة %(name)s"
+
+msgid "No seats chosen yet."
+msgstr "لم تختر أي مقعد بعد."
+
+msgid "One less"
+msgstr "واحد أقل"
+
+msgid "One more"
+msgstr "واحد أكثر"
+
+msgid "Deal applied"
+msgstr "تم تطبيق العرض"
+
+msgid "VAT included"
+msgstr "شامل الضريبة"
+
+#, python-format
+msgid "Payment - %(title)s"
+msgstr "الدفع - %(title)s"
+
+msgid "Your seats"
+msgstr "مقاعدك"
+
+msgid "are held for you for"
+msgstr "محجوزة لك لمدة"
+
+msgid ""
+"Online payment is not set up on this site yet (the Moyasar keys are missing "
+"from"
+msgstr ""
+"الدفع الإلكتروني غير مفعّل في هذا الموقع بعد (مفاتيح ميسر غير موجودة في"
+
+msgid "). No booking can be paid."
+msgstr "). لا يمكن دفع أي حجز."
+
+msgid ""
+"Test mode: no real money is charged. Use a Moyasar test card, e.g. 4111 1111"
+" 1111 1111, any future date, any CVC."
+msgstr ""
+"وضع الاختبار: لن يُخصم أي مبلغ حقيقي. استخدم بطاقة اختبار من ميسر، مثل 4111 "
+"1111 1111 1111، بأي تاريخ مستقبلي وأي رمز CVC."
+
+msgid "Please turn on JavaScript to pay securely with Moyasar."
+msgstr "فعّل JavaScript لتدفع بأمان عبر ميسر."
+
+msgid ""
+"Secured by Moyasar. Your card details go straight to the payment gateway: "
+"ClassicCinema never sees or stores them."
+msgstr ""
+"محمي بواسطة ميسر. بيانات بطاقتك تذهب مباشرة إلى بوابة الدفع: كلاسيك سينما لا"
+" تراها ولا تحفظها."
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Cancel payment and release my seats"
+msgstr "إلغاء الدفع وإتاحة مقاعدي"
+
+msgid "Confirming your payment"
+msgstr "جارٍ تأكيد دفعتك"
+
+msgid "Confirming your payment&hellip;"
+msgstr "جارٍ تأكيد دفعتك&hellip;"
+
+msgid "We're checking booking"
+msgstr "نتحقق من الحجز"
+
+msgid "with the payment gateway. This page refreshes by itself."
+msgstr "مع بوابة الدفع. هذه الصفحة تتحدث تلقائيًا."
+
+msgid ""
+"Please don't pay again: if the payment went through, your booking is "
+"confirmed automatically and your tickets are emailed to you."
+msgstr ""
+"لا تدفع مرة ثانية: إذا تمت الدفعة، يتأكد حجزك تلقائيًا وتصلك تذاكرك على "
+"بريدك."
+
+msgid "Ticket scanner"
+msgstr "ماسح التذاكر"
+
+#, python-format
+msgid ""
+"Point the camera at a ticket's QR code. Valid tickets are admitted "
+"automatically. Entry opens %(opens)s minutes before a show and closes "
+"%(closes)s minutes after it starts."
+msgstr ""
+"وجّه الكاميرا إلى رمز QR في التذكرة. التذاكر الصالحة تدخل تلقائيًا. يفتح "
+"الدخول قبل العرض بـ%(opens)s دقيقة ويُغلق بعد بدايته بـ%(closes)s دقيقة."
+
+msgid "Start camera"
+msgstr "تشغيل الكاميرا"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Waiting for a QR code&hellip;"
+msgstr "بانتظار رمز QR&hellip;"
+
+msgid "admitted"
+msgstr "دخلوا"
+
+msgid "refused"
+msgstr "مرفوضة"
+
+msgid "Sound"
+msgstr "الصوت"
+
+msgid "Type a ticket code"
+msgstr "اكتب رمز التذكرة"
+
+#, python-format
+msgid "Choose your seats - %(title)s"
+msgstr "اختر مقاعدك - %(title)s"
+
+msgid "Choose your seats"
+msgstr "اختر مقاعدك"
+
+#, python-format
+msgid ""
+"%(seats_left)s of %(capacity)s seats free &middot; up to %(max_seats)s seats"
+msgstr ""
+"%(seats_left)s من %(capacity)s مقعد متاح &middot; حتى %(max_seats)s مقاعد"
+
+msgid "See your view in 3D"
+msgstr "شاهد منظرك بالـ3D"
+
+msgid "Screen"
+msgstr "الشاشة"
+
+#, python-format
+msgid "%(seat)s is taken"
+msgstr "المقعد %(seat)s محجوز"
+
+#, python-format
+msgid "Seat %(seat)s · %(price)s SAR"
+msgstr "المقعد %(seat)s · %(price)s ريال"
+
+#, python-format
+msgid "&middot; %(price)s SAR"
+msgstr "&middot; %(price)s ريال"
+
+msgid "Taken"
+msgstr "محجوز"
+
+msgid "Try your seat before you book"
+msgstr "جرّب مقعدك قبل ما تحجز"
+
+#, python-format
+msgid ""
+"Sit in any seat of this %(get_experience_display)s hall in 3D, look around, "
+"and watch the trailer on the big screen."
+msgstr ""
+"اجلس في أي مقعد في قاعة %(get_experience_display)s هذه بالـ3D، وتلفّت حولك، "
+"وشاهد الإعلان على الشاشة الكبيرة."
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "You'll log in or sign up next. Your seats are kept."
+msgstr "ستسجّل الدخول أو تنشئ حسابًا بعدها. مقاعدك محفوظة."
+
+msgid "Change showtime"
+msgstr "تغيير الموعد"
+
+msgid "Your view in 3D"
+msgstr "منظرك بالـ3D"
+
+msgid "Close the 3D view"
+msgstr "إغلاق العرض ثلاثي الأبعاد"
+
+msgid "Building the hall&hellip;"
+msgstr "جارٍ بناء القاعة&hellip;"
+
+msgid "You are sitting in"
+msgstr "أنت جالس في"
+
+msgid "to the screen"
+msgstr "عن الشاشة"
+
+msgid "screen width in view"
+msgstr "من عرض الشاشة في نظرك"
+
+msgid "row height"
+msgstr "ارتفاع الصف"
+
+msgid "Choose this seat"
+msgstr "اختر هذا المقعد"
+
+msgid "Jump to a seat"
+msgstr "انتقل إلى مقعد"
+
+msgid "Click a seat to move there"
+msgstr "اضغط على مقعد للانتقال إليه"
+
+msgid "Play trailer"
+msgstr "تشغيل الإعلان"
+
+msgid "Sound on"
+msgstr "الصوت شغّال"
+
+msgid "Whole hall"
+msgstr "القاعة كاملة"
+
+msgid "Back to my seat"
+msgstr "العودة لمقعدي"
+
+msgid ""
+"Drag to look around &middot; Click a seat to sit in it &middot; Arrow keys "
+"move between seats &middot; Scroll to zoom"
+msgstr ""
+"اسحب لتتلفّت &middot; اضغط على مقعد لتجلس فيه &middot; الأسهم للتنقل بين "
+"المقاعد &middot; مرّر للتكبير"
+
+#, python-format
+msgid "Book %(title)s"
+msgstr "احجز %(title)s"
+
+msgid "Book tickets"
+msgstr "احجز التذاكر"
+
+msgid "Movie details"
+msgstr "تفاصيل الفيلم"
+
+msgid "Choose a day"
+msgstr "اختر اليوم"
+
+msgid "Experience:"
+msgstr "التجربة:"
+
+msgid "All"
+msgstr "الكل"
+
+#, python-format
+msgid "%(halls)s &middot; from %(price_from)s SAR"
+msgstr "%(halls)s &middot; من %(price_from)s ريال"
+
+msgid "Sold out"
+msgstr "نفدت التذاكر"
+
+#, python-format
+msgid "%(left)s seats left"
+msgstr "باقي %(left)s مقعد"
+
+#, python-format
+msgid "%(left)s free"
+msgstr "%(left)s متاح"
+
+msgid "No showtimes on this day"
+msgstr "لا توجد عروض في هذا اليوم"
+
+msgid "Try another day"
+msgstr "جرّب يومًا آخر"
+
+msgid "or another experience"
+msgstr "أو تجربة أخرى"
+
+#, python-format
+msgid "Snacks &amp; Drinks - %(title)s"
+msgstr "الوجبات والمشروبات - %(title)s"
+
+msgid "Menu sections"
+msgstr "أقسام القائمة"
+
+msgid "Deals"
+msgstr "العروض"
+
+msgid "the discount is added by itself when your order has the deal"
+msgstr "يُضاف الخصم تلقائيًا عندما يحتوي طلبك على العرض"
+
+msgid "Size"
+msgstr "الحجم"
+
+#, python-format
+msgid "%(price)s SAR"
+msgstr "%(price)s ريال"
+
+msgid "Quantity"
+msgstr "الكمية"
+
+msgid "Add"
+msgstr "أضف"
+
+msgid "Your order"
+msgstr "طلبك"
+
+msgid "Continue without snacks"
+msgstr "المتابعة بدون وجبات"
+
+msgid "Change seats"
+msgstr "تغيير المقاعد"
+
+msgid "Pick up your snacks at the counter with the QR code of your e-ticket."
+msgstr "استلم وجباتك من الكاونتر برمز QR في تذكرتك الإلكترونية."
+
+#, python-format
+msgid "E-ticket %(code)s"
+msgstr "التذكرة الإلكترونية %(code)s"
+
+msgid "This booking was cancelled"
+msgstr "تم إلغاء هذا الحجز"
+
+#, python-format
+msgid ""
+"The seats %(seats_text)s are free again and the tickets can no longer be "
+"used."
+msgstr "المقاعد %(seats_text)s أصبحت متاحة من جديد، والتذاكر لم تعد صالحة."
+
+msgid "This booking was not paid"
+msgstr "هذا الحجز غير مدفوع"
+
+msgid ""
+"The payment was not completed, so no tickets were issued and the seats were "
+"released."
+msgstr "لم يكتمل الدفع، لذلك لم تصدر تذاكر وأصبحت المقاعد متاحة."
+
+msgid "Waiting for the payment"
+msgstr "بانتظار الدفع"
+
+msgid "The tickets are issued as soon as the payment is confirmed."
+msgstr "تصدر التذاكر بمجرد تأكيد الدفع."
+
+#, python-format
+msgid "Booking confirmed, %(first_name)s!"
+msgstr "تم تأكيد حجزك يا %(first_name)s!"
+
+msgid ""
+"Your payment was received. Show the QR code of each ticket at the entrance "
+"of the hall."
+msgstr "استلمنا دفعتك. اعرض رمز QR لكل تذكرة عند مدخل القاعة."
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Time"
+msgstr "الوقت"
+
+msgid "NOT PAID"
+msgstr "غير مدفوع"
+
+#, python-format
+msgid "%(seat_count)s ticket"
+msgid_plural "%(seat_count)s tickets"
+msgstr[0] "%(seat_count)s تذكرة"
+msgstr[1] "%(seat_count)s تذكرة"
+msgstr[2] "%(seat_count)s تذكرة"
+msgstr[3] "%(seat_count)s تذاكر"
+msgstr[4] "%(seat_count)s تذكرة"
+msgstr[5] "%(seat_count)s تذكرة"
+
+msgid "Card"
+msgstr "البطاقة"
+
+#, python-format
+msgid "ending %(card_last4)s &middot; VAT included"
+msgstr "تنتهي بـ%(card_last4)s &middot; شامل الضريبة"
+
+msgid "one QR code per seat &middot; each can be scanned once"
+msgstr "رمز QR لكل مقعد &middot; كل رمز يُمسح مرة واحدة"
+
+#, python-format
+msgid "QR code of ticket %(code)s, seat %(seat)s"
+msgstr "رمز QR للتذكرة %(code)s، المقعد %(seat)s"
+
+#, python-format
+msgid "Admit one &middot; %(counter)s/%(tickets)s"
+msgstr "دخول شخص واحد &middot; %(counter)s/%(tickets)s"
+
+#, python-format
+msgid "Used %(used_at)s"
+msgstr "استُخدمت %(used_at)s"
+
+msgid "Not valid"
+msgstr "غير صالحة"
+
+msgid "Sent to"
+msgstr "أُرسلت إلى"
+
+#, python-format
+msgid "%(ticket_emailed_at)s ago."
+msgstr "قبل %(ticket_emailed_at)s."
+
+msgid "Your tickets were not emailed yet (to"
+msgstr "لم تُرسل تذاكرك بالبريد بعد (إلى"
+
+msgid "Send again"
+msgstr "إرسال مرة أخرى"
+
+msgid "Send now"
+msgstr "أرسل الآن"
+
+msgid "About the movie"
+msgstr "عن الفيلم"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+#, python-format
+msgid ""
+"Entry opens %(checkin_opens)s minutes before the show and closes "
+"%(checkin_closes)s minutes after it starts."
+msgstr ""
+"يفتح الدخول قبل العرض بـ%(checkin_opens)s دقيقة ويُغلق بعد بدايته "
+"بـ%(checkin_closes)s دقيقة."
+
+msgid ""
+"Show each ticket's QR code at the hall entrance (on your phone is fine). "
+"Each code lets one person in, once."
+msgstr ""
+"اعرض رمز QR لكل تذكرة عند مدخل القاعة (من جوالك يكفي). كل رمز يُدخل شخصًا "
+"واحدًا مرة واحدة."
+
+msgid "Pick up your snacks at the counter: show any of your QR codes."
+msgstr "استلم وجباتك من الكاونتر: اعرض أي رمز QR من تذاكرك."
+
+msgid "Plans changed? You can cancel from"
+msgstr "تغيّرت خططك؟ تقدر تلغي من"
+
+msgid "before the show starts."
+msgstr "قبل بداية العرض."
+
+msgid "This booking is not paid or was cancelled."
+msgstr "هذا الحجز غير مدفوع أو تم إلغاؤه."
+
+#, python-format
+msgid "Already used at %(time)s."
+msgstr "استُخدمت الساعة %(time)s."
+
+msgid "This ticket was cancelled."
+msgstr "تم إلغاء هذه التذكرة."
+
+#, python-format
+msgid "Too early: this ticket is for %(show)s. Entry opens at %(opens)s."
+msgstr "مبكر: هذه التذكرة لعرض %(show)s. يفتح الدخول الساعة %(opens)s."
+
+#, python-format
+msgid "Too late: this show started at %(show)s and entry has closed."
+msgstr "متأخر: بدأ هذا العرض %(show)s وأُغلق الدخول."
+
+msgid "This ticket can't be used."
+msgstr "لا يمكن استخدام هذه التذكرة."
+
+#, python-format
+msgid "Admitted: seat %(seat)s."
+msgstr "تم الدخول: المقعد %(seat)s."
+
+msgid "Tomorrow"
+msgstr "بكرة"
+
+msgid "This showtime has already started. Please choose another time."
+msgstr "هذا العرض بدأ. اختر موعدًا آخر."
+
+msgid "Choose at least one seat."
+msgstr "اختر مقعدًا واحدًا على الأقل."
+
+#, python-format
+msgid "You can book up to %(max)s seats at a time."
+msgstr "تقدر تحجز حتى %(max)s مقاعد في المرة الواحدة."
+
+msgid "One of the chosen seats does not exist."
+msgstr "أحد المقاعد المختارة غير موجود."
+
+#, python-format
+msgid "Sorry, %(seats)s was just booked. Please choose another seat."
+msgstr "عذرًا، المقعد %(seats)s انحجز للتو. اختر مقعدًا آخر."
+
+msgid "Choose a movie, a showtime and your seats first."
+msgstr "اختر الفيلم والموعد والمقاعد أولًا."
+
+#, python-format
+msgid "Sorry, %(seats)s was just booked by someone else. Please choose again."
+msgstr "عذرًا، المقعد %(seats)s حجزه شخص آخر للتو. اختر من جديد."
+
+msgid "Your checkout expired. Please check your seats and continue again."
+msgstr "انتهت مهلة الحجز. راجع مقاعدك وتابع من جديد."
+
+#, python-format
+msgid ""
+"Sorry, %(seats)s was booked by someone else while you were away. Please "
+"choose again."
+msgstr "عذرًا، المقعد %(seats)s حجزه شخص آخر أثناء غيابك. اختر من جديد."
+
+msgid "This booking is already paid."
+msgstr "هذا الحجز مدفوع مسبقًا."
+
+msgid "This booking can't be paid."
+msgstr "لا يمكن دفع هذا الحجز."
+
+msgid "Your seat hold ended and a seat was taken. Please choose again."
+msgstr "انتهت مدة حجز المقاعد وأحدها انحجز. اختر من جديد."
+
+msgid ""
+"The payment was cancelled. Your seats are still held for a few minutes."
+msgstr "تم إلغاء الدفع. مقاعدك ما زالت محجوزة لك لبضع دقائق."
+
+#, python-format
+msgid "Payment received. Your booking %(code)s is confirmed."
+msgstr "استلمنا الدفعة. تم تأكيد حجزك %(code)s."
+
+#, python-format
+msgid "Payment declined: %(reason)s No money was taken. You can try again."
+msgstr "تم رفض الدفع: %(reason)s لم يُخصم أي مبلغ. تقدر تحاول مرة ثانية."
+
+msgid "The payment was not completed. No money was taken. You can try again."
+msgstr "لم يكتمل الدفع. لم يُخصم أي مبلغ. تقدر تحاول مرة ثانية."
+
+msgid "The payment could not be confirmed."
+msgstr "لم نتمكن من تأكيد الدفع."
+
+#, python-format
+msgid "Your tickets were emailed to %(email)s."
+msgstr "أرسلنا تذاكرك إلى %(email)s."
+
+msgid ""
+"We couldn't email your tickets right now. They are saved here and in My "
+"Bookings, and you can send them again from this page."
+msgstr ""
+"ما قدرنا نرسل تذاكرك بالبريد الآن. هي محفوظة هنا وفي «حجوزاتي»، وتقدر ترسلها"
+" من جديد من هذه الصفحة."
+
+msgid "Payment cancelled. No money was taken and your seats were released."
+msgstr "تم إلغاء الدفع. لم يُخصم أي مبلغ وأصبحت مقاعدك متاحة."
+
+#, python-format
+msgid "Added %(quantity)s × %(item)s"
+msgstr "تمت إضافة %(quantity)s × %(item)s"
+
+#, python-format
+msgid "The %(deal)s needs %(seats)s seats. You chose %(chosen)s."
+msgstr "%(deal)s يحتاج %(seats)s مقاعد. اخترت %(chosen)s."
+
+#, python-format
+msgid "%(deal)s added: %(percent)s%% off"
+msgstr "تمت إضافة %(deal)s: خصم %(percent)s%%"
+
+msgid "Log in with the account that made this booking to see the e-ticket."
+msgstr "سجّل الدخول بالحساب الذي حجز لترى التذكرة الإلكترونية."
+
+#, python-format
+msgid "Booking %(code)s was added to My Bookings."
+msgstr "تمت إضافة الحجز %(code)s إلى «حجوزاتي»."
+
+msgid "No booking matches this code and mobile number."
+msgstr "لا يوجد حجز بهذا الرمز ورقم الجوال."
+
+msgid "Only a paid, confirmed booking can be emailed."
+msgstr "يمكن إرسال الحجز المؤكد والمدفوع فقط بالبريد."
+
+#, python-format
+msgid "The e-ticket was sent to %(email)s."
+msgstr "أرسلنا التذكرة الإلكترونية إلى %(email)s."
+
+msgid ""
+"The email could not be sent right now. Please try again in a few minutes."
+msgstr "ما قدرنا نرسل البريد الآن. حاول مرة ثانية بعد دقائق."
+
+msgid "This booking can't be cancelled."
+msgstr "لا يمكن إلغاء هذا الحجز."
+
+msgid "You can only cancel your own bookings."
+msgstr "تقدر تلغي حجوزاتك أنت فقط."
+
+#, python-format
+msgid "Booking %(code)s was cancelled. Seats %(seats)s are free again."
+msgstr "تم إلغاء الحجز %(code)s. المقاعد %(seats)s أصبحت متاحة من جديد."
+
+#, python-format
+msgid ""
+"%(total)s SAR was refunded to your card. Banks usually show it within 5 to "
+"14 days."
+msgstr ""
+"تم استرجاع %(total)s ريال إلى بطاقتك. عادةً يظهر المبلغ خلال 5 إلى 14 يومًا."
+
+msgid ""
+"Your refund could not be started automatically. Our team has been notified "
+"and will refund you."
+msgstr ""
+"لم نتمكن من بدء الاسترجاع تلقائيًا. تم إبلاغ فريقنا وسيسترجع المبلغ لك."
+
+#, python-format
+msgid "We emailed the cancellation to %(email)s."
+msgstr "أرسلنا تأكيد الإلغاء إلى %(email)s."
+
+msgid "No ticket matches this code, or the QR code is not genuine."
+msgstr "لا توجد تذكرة بهذا الرمز، أو رمز QR غير أصلي."
+
+msgid "This QR code was not made by ClassicCinema, or it was changed."
+msgstr "رمز QR هذا لم يصدر من كلاسيك سينما، أو تم تعديله."
+
+msgid "Already used"
+msgstr "مستخدمة مسبقًا"
+
+msgid "Too early"
+msgstr "مبكر جدًا"
+
+msgid "Too late"
+msgstr "متأخر جدًا"
+
+msgid "Cancelled ticket"
+msgstr "تذكرة ملغاة"
+
+#, python-format
+msgid "%(count)s showtime added."
+msgid_plural "%(count)s showtimes added."
+msgstr[0] "لم تُضف عروض."
+msgstr[1] "تمت إضافة عرض واحد."
+msgstr[2] "تمت إضافة عرضين."
+msgstr[3] "تمت إضافة %(count)s عروض."
+msgstr[4] "تمت إضافة %(count)s عرضًا."
+msgstr[5] "تمت إضافة %(count)s عرض."
+
+msgid "This showtime has already started."
+msgstr "هذا العرض بدأ بالفعل."
+
+msgid "The showtime was deleted."
+msgstr "تم حذف العرض."
+
+msgid "Comes in 3 sizes (Small / Medium / Large)"
+msgstr "متوفر بـ3 أحجام (صغير / وسط / كبير)"
+
+msgid "Small price (SAR)"
+msgstr "سعر الصغير (ريال)"
+
+msgid "Price (SAR)"
+msgstr "السعر (ريال)"
+
+msgid "Large price (SAR)"
+msgstr "سعر الكبير (ريال)"
+
+msgid "Available (shown in the menu)"
+msgstr "متوفر (يظهر في القائمة)"
+
+msgid "Order in its category"
+msgstr "الترتيب داخل قسمه"
+
+msgid "With 3 sizes, this is the Medium price."
+msgstr "مع الأحجام الثلاثة، هذا سعر الوسط."
+
+msgid "Optional, e.g. Popular, New, Spicy"
+msgstr "اختياري، مثلًا: الأكثر طلبًا، جديد، حار"
+
+msgid "1 is shown first."
+msgstr "1 يظهر أولًا."
+
+msgid "e.g. Caramel Popcorn"
+msgstr "مثلًا: فشار بالكراميل"
+
+msgid "One short line about it"
+msgstr "سطر واحد قصير عنه"
+
+msgid "e.g. New"
+msgstr "مثلًا: جديد"
+
+msgid "An item with this name is already on the menu."
+msgstr "يوجد صنف بهذا الاسم في القائمة."
+
+msgid "Enter the Small price."
+msgstr "أدخل سعر الصغير."
+
+msgid "Enter the Large price."
+msgstr "أدخل سعر الكبير."
+
+msgid "The prices must go up: Small ≤ Medium ≤ Large."
+msgstr "يجب أن تتصاعد الأسعار: صغير ≤ وسط ≤ كبير."
+
+msgid "Short description"
+msgstr "وصف قصير"
+
+msgid "Snacks or sweets"
+msgstr "وجبات خفيفة أو حلويات"
+
+msgid "Popcorn & drinks size (or bigger)"
+msgstr "حجم الفشار والمشروبات (أو أكبر)"
+
+msgid "Discount %"
+msgstr "نسبة الخصم %"
+
+msgid "Active (shown on the site)"
+msgstr "مفعّل (يظهر في الموقع)"
+
+msgid "Enter a discount between 1 and 90 %."
+msgstr "أدخل خصمًا بين 1 و90 %."
+
+msgid "A deal needs at least one ticket, popcorn, drink or snack."
+msgstr "العرض يحتاج تذكرة أو فشار أو مشروب أو وجبة على الأقل."
+
+msgid "Small"
+msgstr "صغير"
+
+msgid "Medium"
+msgstr "وسط"
+
+msgid "Large"
+msgstr "كبير"
+
+msgid "Popcorn"
+msgstr "فشار"
+
+msgid "Drinks"
+msgstr "مشروبات"
+
+msgid "Sweets"
+msgstr "حلويات"
+
+msgid "e.g. Popular, New"
+msgstr "مثلًا: الأكثر طلبًا، جديد"
+
+msgid "SAR. With sizes: the Medium price"
+msgstr "ريال. مع الأحجام: سعر الوسط"
+
+msgid "Tickets in the deal"
+msgstr "عدد التذاكر في العرض"
+
+msgid "Popcorn and drinks of this size or bigger"
+msgstr "فشار ومشروبات بهذا الحجم أو أكبر"
+
+msgid "any size"
+msgstr "أي حجم"
+
+msgid "Medium or Large"
+msgstr "وسط أو كبير"
+
+#, python-format
+msgid "%(n)s ticket"
+msgid_plural "%(n)s tickets"
+msgstr[0] "%(n)s تذكرة"
+msgstr[1] "%(n)s تذكرة"
+msgstr[2] "%(n)s تذكرة"
+msgstr[3] "%(n)s تذاكر"
+msgstr[4] "%(n)s تذكرة"
+msgstr[5] "%(n)s تذكرة"
+
+#, python-format
+msgid "%(n)s popcorn (%(size)s)"
+msgid_plural "%(n)s popcorn (%(size)s)"
+msgstr[0] "%(n)s فشار (%(size)s)"
+msgstr[1] "%(n)s فشار (%(size)s)"
+msgstr[2] "%(n)s فشار (%(size)s)"
+msgstr[3] "%(n)s فشار (%(size)s)"
+msgstr[4] "%(n)s فشار (%(size)s)"
+msgstr[5] "%(n)s فشار (%(size)s)"
+
+#, python-format
+msgid "%(n)s drink (%(size)s)"
+msgid_plural "%(n)s drinks (%(size)s)"
+msgstr[0] "%(n)s مشروب (%(size)s)"
+msgstr[1] "%(n)s مشروب (%(size)s)"
+msgstr[2] "%(n)s مشروب (%(size)s)"
+msgstr[3] "%(n)s مشروبات (%(size)s)"
+msgstr[4] "%(n)s مشروبًا (%(size)s)"
+msgstr[5] "%(n)s مشروب (%(size)s)"
+
+#, python-format
+msgid "%(n)s snack or sweet"
+msgid_plural "%(n)s snacks or sweets"
+msgstr[0] "%(n)s وجبة خفيفة أو حلى"
+msgstr[1] "%(n)s وجبة خفيفة أو حلى"
+msgstr[2] "%(n)s وجبة خفيفة أو حلى"
+msgstr[3] "%(n)s وجبات خفيفة أو حلويات"
+msgstr[4] "%(n)s وجبة خفيفة أو حلى"
+msgstr[5] "%(n)s وجبة خفيفة أو حلى"
+
+msgid "Delete deal"
+msgstr "حذف العرض"
+
+msgid "Remove from the menu"
+msgstr "إزالة من القائمة"
+
+#, python-format
+msgid "Delete “%(name)s”?"
+msgstr "حذف «%(name)s»؟"
+
+msgid ""
+"The deal will no longer be offered. Bookings that already used it keep their"
+" discount."
+msgstr "لن يُقدَّم العرض بعد الآن. الحجوزات التي استخدمته تحتفظ بخصمها."
+
+msgid ""
+"It will no longer be on the menu. Bookings that already have it keep it on "
+"their ticket."
+msgstr ""
+"لن يظهر في القائمة بعد الآن. الحجوزات التي فيها هذا الصنف تحتفظ به في "
+"تذكرتها."
+
+msgid "Add a menu item"
+msgstr "إضافة صنف للقائمة"
+
+msgid "Snacks &amp; drinks menu"
+msgstr "قائمة الوجبات والمشروبات"
+
+#, python-format
+msgid "Current photo of %(name)s"
+msgstr "الصورة الحالية لـ%(name)s"
+
+msgid "Current photo. Choose a new file to replace it."
+msgstr "الصورة الحالية. اختر ملفًا جديدًا لاستبدالها."
+
+msgid "A photo of the item"
+msgstr "صورة الصنف"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Add to the menu"
+msgstr "أضف إلى القائمة"
+
+msgid "Snacks &amp; Drinks Menu"
+msgstr "قائمة الوجبات والمشروبات"
+
+#, python-format
+msgid "%(number)s items on the menu."
+msgstr "%(number)s صنف في القائمة."
+
+msgid "Change any photo, name or price with"
+msgstr "غيّر أي صورة أو اسم أو سعر من"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Add item"
+msgstr "إضافة صنف"
+
+msgid "Add deal"
+msgstr "إضافة عرض"
+
+msgid "OFF"
+msgstr "خصم"
+
+msgid "Hidden"
+msgstr "مخفي"
+
+#, python-format
+msgid "%(full)s SAR"
+msgstr "%(full)s ريال"
+
+msgid "with Standard tickets"
+msgstr "مع تذاكر عادية"
+
+msgid "snacks only"
+msgstr "وجبات فقط"
+
+msgid "No deals yet."
+msgstr "لا توجد عروض بعد."
+
+msgid "Add the first deal"
+msgstr "أضف أول عرض"
+
+msgid "Not available"
+msgstr "غير متوفر"
+
+msgid "Change the photo"
+msgstr "تغيير الصورة"
+
+msgid "Change photo"
+msgstr "تغيير الصورة"
+
+msgid "Nothing here yet."
+msgstr "لا يوجد شيء هنا بعد."
+
+msgid "Add an item"
+msgstr "أضف صنفًا"
+
+msgid "Add a deal"
+msgstr "أضف عرضًا"
+
+msgid "What the deal includes"
+msgstr "ماذا يشمل العرض"
+
+msgid "A photo for the deal"
+msgstr "صورة للعرض"
+
+msgid "Add the deal"
+msgstr "أضف العرض"
+
+msgid "Applied to your order"
+msgstr "مطبّق على طلبك"
+
+#, python-format
+msgid "Needs %(seats)s seat"
+msgid_plural "Needs %(seats)s seats"
+msgstr[0] "يحتاج %(seats)s مقعد"
+msgstr[1] "يحتاج %(seats)s مقعد"
+msgstr[2] "يحتاج %(seats)s مقعد"
+msgstr[3] "يحتاج %(seats)s مقاعد"
+msgstr[4] "يحتاج %(seats)s مقعدًا"
+msgstr[5] "يحتاج %(seats)s مقعد"
+
+#, python-format
+msgid "“%(name)s” was saved."
+msgstr "تم حفظ «%(name)s»."
+
+#, python-format
+msgid "“%(name)s” was added to the menu."
+msgstr "تمت إضافة «%(name)s» إلى القائمة."
+
+#, python-format
+msgid "“%(name)s” was removed from the menu."
+msgstr "تمت إزالة «%(name)s» من القائمة."
+
+#, python-format
+msgid "The deal “%(name)s” was saved."
+msgstr "تم حفظ العرض «%(name)s»."
+
+#, python-format
+msgid "The deal “%(name)s” was deleted."
+msgstr "تم حذف العرض «%(name)s»."
+
+msgid "Classic Salted Popcorn"
+msgstr "فشار كلاسيك مملّح"
+
+msgid "Fresh hot popcorn, popped in the cinema with a pinch of salt."
+msgstr "فشار طازج وساخن، محضّر في السينما مع رشة ملح."
+
+msgid "Popular"
+msgstr "الأكثر طلبًا"
+
+msgid "Caramel Popcorn"
+msgstr "فشار بالكراميل"
+
+msgid "Crunchy popcorn in golden butter caramel."
+msgstr "فشار مقرمش بكراميل الزبدة الذهبي."
+
+msgid "Cheese Popcorn"
+msgstr "فشار بالجبن"
+
+msgid "Popcorn covered in warm cheddar cheese."
+msgstr "فشار مغطى بجبن الشيدر الدافئ."
+
+msgid "Sweet & Salty Popcorn"
+msgstr "فشار حلو ومالح"
+
+msgid "Kettle corn: a little sugar and a little salt."
+msgstr "فشار الكيتل: قليل من السكر وقليل من الملح."
+
+msgid "New"
+msgstr "جديد"
+
+msgid "Pepsi"
+msgstr "بيبسي"
+
+msgid "Ice cold Pepsi from the fountain."
+msgstr "بيبسي بارد جدًا من النافورة."
+
+msgid "Mountain Dew"
+msgstr "ماونتن ديو"
+
+msgid "The citrus soda with a kick."
+msgstr "المشروب الغازي بنكهة الحمضيات القوية."
+
+msgid "Orange Soda"
+msgstr "مشروب برتقال غازي"
+
+msgid "Fizzy orange soda, full of flavour."
+msgstr "مشروب برتقال غازي مليء بالنكهة."
+
+msgid "Red & Blue Berry Slush"
+msgstr "سلاش التوت الأحمر والأزرق"
+
+msgid "Our berry mix: red berry slush on top of blue raspberry slush."
+msgstr "خلطتنا من التوت: سلاش التوت الأحمر فوق سلاش التوت الأزرق."
+
+msgid "Must try"
+msgstr "لازم تجرّبه"
+
+msgid "Red Berry Cooler"
+msgstr "مبرّد التوت الأحمر"
+
+msgid "Strawberry and raspberry over crushed ice."
+msgstr "فراولة وتوت أحمر على ثلج مجروش."
+
+msgid "Blueberry Smoothie"
+msgstr "سموذي التوت الأزرق"
+
+msgid "Blueberries blended with milk and a little honey."
+msgstr "توت أزرق مخفوق مع الحليب وقليل من العسل."
+
+msgid "Lime Slush"
+msgstr "سلاش الليمون"
+
+msgid "Sour lime slush, very cold."
+msgstr "سلاش ليمون حامض وبارد جدًا."
+
+msgid "Iced Tea"
+msgstr "شاي مثلّج"
+
+msgid "Black tea with lemon over ice."
+msgstr "شاي أسود بالليمون على الثلج."
+
+msgid "Water"
+msgstr "ماء"
+
+msgid "500 ml bottle of still water."
+msgstr "علبة ماء 500 مل."
+
+msgid "Nachos with Cheese"
+msgstr "ناتشوز بالجبن"
+
+msgid "Corn chips with hot cheese sauce, olives and peppers."
+msgstr "رقائق ذرة مع صوص الجبن الساخن والزيتون والفلفل."
+
+msgid "Jalapeno Nachos"
+msgstr "ناتشوز بالهالبينو"
+
+msgid "Nachos with jalapenos, olives and salsa."
+msgstr "ناتشوز مع الهالبينو والزيتون والسالسا."
+
+msgid "Spicy"
+msgstr "حار"
+
+msgid "Classic Hot Dog"
+msgstr "هوت دوق كلاسيك"
+
+msgid "Beef sausage in a soft bun with mustard and relish."
+msgstr "نقانق لحم في خبز طري مع الخردل والمخلل."
+
+msgid "Loaded Hot Dog"
+msgstr "هوت دوق محمّل"
+
+msgid "Hot dog with cheese, onions and our house sauce."
+msgstr "هوت دوق بالجبن والبصل وصوصنا الخاص."
+
+msgid "French Fries"
+msgstr "بطاطس مقلية"
+
+msgid "Golden fries with a little salt."
+msgstr "بطاطس ذهبية مع قليل من الملح."
+
+msgid "Chicken Nuggets (8)"
+msgstr "ناجتس دجاج (8)"
+
+msgid "8 crispy chicken nuggets with a dip."
+msgstr "8 قطع ناجتس دجاج مقرمشة مع صوص."
+
+msgid "Soft Pretzel"
+msgstr "بريتزل طري"
+
+msgid "Warm baked pretzel with sea salt."
+msgstr "بريتزل مخبوز ودافئ مع ملح البحر."
+
+msgid "Snickers"
+msgstr "سنيكرز"
+
+msgid "Chocolate bar with peanuts, caramel and nougat."
+msgstr "لوح شوكولاتة بالفول السوداني والكراميل والنوقا."
+
+msgid "Kit Kat"
+msgstr "كيت كات"
+
+msgid "4 crispy wafer fingers in milk chocolate."
+msgstr "4 أصابع ويفر مقرمشة بشوكولاتة الحليب."
+
+msgid "M&M's"
+msgstr "إم آند إمز"
+
+msgid "Colourful milk chocolate candies."
+msgstr "حبات شوكولاتة حليب ملوّنة."
+
+msgid "Gummy Bears"
+msgstr "دببة الجيلي"
+
+msgid "Soft fruit gummies in a big bag."
+msgstr "حلوى جيلي طرية بالفواكه في كيس كبير."
+
+msgid "Churros with Chocolate"
+msgstr "تشوروز بالشوكولاتة"
+
+msgid "Warm churros with cinnamon sugar and a chocolate dip."
+msgstr "تشوروز دافئة بسكر القرفة مع صوص الشوكولاتة."
+
+msgid "Ice Cream Sundae"
+msgstr "آيس كريم صنداي"
+
+msgid "Vanilla ice cream with chocolate sauce and a wafer."
+msgstr "آيس كريم فانيلا مع صوص الشوكولاتة والويفر."
+
+msgid "Raspberry Sorbet"
+msgstr "سوربيه التوت"
+
+msgid "Cold and fresh raspberry sorbet."
+msgstr "سوربيه توت بارد ومنعش."
+
+msgid "Couple Deal"
+msgstr "عرض الثنائي"
+
+msgid "Date night: 2 tickets, 2 popcorn and 2 drinks."
+msgstr "سهرة لشخصين: تذكرتان، وفشاران، ومشروبان."
+
+msgid "For two"
+msgstr "لشخصين"
+
+msgid "Friends & Family Deal"
+msgstr "عرض الأصدقاء والعائلة"
+
+msgid "4 tickets, 4 popcorn, 4 drinks and nachos or a sweet to share."
+msgstr "4 تذاكر، و4 فشار، و4 مشروبات، وناتشوز أو حلى للمشاركة."
+
+msgid "Best value"
+msgstr "الأوفر"
+
+msgid "Solo Treat"
+msgstr "عرض الفرد"
+
+msgid "1 ticket with a Large popcorn and a Large drink."
+msgstr "تذكرة مع فشار كبير ومشروب كبير."
+
+msgid "Sweet Night"
+msgstr "ليلة حلوة"
+
+msgid "Any 2 drinks and 2 snacks or sweets."
+msgstr "أي مشروبين ووجبتين خفيفتين أو حلويات."
+
+msgid "Snacks only"
+msgstr "وجبات فقط"
+
+msgid "ClassicCinema U Walk"
+msgstr "كلاسيك سينما يو ووك"
+
+msgid "U Walk"
+msgstr "يو ووك"
+
+msgid "Riyadh"
+msgstr "الرياض"
+
+msgid ""
+"An open-air walk of cafes and restaurants, with our cinema at its heart."
+msgstr "ممشى مفتوح من المقاهي والمطاعم، وسينمانا في قلبه."
+
+msgid "ClassicCinema Riyadh Park"
+msgstr "كلاسيك سينما الرياض بارك"
+
+msgid "Riyadh Park"
+msgstr "الرياض بارك"
+
+msgid "Our biggest cinema, with every experience under one roof."
+msgstr "أكبر دور السينما لدينا، وفيها كل التجارب تحت سقف واحد."
+
+msgid "ClassicCinema Al Nakheel Mall"
+msgstr "كلاسيك سينما النخيل مول"
+
+msgid "Al Nakheel Mall"
+msgstr "النخيل مول"
+
+msgid "A family favourite with big halls and an IMAX screen."
+msgstr "المفضلة للعائلات، بقاعات كبيرة وشاشة آيماكس."
+
+msgid "ClassicCinema Riyadh Front"
+msgstr "كلاسيك سينما واجهة الرياض"
+
+msgid "Riyadh Front"
+msgstr "واجهة الرياض"
+
+msgid "A modern cinema next to the shops and restaurants of Riyadh Front."
+msgstr "سينما حديثة بجانب محلات ومطاعم واجهة الرياض."
+
+#, python-format
+msgid "Hall %(number)s"
+msgstr "قاعة %(number)s"
+
+msgid "Editors"
+msgstr "المحررون"
+
+msgid "Moderators"
+msgstr "المشرفون"
+
+msgid "Ticket checkers"
+msgstr "مفتشو التذاكر"
+
+msgid "Not allowed"
+msgstr "غير مسموح"
+
+msgid "You don't have permission to do this"
+msgstr "ليست لديك صلاحية لهذا"
+
+msgid ""
+"This page is for the site's team (Editors, Moderators or admins). If you "
+"think you should have access, ask an admin to add you to the right group."
+msgstr ""
+"هذه الصفحة لفريق الموقع (المحررين أو المشرفين أو المديرين). إذا كنت تعتقد "
+"أنك تحتاجها، اطلب من المدير إضافتك للمجموعة المناسبة."
+
+msgid "Back to home"
+msgstr "العودة للرئيسية"
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "This scene was cut"
+msgstr "هذا المشهد محذوف"
+
+msgid ""
+"The page you asked for doesn't exist, or it was deleted (for example a movie"
+" or a booking that was removed)."
+msgstr "الصفحة التي طلبتها غير موجودة، أو تم حذفها (مثل فيلم أو حجز تم حذفه)."
+
+msgid "Something went wrong | ClassicCinema"
+msgstr "حدث خطأ | كلاسيك سينما"
+
+msgid "The projector stopped for a moment"
+msgstr "توقف جهاز العرض للحظة"
+
+msgid ""
+"Something went wrong on our side. Nothing you entered was lost. Please go "
+"back and try again in a minute."
+msgstr ""
+"حدث خطأ من جهتنا. لم يضِع شيء مما أدخلته. ارجع وحاول مرة ثانية بعد دقيقة."
+
+msgid "Discover Movies"
+msgstr "اكتشف الأفلام"
+
+msgid "Please try again"
+msgstr "حاول مرة ثانية"
+
+msgid "The form expired"
+msgstr "انتهت صلاحية النموذج"
+
+msgid ""
+"For your safety, every form on ClassicCinema has a security token (CSRF). "
+"This one was missing or too old. Go back, reload the page and send the form "
+"again."
+msgstr ""
+"لحمايتك، كل نموذج في كلاسيك سينما فيه رمز أمان (CSRF). هذا الرمز كان مفقودًا"
+" أو قديمًا. ارجع، وأعد تحميل الصفحة، وأرسل النموذج من جديد."
+
+msgid "Book Movie Tickets in Riyadh"
+msgstr "احجز تذاكر السينما في الرياض"
+
+msgid "Book seats"
+msgstr "احجز المقاعد"
+
+msgid "Now showing"
+msgstr "يُعرض الآن"
+
+msgid "The screen is waiting"
+msgstr "الشاشة بانتظارك"
+
+msgid "Add a movie and its showtimes to light it up."
+msgstr "أضف فيلمًا ومواعيد عرضه لتضيء الشاشة."
+
+msgid "Add a movie"
+msgstr "إضافة فيلم"
+
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+#, python-format
+msgid ""
+"%(shows)s shows in %(cinemas)s cinemas. Pick a time to choose your seats."
+msgstr "%(shows)s عرض في %(cinemas)s دور سينما. اختر وقتًا لتختار مقاعدك."
+
+msgid "All times"
+msgstr "كل الأوقات"
+
+msgid "Stills from this week&#39;s movies"
+msgstr "لقطات من أفلام هذا الأسبوع"
+
+msgid "The discount is added by itself at the snacks step."
+msgstr "يُضاف الخصم تلقائيًا في خطوة الوجبات."
+
+#, python-format
+msgid "See all %(menu_count)s snacks &amp; drinks"
+msgstr "شاهد كل الوجبات والمشروبات (%(menu_count)s)"
+
+msgid "SAR"
+msgstr "ريال"
+
+msgid "Pick your hall"
+msgstr "اختر قاعتك"
+
+msgid "These pictures are the real 3D halls you can sit in before you book."
+msgstr ""
+"هذه صور القاعات ثلاثية الأبعاد الحقيقية التي تقدر تجلس فيها قبل ما تحجز."
+
+#, python-format
+msgid "Inside a %(name)s hall"
+msgstr "داخل قاعة %(name)s"
+
+msgid "from"
+msgstr "من"
+
+#, python-format
+msgid "%(price_from)s SAR"
+msgstr "%(price_from)s ريال"
+
+#, python-format
+msgid "%(seats)s seats per hall, %(halls)s hall"
+msgid_plural "%(seats)s seats per hall, %(halls)s halls"
+msgstr[0] "%(seats)s مقعد في القاعة، %(halls)s قاعة"
+msgstr[1] "%(seats)s مقعد في القاعة، %(halls)s قاعة"
+msgstr[2] "%(seats)s مقعد في القاعة، %(halls)s قاعة"
+msgstr[3] "%(seats)s مقعد في القاعة، %(halls)s قاعات"
+msgstr[4] "%(seats)s مقعد في القاعة، %(halls)s قاعة"
+msgstr[5] "%(seats)s مقعد في القاعة، %(halls)s قاعة"
+
+#, python-format
+msgid "Book %(name)s"
+msgstr "احجز %(name)s"
+
+msgid "Book in four steps"
+msgstr "احجز في أربع خطوات"
+
+msgid "Pick a movie and a time"
+msgstr "اختر فيلمًا وموعدًا"
+
+msgid "Any cinema, any hall, all week."
+msgstr "أي سينما، أي قاعة، طوال الأسبوع."
+
+msgid "Sit in your seat in 3D"
+msgstr "اجلس في مقعدك بالـ3D"
+
+msgid "See the screen from there before you choose."
+msgstr "شاهد الشاشة من هناك قبل ما تختار."
+
+msgid "Add popcorn and drinks"
+msgstr "أضف الفشار والمشروبات"
+
+msgid "Deals are applied by themselves."
+msgstr "العروض تُطبّق تلقائيًا."
+
+msgid "Pay and show the QR"
+msgstr "ادفع واعرض رمز QR"
+
+msgid "Your e-ticket stays in My bookings."
+msgstr "تذكرتك الإلكترونية تبقى في «حجوزاتي»."
+
+msgid "Our cinemas in Riyadh"
+msgstr "دور السينما في الرياض"
+
+msgid "shows left today"
+msgstr "عروض متبقية اليوم"
+
+msgid "Top rated"
+msgstr "الأعلى تقييمًا"
+
+msgid "Browse by category"
+msgstr "تصفّح حسب التصنيف"
+
+msgid "Top actors"
+msgstr "أبرز الممثلين"
+
+msgid "No actors in movies yet."
+msgstr "لا يوجد ممثلون في الأفلام بعد."
+
+msgid "Latest reviews"
+msgstr "آخر التقييمات"
+
+msgid "No reviews yet. Open a movie and be the first to review it."
+msgstr "لا توجد تقييمات بعد. افتح فيلمًا وكن أول من يقيّمه."
+
+msgid ""
+"Movie tickets in Riyadh. Sit in your seat in 3D before you book, then add "
+"popcorn on the way in."
+msgstr ""
+"تذاكر السينما في الرياض. اجلس في مقعدك بالـ3D قبل ما تحجز، ثم أضف الفشار في "
+"طريقك."
+
+msgid "My favorites"
+msgstr "مفضلتي"
+
+msgid "My bookings"
+msgstr "حجوزاتي"
+
+msgid "&copy; ClassicCinema, Riyadh"
+msgstr "&copy; كلاسيك سينما، الرياض"
+
+msgid "A student project built with Django"
+msgstr "مشروع طلابي مبني بـ Django"
+
+msgid "ClassicCinema home"
+msgstr "كلاسيك سينما الرئيسية"
+
+msgid "Main"
+msgstr "الرئيسية"
+
+msgid "Scanner"
+msgstr "الماسح"
+
+msgid "Type a code"
+msgstr "اكتب رمزًا"
+
+msgid "Switch to dark mode"
+msgstr "التحويل للوضع الداكن"
+
+msgid "Switch to light mode"
+msgstr "التحويل للوضع الفاتح"
+
+msgid "Light / dark mode"
+msgstr "الوضع الفاتح / الداكن"
+
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgid "What to watch tonight?"
+msgstr "وش أشوف الليلة؟"
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "Add an actor"
+msgstr "إضافة ممثل"
+
+msgid "Search movies"
+msgstr "ابحث عن فيلم"
+
+msgid "Search movies by title"
+msgstr "ابحث عن فيلم بالعنوان"
+
+msgid "My account"
+msgstr "حسابي"
+
+#, python-format
+msgid "Hi, %(first_name)s"
+msgstr "أهلًا %(first_name)s"
+
+msgid "Staff"
+msgstr "الفريق"
+
+msgid "Check a ticket code"
+msgstr "فحص رمز تذكرة"
+
+msgid "Moderate reviews"
+msgstr "مراجعة التقييمات"
+
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+#, python-format
+msgid "Page %(number)s of %(num_pages)s &middot; %(number2)s in all"
+msgstr "صفحة %(number)s من %(num_pages)s &middot; %(number2)s إجمالًا"
+
+msgid "AI suggestions"
+msgstr "اقتراحات بالذكاء الاصطناعي"
+
+msgid "Tell us your mood. We'll pick up to three movies showing this week."
+msgstr "قل لنا وش مزاجك، ونختار لك حتى ثلاثة أفلام معروضة هذا الأسبوع."
+
+msgid "Your mood"
+msgstr "مزاجك"
+
+msgid "e.g. Something scary but not bloody, with friends"
+msgstr "مثلًا: شي مرعب بس بدون دم، مع الأصدقاء"
+
+msgid "Suggest movies"
+msgstr "اقترح أفلامًا"
+
+msgid ""
+"The suggestions are written by AI and can be wrong. Check the age rating "
+"before you book."
+msgstr ""
+"الاقتراحات يكتبها الذكاء الاصطناعي وقد تخطئ. تأكد من التصنيف العمري قبل ما "
+"تحجز."
+
+msgid "Your suggestions will show here."
+msgstr "اقتراحاتك تظهر هنا."
+
+#, python-format
+msgid "The image is too big (max %(mb)s MB)."
+msgstr "الصورة كبيرة جدًا (الحد %(mb)s ميجابايت)."
+
+msgid ""
+"Tell us a little about your mood, e.g. “something scary but not bloody”."
+msgstr "قل لنا شوي عن مزاجك، مثلًا: «شي مرعب بس بدون دم»."
+
+msgid "There are no showtimes this week yet."
+msgstr "لا توجد عروض هذا الأسبوع بعد."
+
+msgid ""
+"The suggestions aren't available right now. Try again in a minute, or browse"
+" all the movies."
+msgstr "الاقتراحات غير متاحة الآن. حاول بعد دقيقة، أو تصفّح كل الأفلام."
+
+msgid "Newest first"
+msgstr "الأحدث أولًا"
+
+msgid "Highest single score"
+msgstr "أعلى تقييم منفرد"
+
+msgid "Most reviewed"
+msgstr "الأكثر تقييمًا"
+
+msgid "Most favorited"
+msgstr "الأكثر إضافة للمفضلة"
+
+msgid "Title A-Z"
+msgstr "العنوان أ-ي"
+
+msgid "Any score"
+msgstr "أي تقييم"
+
+msgid "3+ stars"
+msgstr "3 نجوم فأكثر"
+
+msgid "4+ stars"
+msgstr "4 نجوم فأكثر"
+
+msgid "4.5+ stars"
+msgstr "4.5 نجوم فأكثر"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Search by title, e.g. night"
+msgstr "ابحث بالعنوان، مثلًا: night"
+
+msgid "Age ratings"
+msgstr "التصنيفات العمرية"
+
+msgid "Average score"
+msgstr "متوسط التقييم"
+
+msgid "Sort by"
+msgstr "الترتيب حسب"
+
+msgid "Release Year"
+msgstr "سنة الإصدار"
+
+msgid "Age Rating"
+msgstr "التصنيف العمري"
+
+msgid "Featured Image"
+msgstr "الصورة الرئيسية"
+
+msgid "Trailer: YouTube link"
+msgstr "الإعلان: رابط يوتيوب"
+
+msgid "Trailer: video file"
+msgstr "الإعلان: ملف فيديو"
+
+msgid "Paste a YouTube link of the trailer."
+msgstr "الصق رابط يوتيوب لإعلان الفيلم."
+
+msgid "e.g. Inception"
+msgstr "مثلًا: Inception"
+
+msgid "A short summary of the movie"
+msgstr "ملخص قصير للفيلم"
+
+msgid "https://youtu.be/..."
+msgstr "https://youtu.be/..."
+
+msgid "The title must be at least 2 characters."
+msgstr "يجب أن يكون العنوان حرفين على الأقل."
+
+msgid "A movie with this title is already on the site."
+msgstr "يوجد فيلم بهذا العنوان في الموقع."
+
+msgid "Write at least 5 words about the movie."
+msgstr "اكتب 5 كلمات على الأقل عن الفيلم."
+
+msgid "Enter a YouTube link, e.g. https://youtu.be/zSWdZVtXT7E"
+msgstr "أدخل رابط يوتيوب، مثلًا https://youtu.be/zSWdZVtXT7E"
+
+#, python-format
+msgid "The video is too big (max %(mb)s MB)."
+msgstr "الفيديو كبير جدًا (الحد %(mb)s ميجابايت)."
+
+msgid "Choose a video file (MP4 or WebM)."
+msgstr "اختر ملف فيديو (MP4 أو WebM)."
+
+msgid "Choose at least one image."
+msgstr "اختر صورة واحدة على الأقل."
+
+msgid "Add gallery images"
+msgstr "إضافة صور للمعرض"
+
+#, python-format
+msgid "The gallery is full (%(max)s images). Remove an image first."
+msgstr "المعرض ممتلئ (%(max)s صورة). احذف صورة أولًا."
+
+msgid "What did you think of the movie?"
+msgstr "وش رأيك في الفيلم؟"
+
+msgid "The review must be at least 10 characters."
+msgstr "يجب أن يكون التقييم 10 أحرف على الأقل."
+
+msgid "Action"
+msgstr "أكشن"
+
+msgid "Adventure"
+msgstr "مغامرة"
+
+msgid "Animation"
+msgstr "رسوم متحركة"
+
+msgid "Comedy"
+msgstr "كوميدي"
+
+msgid "Drama"
+msgstr "دراما"
+
+msgid "Horror"
+msgstr "رعب"
+
+msgid "Romance"
+msgstr "رومانسي"
+
+msgid "Sci-Fi"
+msgstr "خيال علمي"
+
+msgid "Thriller"
+msgstr "إثارة"
+
+msgid "G (All ages)"
+msgstr "G (لكل الأعمار)"
+
+msgid "PG"
+msgstr "PG"
+
+msgid "1 - Bad"
+msgstr "1 - سيئ"
+
+msgid "2 - Weak"
+msgstr "2 - ضعيف"
+
+msgid "3 - Good"
+msgstr "3 - جيد"
+
+msgid "4 - Very good"
+msgstr "4 - جيد جدًا"
+
+msgid "5 - Excellent"
+msgstr "5 - ممتاز"
+
+msgid "All Movies"
+msgstr "كل الأفلام"
+
+msgid "Add Movie"
+msgstr "إضافة فيلم"
+
+msgid "movie"
+msgid_plural "movies"
+msgstr[0] "فيلم"
+msgstr[1] "فيلم"
+msgstr[2] "فيلم"
+msgstr[3] "أفلام"
+msgstr[4] "فيلمًا"
+msgstr[5] "فيلم"
+
+msgid "with “"
+msgstr "فيه «"
+
+msgid "” in the title"
+msgstr "» في العنوان"
+
+msgid "movie on ClassicCinema"
+msgid_plural "movies on ClassicCinema"
+msgstr[0] "فيلم في كلاسيك سينما"
+msgstr[1] "فيلم في كلاسيك سينما"
+msgstr[2] "فيلم في كلاسيك سينما"
+msgstr[3] "أفلام في كلاسيك سينما"
+msgstr[4] "فيلمًا في كلاسيك سينما"
+msgstr[5] "فيلم في كلاسيك سينما"
+
+msgid "No movies match your search"
+msgstr "لا توجد أفلام تطابق بحثك"
+
+msgid "Try another title, or untick some filters."
+msgstr "جرّب عنوانًا آخر، أو ألغِ بعض الفلاتر."
+
+msgid "Show all movies"
+msgstr "عرض كل الأفلام"
+
+msgid "Moderate Reviews"
+msgstr "مراجعة التقييمات"
+
+msgid "Highest score"
+msgstr "أعلى تقييم"
+
+msgid "Score"
+msgstr "التقييم"
+
+#, python-format
+msgid "%(n)s stars"
+msgstr "%(n)s نجوم"
+
+msgid "No reviews match."
+msgstr "لا توجد تقييمات مطابقة."
+
+#, python-format
+msgid "Delete %(title)s"
+msgstr "حذف %(title)s"
+
+msgid "Delete Movie"
+msgstr "حذف الفيلم"
+
+#, python-format
+msgid "Delete “%(title)s”?"
+msgstr "حذف «%(title)s»؟"
+
+#, python-format
+msgid "This will also delete its %(reviews)s review"
+msgid_plural "This will also delete its %(reviews)s reviews"
+msgstr[0] "سيُحذف معه %(reviews)s تقييم"
+msgstr[1] "سيُحذف معه %(reviews)s تقييم"
+msgstr[2] "سيُحذف معه %(reviews)s تقييم"
+msgstr[3] "سيُحذف معه %(reviews)s تقييمات"
+msgstr[4] "سيُحذف معه %(reviews)s تقييمًا"
+msgstr[5] "سيُحذف معه %(reviews)s تقييم"
+
+#, python-format
+msgid "and %(images)s gallery image."
+msgid_plural "and %(images)s gallery images."
+msgstr[0] "و%(images)s صورة من المعرض."
+msgstr[1] "و%(images)s صورة من المعرض."
+msgstr[2] "و%(images)s صورة من المعرض."
+msgstr[3] "و%(images)s صور من المعرض."
+msgstr[4] "و%(images)s صورة من المعرض."
+msgstr[5] "و%(images)s صورة من المعرض."
+
+#, python-format
+msgid "%(title)s featured image"
+msgstr "الصورة الرئيسية لـ%(title)s"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Trailer"
+msgstr "الإعلان"
+
+#, python-format
+msgid "%(title)s trailer"
+msgstr "إعلان %(title)s"
+
+#, python-format
+msgid "Play the %(title)s trailer"
+msgstr "شغّل إعلان %(title)s"
+
+msgid "Official trailer"
+msgstr "الإعلان الرسمي"
+
+msgid "Watch on YouTube"
+msgstr "شاهده على يوتيوب"
+
+msgid "Gallery"
+msgstr "المعرض"
+
+#, python-format
+msgid "%(gallery)s photo"
+msgid_plural "%(gallery)s photos"
+msgstr[0] "%(gallery)s صورة"
+msgstr[1] "%(gallery)s صورة"
+msgstr[2] "%(gallery)s صورة"
+msgstr[3] "%(gallery)s صور"
+msgstr[4] "%(gallery)s صورة"
+msgstr[5] "%(gallery)s صورة"
+
+msgid "Manage gallery"
+msgstr "إدارة المعرض"
+
+msgid "Open the photo"
+msgstr "افتح الصورة"
+
+#, python-format
+msgid "%(title)s photo %(counter)s"
+msgstr "%(title)s - صورة %(counter)s"
+
+#, python-format
+msgid "Photo %(counter)s of %(gallery)s"
+msgstr "صورة %(counter)s من %(gallery)s"
+
+msgid "Previous photo"
+msgstr "الصورة السابقة"
+
+msgid "Next photo"
+msgstr "الصورة التالية"
+
+msgid "No gallery images yet."
+msgstr "لا توجد صور في المعرض بعد."
+
+msgid "Add images from Edit Movie"
+msgstr "أضف صورًا من صفحة تعديل الفيلم"
+
+#, python-format
+msgid "Average of %(review_count)s &middot; highest %(max_score)s/5"
+msgstr "متوسط %(review_count)s تقييم &middot; الأعلى %(max_score)s/5"
+
+msgid "What viewers say"
+msgstr "وش يقول المشاهدون"
+
+#, python-format
+msgid "AI summary of %(reviews)s review"
+msgid_plural "AI summary of %(reviews)s reviews"
+msgstr[0] "ملخص بالذكاء الاصطناعي لـ%(reviews)s تقييم"
+msgstr[1] "ملخص بالذكاء الاصطناعي لـ%(reviews)s تقييم"
+msgstr[2] "ملخص بالذكاء الاصطناعي لـ%(reviews)s تقييم"
+msgstr[3] "ملخص بالذكاء الاصطناعي لـ%(reviews)s تقييمات"
+msgstr[4] "ملخص بالذكاء الاصطناعي لـ%(reviews)s تقييم"
+msgstr[5] "ملخص بالذكاء الاصطناعي لـ%(reviews)s تقييم"
+
+#, python-format
+msgid "No reviews yet. Be the first to review %(title)s!"
+msgstr "لا توجد تقييمات بعد. كن أول من يقيّم %(title)s!"
+
+msgid "Edit your review"
+msgstr "عدّل تقييمك"
+
+msgid "Write a Review"
+msgstr "اكتب تقييمًا"
+
+msgid "Posting as"
+msgstr "تنشر باسم"
+
+msgid "&middot; one review per movie, you can change it any time"
+msgstr "&middot; تقييم واحد لكل فيلم، وتقدر تعدّله في أي وقت"
+
+msgid "1 = Bad &middot; 3 = Good &middot; 5 = Excellent"
+msgstr "1 = سيئ &middot; 3 = جيد &middot; 5 = ممتاز"
+
+msgid "Update Review"
+msgstr "تحديث التقييم"
+
+msgid "Post Review"
+msgstr "نشر التقييم"
+
+#, python-format
+msgid "Log in to rate %(title)s and share what you thought."
+msgstr "سجّل الدخول لتقيّم %(title)s وتشاركنا رأيك."
+
+msgid "You Might Also Like"
+msgstr "قد يعجبك أيضًا"
+
+#, python-format
+msgid "Edit %(title)s"
+msgstr "تعديل %(title)s"
+
+msgid "Back to the movie"
+msgstr "العودة للفيلم"
+
+msgid "Edit Movie"
+msgstr "تعديل الفيلم"
+
+msgid "plays on the big screen of the 3D hall"
+msgstr "يُعرض على الشاشة الكبيرة في القاعة ثلاثية الأبعاد"
+
+msgid "Current featured image"
+msgstr "الصورة الرئيسية الحالية"
+
+msgid "Current image. Choose a new file to replace it."
+msgstr "الصورة الحالية. اختر ملفًا جديدًا لاستبدالها."
+
+msgid "Poster or main image"
+msgstr "الملصق أو الصورة الرئيسية"
+
+msgid "choose the actors in the movie"
+msgstr "اختر ممثلي الفيلم"
+
+msgid "No actors yet."
+msgstr "لا يوجد ممثلون بعد."
+
+msgid "first."
+msgstr "أولًا."
+
+#, python-format
+msgid "%(gallery)s / %(gallery_max)s images"
+msgstr "%(gallery)s / %(gallery_max)s صورة"
+
+#, python-format
+msgid "Gallery image %(counter)s"
+msgstr "صورة المعرض %(counter)s"
+
+#, python-format
+msgid ""
+"You can choose more than one image (up to %(gallery_max)s in the gallery)."
+msgstr "تقدر تختار أكثر من صورة (حتى %(gallery_max)s في المعرض)."
+
+msgid "Upload"
+msgstr "رفع"
+
+msgid "The gallery is full. Remove an image to add a new one."
+msgstr "المعرض ممتلئ. احذف صورة لتضيف صورة جديدة."
+
+msgid "Age rating"
+msgstr "التصنيف العمري"
+
+msgid "Book Tickets"
+msgstr "احجز التذاكر"
+
+msgid "Watch Trailer"
+msgstr "شاهد الإعلان"
+
+msgid "Remove from favorites"
+msgstr "إزالة من المفضلة"
+
+msgid "Add to favorites"
+msgstr "أضف للمفضلة"
+
+msgid "Favorite"
+msgid_plural "Favorites"
+msgstr[0] "إعجاب"
+msgstr[1] "إعجاب"
+msgstr[2] "إعجاب"
+msgstr[3] "إعجابات"
+msgstr[4] "إعجاب"
+msgstr[5] "إعجاب"
+
+msgid "Remove the bookmark"
+msgstr "إزالة من المشاهدة لاحقًا"
+
+msgid "Bookmarked"
+msgstr "محفوظ"
+
+msgid "Log in to save"
+msgstr "سجّل الدخول للحفظ"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Review"
+msgid_plural "Reviews"
+msgstr[0] "تقييم"
+msgstr[1] "تقييم"
+msgstr[2] "تقييم"
+msgstr[3] "تقييمات"
+msgstr[4] "تقييم"
+msgstr[5] "تقييم"
+
+msgid "Release year"
+msgstr "سنة الإصدار"
+
+msgid "Cast"
+msgstr "طاقم التمثيل"
+
+#, python-format
+msgid "%(movie_count)s movie on ClassicCinema"
+msgid_plural "%(movie_count)s movies on ClassicCinema"
+msgstr[0] "%(movie_count)s فيلم في كلاسيك سينما"
+msgstr[1] "%(movie_count)s فيلم في كلاسيك سينما"
+msgstr[2] "%(movie_count)s فيلم في كلاسيك سينما"
+msgstr[3] "%(movie_count)s أفلام في كلاسيك سينما"
+msgstr[4] "%(movie_count)s فيلمًا في كلاسيك سينما"
+msgstr[5] "%(movie_count)s فيلم في كلاسيك سينما"
+
+msgid "No cast added yet."
+msgstr "لم يُضف طاقم التمثيل بعد."
+
+msgid "Open the image"
+msgstr "افتح الصورة"
+
+#, python-format
+msgid "%(gallery_count)s photo"
+msgid_plural "%(gallery_count)s photos"
+msgstr[0] "%(gallery_count)s صورة"
+msgstr[1] "%(gallery_count)s صورة"
+msgstr[2] "%(gallery_count)s صورة"
+msgstr[3] "%(gallery_count)s صور"
+msgstr[4] "%(gallery_count)s صورة"
+msgstr[5] "%(gallery_count)s صورة"
+
+#, python-format
+msgid "%(created_at)s ago"
+msgstr "قبل %(created_at)s"
+
+#, python-format
+msgid "%(score)s out of 5"
+msgstr "%(score)s من 5"
+
+msgid "Delete review"
+msgstr "حذف التقييم"
+
+msgid "Delete Review"
+msgstr "حذف التقييم"
+
+#, python-format
+msgid "Delete this review of “%(title)s”?"
+msgstr "حذف هذا التقييم لفيلم «%(title)s»؟"
+
+#, python-format
+msgid "%(score)s/5 by"
+msgstr "%(score)s/5 بواسطة"
+
+#, python-format
+msgid "Edit review - %(title)s"
+msgstr "تعديل التقييم - %(title)s"
+
+#, python-format
+msgid "Back to %(title)s"
+msgstr "العودة إلى %(title)s"
+
+msgid "Edit Review"
+msgstr "تعديل التقييم"
+
+#, python-format
+msgid "By %(author_name)s"
+msgstr "بواسطة %(author_name)s"
+
+msgid "&middot; you are editing as a moderator"
+msgstr "&middot; أنت تعدّل كمشرف"
+
+msgid "Save Review"
+msgstr "حفظ التقييم"
+
+msgid "Log in to write a review."
+msgstr "سجّل الدخول لتكتب تقييمًا."
+
+msgid "Your review was updated."
+msgstr "تم تحديث تقييمك."
+
+msgid "Thank you! Your review was posted."
+msgstr "شكرًا لك! تم نشر تقييمك."
+
+#, python-format
+msgid "“%(title)s” was added. Now choose where and when it shows."
+msgstr "تمت إضافة «%(title)s». اختر الآن أين ومتى يُعرض."
+
+#, python-format
+msgid "“%(title)s” was added. You can add gallery images from Edit Movie."
+msgstr "تمت إضافة «%(title)s». تقدر تضيف صورًا للمعرض من صفحة تعديل الفيلم."
+
+#, python-format
+msgid "“%(title)s” was updated."
+msgstr "تم تحديث «%(title)s»."
+
+#, python-format
+msgid "%(count)s image added to the gallery."
+msgid_plural "%(count)s images added to the gallery."
+msgstr[0] "تمت إضافة %(count)s صورة إلى المعرض."
+msgstr[1] "تمت إضافة %(count)s صورة إلى المعرض."
+msgstr[2] "تمت إضافة %(count)s صورة إلى المعرض."
+msgstr[3] "تمت إضافة %(count)s صور إلى المعرض."
+msgstr[4] "تمت إضافة %(count)s صورة إلى المعرض."
+msgstr[5] "تمت إضافة %(count)s صورة إلى المعرض."
+
+msgid "The image was removed from the gallery."
+msgstr "تم حذف الصورة من المعرض."
+
+#, python-format
+msgid "“%(title)s” was deleted."
+msgstr "تم حذف «%(title)s»."
+
+msgid "The review was updated."
+msgstr "تم تحديث التقييم."
+
+msgid "The review was deleted."
+msgstr "تم حذف التقييم."

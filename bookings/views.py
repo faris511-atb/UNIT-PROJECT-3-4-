@@ -321,7 +321,7 @@ def hold_for_cart(request, cart, showtime) -> Booking:
         return booking
     drop_hold(request, cart, "checkout started again")
     booking = checkout.hold_seats(showtime=showtime, seats=seats, summary=summary, customer=customer,
-                                  user=request.user, code=new_code())
+                                  user=request.user, code=new_code(), language=translation.get_language())
     cart[HOLD] = booking.code
     save_cart(request, cart)
     return booking

@@ -17,10 +17,13 @@
   <link rel="stylesheet" href="{% static 'main/css/theme.css' %}?v=6">
   <link rel="stylesheet" href="{% static 'main/css/accounts.css' %}?v=6">
   <link rel="stylesheet" href="{% static 'main/css/light.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'main/css/rtl.css' %}?v=6">
   {# The saved theme (if the cookie is missing, localStorage still has it) #}
   <script>try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  {# gettext() / interpolate() for the site's scripts (the texts stay in English for now) #}
+  {# The translations for JavaScript (Django's catalog), and tr() / trf() for the site's scripts #}
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script>
+    // If the catalog could not load, the texts stay in English instead of breaking the page
     window.gettext = window.gettext || function (text) { return text; };
     window.gettext_noop = window.gettext_noop || function (text) { return text; };
     window.interpolate = window.interpolate || function (text, values) { return text.replace(/%\((\w+)\)s/g, function (m, k) { return values[k]; }); };
