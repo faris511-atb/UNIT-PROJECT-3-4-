@@ -115,6 +115,14 @@
         </div>
       {% endif %}
 
+      {# The AI summary of the reviews (movies/summaries.py): written again when a review is posted, edited or deleted #}
+      {% if movie.review_summary %}
+        <div class="card ai-card">
+          <p class="ai-label"><i class="bi bi-stars"></i> {% translate "What viewers say" %} <small>{% blocktranslate trimmed count reviews=movie.ai_summary_count %}AI summary of {{ reviews }} review{% plural %}AI summary of {{ reviews }} reviews{% endblocktranslate %}</small></p>
+          <p>{{ movie.review_summary }}</p>
+        </div>
+      {% endif %}
+
       <div class="reviews-layout">
         <div class="review-list">
           {% for review in reviews_page %}

@@ -251,6 +251,11 @@ CHECKIN_OPENS_MINUTES = int(os.environ.get("CHECKIN_OPENS_MINUTES", "60"))
 CHECKIN_CLOSES_MINUTES = int(os.environ.get("CHECKIN_CLOSES_MINUTES", "30"))
 
 
+# AI (OpenAI): the review summaries, "What to watch tonight?" and the sales report. The key stays on the server
+# (main/ai.py). Without a key the site works the same, without these parts.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-5-mini").strip()
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -264,6 +269,7 @@ LOGGING = {
     "loggers": {
         "bookings": {"handlers": ["console"], "level": "INFO"},
         "bookings.payments": {"handlers": ["console", "payments_file"], "level": "INFO", "propagate": False},
+        "main.ai": {"handlers": ["console"], "level": "WARNING"},
     },
 }
 

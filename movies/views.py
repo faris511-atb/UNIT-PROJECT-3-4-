@@ -22,6 +22,7 @@ from main.pagination import paginate
 from main.utils import safe_next
 from movies.forms import GalleryForm, MovieFilterForm, MovieForm, ReviewForm
 from movies.models import GALLERY_MAX_IMAGES, Movie, MovieImage, Review
+from movies.summaries import refresh_review_summary
 from django.utils.translation import gettext as _, ngettext
 
 SORT_ORDERS = {
@@ -109,6 +110,7 @@ def movie_detail(request: HttpRequest, movie_id: int) -> HttpResponse:
             review.movie = movie
             review.user = user
             review.save()
+            refresh_review_summary(movie)
             messages.success(request, _("Your review was updated.") if my_review else _("Thank you! Your review was posted."))
             return redirect(reverse("movies:detail", args=[movie.id]) + "#reviews")
 
@@ -225,6 +227,7 @@ def edit_review(request: HttpRequest, review_id: int) -> HttpResponse:
     form = ReviewForm(request.POST or None, instance=review)
     if request.method == "POST" and form.is_valid():
         form.save()
+        refresh_review_summary(review.movie)
         messages.success(request, _("The review was updated."))
         return redirect(safe_next(request, reverse("movies:detail", args=[review.movie_id]) + "#reviews"))
     return render(request, "movies/review_form.html", {"form": form, "review": review,
@@ -241,6 +244,7 @@ def delete_review(request: HttpRequest, review_id: int) -> HttpResponse:
         return render(request, "movies/review_delete.html", {"review": review, "next": request.GET.get("next", "")})
     movie = review.movie
     review.delete()
+    refresh_review_summary(movie)
     movie_id = movie.id
     messages.success(request, _("The review was deleted."))
     return redirect(safe_next(request, reverse("movies:detail", args=[movie_id]) + "#reviews"))

@@ -8,6 +8,7 @@ django-storages==1.14.6
 Django==5.2.20
 idna==3.20
 jmespath==1.1.0
+openai==3.69.0
 pillow==13.0.0
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.3

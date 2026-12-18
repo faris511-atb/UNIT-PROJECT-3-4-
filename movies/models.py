@@ -3,6 +3,7 @@ import re
 from django.conf import settings
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import translation
 
 from actors.models import Actor
 from django.utils.translation import gettext_lazy as _
@@ -44,12 +45,23 @@ class Movie(models.Model):
     trailer_url = models.URLField(blank=True)
     trailer_file = models.FileField(upload_to="movies/trailers/", blank=True,
                                     validators=[FileExtensionValidator(["mp4", "webm", "mov", "m4v"])])
+    # The AI summary of the reviews (movies/summaries.py) in English and Arabic, and how many reviews it was written from
+    ai_summary = models.TextField(blank=True)
+    ai_summary_ar = models.TextField(blank=True)
+    ai_summary_count = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["-release_year", "title"]
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def review_summary(self) -> str:
+        """The AI summary in the visitor's language (the English one if the Arabic one is missing)."""
+        if translation.get_language() == "ar" and self.ai_summary_ar:
+            return self.ai_summary_ar
+        return self.ai_summary
 
     @property
     def youtube_id(self) -> str:
