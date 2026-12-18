@@ -1,5 +1,14 @@
-"""Uploaded images and videos on Cloudinary (a CDN), when CLOUDINARY_URL is set in .env.
+"""Where the uploaded images and videos are kept (MEDIA_STORAGE in settings.py / .env).
 
+- "s3": django-storages' S3 backend (storages.backends.s3.S3Storage) on Cloudflare R2 or another S3 provider.
+  Every upload is sent to the bucket automatically; the database keeps only the file's name. Set in settings.STORAGES.
+- "cloudinary": CloudinaryStorage below (Cloudinary's CDN).
+- "local": the media/ folder.
+
+The rest of the site only uses Django's storage API (field.save / .url / .open / .delete), so it works the same with
+all three. put() and is_active() below are for the commands that copy files (seed images, upload_media).
+
+Cloudinary:
 Every ImageField / FileField of the site (movie posters, gallery, actors, the menu, profile photos, trailers) is
 saved through this storage: the file goes to Cloudinary and the page uses Cloudinary's https:// link, served from its
 CDN and resized / converted (f_auto, q_auto) for each browser. The database keeps only the file's name, for example
@@ -19,15 +28,48 @@ import cloudinary.utils
 import requests
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.core.files.storage import Storage
+from django.core.files.storage import Storage, default_storage
 from django.utils.deconstruct import deconstructible
 
 VIDEO_TYPES = {".mp4", ".webm", ".mov", ".m4v", ".ogv"}
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".svg", ".bmp"}
 
 
+def mode() -> str:
+    return settings.MEDIA_STORAGE
+
+
 def is_active() -> bool:
-    return bool(settings.CLOUDINARY_URL)
+    """True when the uploads are on a cloud provider (R2 / S3 or Cloudinary), not in the media folder."""
+    return mode() in ("s3", "cloudinary")
+
+
+def put(name: str, content) -> bool:
+    """Put a file on the site's storage under exactly this name, unless it is already there.
+    Returns True when it was uploaded, False when it was already there."""
+    if hasattr(content, "seek"):
+        content.seek(0)
+    data = content.read() if hasattr(content, "read") else content
+    if mode() == "cloudinary":
+        return bool(upload(name, data, overwrite=False))
+    if default_storage.exists(name):
+        return False
+    saved = default_storage.save(name, ContentFile(data, name=posixpath.basename(name)))
+    if saved != name:                    # never happens (the name was free), but a renamed copy would be useless
+        default_storage.delete(saved)
+        raise RuntimeError(f"{name} was saved as {saved}")
+    return True
+
+
+def cloudinary_original(name: str) -> bytes:
+    """Download a file from Cloudinary as it was uploaded (no format / quality change), to copy it elsewhere."""
+    kind = resource_type(name)
+    options = {"resource_type": kind, "type": "upload", "secure": True}
+    if kind != "raw":
+        options["format"] = posixpath.splitext(name)[1].lstrip(".").lower() or None
+    response = requests.get(cloudinary.utils.cloudinary_url(public_id(name), **options)[0], timeout=60)
+    response.raise_for_status()
+    return response.content
 
 
 def resource_type(name: str) -> str:
