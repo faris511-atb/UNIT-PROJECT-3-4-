@@ -1,10 +1,11 @@
 """Views of the movies app: all movies (search + filters + pages), details (+ reviews), add, edit (+ gallery), delete,
-and editing or deleting your review.
+and the reviews moderation page.
 
 Who can do what:
 - Everyone: see the movies and the reviews.
 - Logged-in users: write one review per movie, edit or delete their own review.
 - movies.add_movie / change_movie / delete_movie (Editors, superusers): add, edit and delete movies and the gallery.
+- movies.view_review / change_review / delete_review (Moderators): the moderation page, edit or delete any review.
 """
 
 from django.contrib import messages
@@ -215,7 +216,7 @@ def delete_movie(request: HttpRequest, movie_id: int) -> HttpResponse:
     return render(request, "movies/movie_delete.html", {"movie": movie})
 
 
-# ---------------------------------------------------------------- reviews: edit / delete
+# ---------------------------------------------------------------- reviews: edit / delete, and moderation
 @login_required
 def edit_review(request: HttpRequest, review_id: int) -> HttpResponse:
     review = get_object_or_404(Review.objects.select_related("movie", "user"), id=review_id)
@@ -243,3 +244,21 @@ def delete_review(request: HttpRequest, review_id: int) -> HttpResponse:
     movie_id = movie.id
     messages.success(request, _("The review was deleted."))
     return redirect(safe_next(request, reverse("movies:detail", args=[movie_id]) + "#reviews"))
+
+
+@login_required
+@permission_required("movies.view_review", raise_exception=True)
+def moderate_reviews(request: HttpRequest) -> HttpResponse:
+    """All the reviews, the newest first, with filters by score and movie (for Moderators)."""
+    reviews = Review.objects.select_related("movie", "user")
+    score = request.GET.get("score", "")
+    movie_id = request.GET.get("movie", "")
+    if score in {"1", "2", "3", "4", "5"}:
+        reviews = reviews.filter(score=int(score))
+    if movie_id.isdigit():
+        reviews = reviews.filter(movie_id=int(movie_id))
+    stats = Review.objects.aggregate(total=Count("id"), average=Avg("score"), highest=Max("score"))
+    return render(request, "movies/moderate_reviews.html", {
+        "page_obj": paginate(request, reviews), "stats": stats, "score": score, "movie_id": movie_id,
+        "movies": Movie.objects.order_by("title").only("id", "title"),
+    })

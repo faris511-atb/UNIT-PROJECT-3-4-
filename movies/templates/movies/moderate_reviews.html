@@ -1,0 +1,49 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Moderate reviews" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-shield-check"></i> {% translate "Moderators" %}</p>
+      <h1>{% translate "Moderate Reviews" %}</h1>
+    </div>
+  </div>
+
+  <div class="stat-tiles">
+    <div class="card stat-tile"><b>{{ stats.total }}</b><span>{% translate "Reviews" %}</span></div>
+    <div class="card stat-tile"><b>{{ stats.average|floatformat:1|default:"-" }}</b><span>{% translate "Average score" %}</span></div>
+    <div class="card stat-tile"><b>{{ stats.highest|default:"-" }}</b><span>{% translate "Highest score" %}</span></div>
+  </div>
+
+  <form class="filter-bar" method="get" action="{% url 'movies:moderate_reviews' %}">
+    <div class="filter-field">
+      <label for="f-movie">{% translate "Movie" %}</label>
+      <select id="f-movie" name="movie">
+        <option value="">{% translate "All movies" %}</option>
+        {% for m in movies %}<option value="{{ m.id }}" {% if movie_id == m.id|stringformat:"s" %}selected{% endif %}>{{ m.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="f-score">{% translate "Score" %}</label>
+      <select id="f-score" name="score">
+        <option value="">{% translate "Any score" %}</option>
+        {% for n in "54321" %}<option value="{{ n }}" {% if score == n %}selected{% endif %}>{% blocktranslate trimmed with n=n %}{{ n }} stars{% endblocktranslate %}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-funnel-fill"></i></span> {% translate "Filter" %}</button>
+    <a class="btn btn-dark" href="{% url 'movies:moderate_reviews' %}"><span class="btn-icon"><i class="bi bi-arrow-counterclockwise"></i></span> {% translate "Reset" %}</a>
+  </form>
+
+  <div class="review-grid">
+    {% for review in page_obj %}
+      {% include "movies/partials/review_card.html" with show_movie=True %}
+    {% empty %}
+      <p class="empty">{% translate "No reviews match." %}</p>
+    {% endfor %}
+  </div>
+  {% include "main/partials/pagination.html" %}
+</div>
+{% endblock %}

@@ -36,6 +36,6 @@
   <main>
     {% block content %}{% endblock %}
   </main>
-  {% include "main/partials/footer.html" %}
+  {% if not scanner_only %}{% include "main/partials/footer.html" %}{% endif %}
 </body>
 </html>

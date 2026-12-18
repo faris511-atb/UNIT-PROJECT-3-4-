@@ -16,4 +16,7 @@ urlpatterns = [
     path("bookmarks/", views.bookmarks, name="bookmarks"),
     path("bookmarks/<int:movie_id>/toggle/", views.toggle_bookmark, name="toggle_bookmark"),
     path("reviews/", views.my_reviews, name="my_reviews"),
+    path("team/", views.team, name="team"),
+    path("team/<int:user_id>/", views.team_member, name="team_member"),
+    path("team/<int:user_id>/staff/", views.toggle_staff, name="toggle_staff"),
 ]

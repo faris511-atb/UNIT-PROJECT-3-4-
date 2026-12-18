@@ -31,7 +31,7 @@ INSTALLED_APPS = [
     "actors",    # actors
     "bookings",  # cinemas, halls, showtimes, bookings and the 3D hall
     "food",      # the snack menu (popcorn, drinks, snacks, sweets) and the deals
-    "accounts",  # sign up, log in, profiles, favorites, bookmarks (keep it last)
+    "accounts",  # sign up, log in, profiles, favorites, bookmarks, the Editors / Moderators groups (keep it last)
 ]
 
 MIDDLEWARE = [
@@ -41,6 +41,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.middleware.ScannerOnlyMiddleware",            # door staff only see the ticket scanner
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 

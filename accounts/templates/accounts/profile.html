@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load i18n %}
+{% load i18n translate_db %}
 
 {% block title %}{% translate "My profile" %}{% endblock %}
 
@@ -12,7 +12,7 @@
       <span class="profile-avatar initials">{{ profile.initials }}</span>
     {% endif %}
     <div class="profile-info">
-      <p class="eyebrow">@{{ user.username }}{% if user.is_superuser %} &middot; <span class="pill pill-white">{% translate "Admin" %}</span>{% endif %}</p>
+      <p class="eyebrow">@{{ user.username }}{% for group in user.groups.all %} &middot; <span class="pill pill-outline">{{ group.name|tr }}</span>{% endfor %}{% if user.is_superuser %} &middot; <span class="pill pill-white">{% translate "Admin" %}</span>{% endif %}</p>
       <h1>{{ profile.display_name }}</h1>
       {% if profile.bio %}<p>{{ profile.bio|linebreaksbr }}</p>{% else %}<p class="muted">{% translate "No bio yet." %}</p>{% endif %}
       <p class="muted small">

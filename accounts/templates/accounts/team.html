@@ -1,0 +1,89 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% translate "Permissions" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-shield-lock"></i> {% translate "Team &amp; permissions" %}</p>
+      <h1>{% translate "Permissions" %}</h1>
+      <p class="muted">{% translate "Every account on ClassicCinema. Make a customer an employee, then give them a group or single permissions." %}</p>
+    </div>
+  </div>
+
+  <div class="stat-tiles">
+    <a class="card stat-tile" href="?role="><b>{{ counts.total }}</b><span>{% translate "Accounts" %}</span></a>
+    <a class="card stat-tile" href="?role=customers"><b>{{ counts.customers }}</b><span><i class="bi bi-person"></i> {% translate "Customers" %}</span></a>
+    <a class="card stat-tile" href="?role=staff"><b>{{ counts.staff }}</b><span><i class="bi bi-person-badge"></i> {% translate "Employees" %}</span></a>
+    <a class="card stat-tile" href="?role=admins"><b>{{ counts.admins }}</b><span><i class="bi bi-star"></i> {% translate "Superusers" %}</span></a>
+  </div>
+
+  <form class="filter-bar" method="get" action="{% url 'accounts:team' %}">
+    <div class="filter-field filter-search">
+      <i class="bi bi-search"></i>
+      <label class="visually-hidden" for="team-q">{% translate "Search" %}</label>
+      <input id="team-q" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, username or email' %}">
+    </div>
+    <div class="filter-field">
+      <label for="team-role">{% translate "Role" %}</label>
+      <select id="team-role" name="role">{% for key, label in roles.items %}<option value="{{ key }}" {% if key == role %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </div>
+    <div class="filter-field">
+      <label for="team-group">{% translate "Group" %}</label>
+      <select id="team-group" name="group">
+        <option value="">{% translate "Any group" %}</option>
+        {% for g in groups %}<option value="{{ g.id }}" {% if group == g.id|stringformat:"s" %}selected{% endif %}>{{ g.name|tr }} ({{ g.members }})</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-funnel-fill"></i></span> {% translate "Filter" %}</button>
+    <a class="btn btn-dark" href="{% url 'accounts:team' %}"><span class="btn-icon"><i class="bi bi-arrow-counterclockwise"></i></span> {% translate "Reset" %}</a>
+  </form>
+
+  <div class="card table-wrap team-table">
+    <table class="report-table">
+      <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Role" %}</th><th class="hide-sm">{% translate "Groups" %}</th><th class="num hide-sm">{% translate "Bookings" %}</th><th class="num hide-sm">{% translate "Reviews" %}</th><th class="hide-sm">{% translate "Joined" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+      <tbody>
+        {% for m in page_obj %}
+          <tr>
+            <td>
+              <div class="member">
+                {% if m.profile.avatar %}<img class="mini-avatar" src="{{ m.profile.avatar.url }}" alt="">{% else %}<span class="mini-avatar">{{ m.profile.initials|default:"?" }}</span>{% endif %}
+                <div><b>{{ m.get_full_name|default:m.username }}</b>{% if m == user %} <span class="pill pill-outline">{% translate "You" %}</span>{% endif %}<small class="muted">@{{ m.username }} &middot; {{ m.email|default:"no email" }}</small></div>
+              </div>
+            </td>
+            <td>
+              {% if m.is_superuser %}<span class="role-pill admin"><i class="bi bi-star-fill"></i> {% translate "Superuser" %}</span>
+              {% elif m.is_staff %}<span class="role-pill staff"><i class="bi bi-person-badge-fill"></i> {% translate "Employee" %}</span>
+              {% else %}<span class="role-pill"><i class="bi bi-person"></i> {% translate "Customer" %}</span>{% endif %}
+              {% if not m.is_active %}<span class="role-pill off">{% translate "Blocked" %}</span>{% endif %}
+            </td>
+            <td class="hide-sm">{% for g in m.groups.all %}<span class="pill pill-outline">{{ g.name|tr }}</span> {% empty %}<span class="muted">-</span>{% endfor %}</td>
+            <td class="num hide-sm">{{ m.booking_count }}</td>
+            <td class="num hide-sm">{{ m.review_count }}</td>
+            <td class="hide-sm">{{ m.date_joined|date:"j M Y" }}</td>
+            <td>
+              <div class="row-actions">
+                {% if m != user and not m.is_superuser %}
+                  <form method="post" action="{% url 'accounts:toggle_staff' m.id %}" class="inline-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-sm {% if m.is_staff %}btn-dark{% else %}btn-yellow{% endif %}" type="submit">
+                      {% if m.is_staff %}<i class="bi bi-arrow-down-circle"></i> {% translate "Make customer" %}{% else %}<i class="bi bi-arrow-up-circle"></i> {% translate "Make employee" %}{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+                <a class="btn btn-sm btn-dark" href="{% url 'accounts:team_member' m.id %}"><i class="bi bi-sliders"></i> {% translate "Permissions" %}</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted">{% translate "No accounts match. Try another name or role." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "main/partials/pagination.html" %}
+</div>
+{% endblock %}

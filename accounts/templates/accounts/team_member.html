@@ -1,0 +1,76 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% blocktranslate trimmed with username=member.username %}Permissions of {{ username }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'accounts:team' %}"><i class="bi bi-arrow-left"></i> {% translate "All accounts" %}</a>
+      <h1>{{ member.get_full_name|default:member.username }}</h1>
+      <p class="muted">{% blocktranslate trimmed with username=member.username email=member.email|default:"no email" date_joined=member.date_joined|date:"j M Y" %}@{{ username }} &middot; {{ email }} &middot; joined {{ date_joined }}{% endblocktranslate %}
+        {% if member.is_superuser %} &middot; <span class="role-pill admin"><i class="bi bi-star-fill"></i> {% translate "Superuser: has every permission" %}</span>{% endif %}</p>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'accounts:team_member' member.id %}" class="access-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="message message-error"><i class="bi bi-exclamation-circle-fill"></i> {{ form.non_field_errors.0 }}</p>{% endif %}
+
+    <div class="access-top">
+      <section class="card form-card">
+        <h2 class="form-title"><i class="bi bi-person-badge"></i> {% translate "Account" %}</h2>
+        <label class="switch-row {% if form.is_active.errors %}has-error{% endif %}">{{ form.is_active }} <span>{{ form.is_active.label }}</span></label>
+        <label class="switch-row {% if form.is_staff.errors %}has-error{% endif %}">{{ form.is_staff }} <span>{{ form.is_staff.label }}</span></label>
+        {% for error in form.is_staff.errors %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endfor %}
+        {% if is_self %}<p class="help">{% translate "This is your account: you can't turn off your own access." %}</p>{% endif %}
+      </section>
+      <section class="card form-card">
+        <h2 class="form-title"><i class="bi bi-people"></i> {% translate "Groups" %}</h2>
+        <p class="muted small">{% translate "A group gives a ready set of permissions. Tick more than one if needed." %}</p>
+        {% for box in form.groups %}
+          <label class="switch-row">{{ box.tag }} <span>{{ box.choice_label }}</span></label>
+        {% empty %}
+          <p class="muted">{% translate "No groups yet. Run" %} <code>{% translate "python manage.py setup_roles" %}</code>.</p>
+        {% endfor %}
+      </section>
+    </div>
+
+    <section class="card form-card">
+      <h2 class="form-title"><i class="bi bi-key"></i> {% translate "Single permissions" %}</h2>
+      <p class="muted small">{% translate "Tick any action for any part of the site." %} <span class="perm-dot"></span> {% translate "marks what the user already gets from a group." %}</p>
+      {% for section in sections %}
+        <h3 class="perm-app">{{ section.name }}</h3>
+        <div class="table-wrap">
+          <table class="report-table perm-table">
+            <thead><tr><th>{% translate "What" %}</th>{% for a in actions %}<th class="center">{{ a|title }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for row in section.rows %}
+                <tr>
+                  <td>{{ row.name }}</td>
+                  {% for cell in row.cells %}
+                    <td class="center">
+                      {% if cell %}
+                        <label class="perm-box" title="{{ cell.perm.name }}">
+                          <input type="checkbox" name="user_permissions" value="{{ cell.perm.id }}" {% if cell.checked %}checked{% endif %} aria-label="{{ cell.perm.name }}">
+                          {% if cell.from_group %}<span class="perm-dot" title="{% translate 'From a group' %}"></span>{% endif %}
+                        </label>
+                      {% else %}<span class="muted">-</span>{% endif %}
+                    </td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endfor %}
+    </section>
+
+    <div class="form-actions sticky-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% translate "Save access" %}</button>
+      <a class="btn btn-dark" href="{% url 'accounts:team' %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

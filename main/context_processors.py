@@ -7,4 +7,5 @@ def menu(request):
     theme = request.COOKIES.get("theme")
     return {"theme": theme if theme in ("light", "dark") else "dark",
             "menu_categories": Movie.Category.choices,
-            "footer_cinemas": Cinema.objects.values_list("area", flat=True)}
+            "footer_cinemas": Cinema.objects.values_list("area", flat=True),
+            "scanner_only": getattr(request, "scanner_only", False)}   # door staff: a navigation with the scanner only

@@ -3,6 +3,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import Group, Permission
 
 from accounts.models import Profile
 from bookings.forms import clean_saudi_phone
@@ -103,3 +104,48 @@ def clean_person_name(value: str) -> str:
     if any(char.isdigit() for char in name):
         raise forms.ValidationError(_("A name can't have numbers."))
     return name
+
+
+# ---------------------------------------------------------------- the Permissions page (team management)
+
+# "auth" (users and groups) is never given from the site: whoever can change users can make himself a superuser
+MANAGED_APPS = ["movies", "actors", "food", "bookings", "accounts"]
+APP_NAMES = {"movies": _("Movies & reviews"), "actors": _("Actors"), "food": _("Snacks menu & deals"),
+             "bookings": _("Cinemas & bookings"), "accounts": _("Profiles & bookmarks"), "auth": _("Users & groups")}
+
+
+def managed_permissions():
+    return (Permission.objects.filter(content_type__app_label__in=MANAGED_APPS)
+            .select_related("content_type").order_by("content_type__app_label", "content_type__model", "codename"))
+
+
+class MemberAccessForm(forms.ModelForm):
+    """What a user can do: active, staff (employee), groups, and single permissions (many can be ticked)."""
+
+    class Meta:
+        model = User
+        fields = ["is_active", "is_staff", "groups", "user_permissions"]
+        labels = {"is_active": "Active (can log in)", "is_staff": "Employee (staff: can open the Admin panel)",
+                  "groups": "Groups", "user_permissions": "Extra permissions"}
+        widgets = {"groups": forms.CheckboxSelectMultiple}
+
+    def __init__(self, *args, editor=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["groups"].queryset = Group.objects.order_by("name")
+        self.fields["user_permissions"].queryset = managed_permissions()
+        self.fields["user_permissions"].required = False
+        self.fields["groups"].required = False
+        self.editor = editor
+        if editor and editor.pk == self.instance.pk:
+            # You can't lock yourself out: your own active and staff boxes stay as they are
+            for name in ("is_active", "is_staff"):
+                self.fields[name].disabled = True
+
+    def clean(self):
+        data = super().clean()
+        if self.instance.is_superuser and not (self.editor and self.editor.is_superuser):
+            raise forms.ValidationError(_("Only a superuser can change another superuser."))
+        perms = data.get("user_permissions")
+        if perms and not data.get("is_staff") and any(p.content_type.app_label == "auth" for p in perms):
+            self.add_error("is_staff", "Managing users is for employees: tick Employee first.")
+        return data

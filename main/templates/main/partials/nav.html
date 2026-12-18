@@ -3,6 +3,23 @@
   <div class="container nav-inner">
     {% include "main/partials/logo.html" with id="nav" %}
 
+    {% if scanner_only %}
+    {# Door staff: the scanner, typing a code, the theme and logging out. Nothing else. #}
+    <nav class="menu scanner-menu" aria-label="{% translate 'Main' %}">
+      <a class="menu-link {% if url_name == 'ticket_scanner' %}active{% endif %}" href="{% url 'bookings:ticket_scanner' %}"><i class="bi bi-qr-code-scan"></i> {% translate "Scanner" %}</a>
+      <a class="menu-link {% if url_name == 'check_ticket_entry' or url_name == 'check_ticket' %}active{% endif %}" href="{% url 'bookings:check_ticket_entry' %}"><i class="bi bi-keyboard"></i> {% translate "Type a code" %}</a>
+    </nav>
+    <span class="scanner-user d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="{% if theme == 'light' %}true{% else %}false{% endif %}"
+            aria-label="{% if theme == 'light' %}{% translate "Switch to dark mode" %}{% else %}{% translate "Switch to light mode" %}{% endif %}" title="{% translate 'Light / dark mode' %}">
+      <i class="bi bi-moon-stars-fill" aria-hidden="true"></i><i class="bi bi-sun-fill" aria-hidden="true"></i>
+    </button>
+    <form method="post" action="{% url 'accounts:logout' %}" class="scanner-logout">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm" aria-label="{% translate 'Log out' %}"><i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">{% translate "Log out" %}</span></button>
+    </form>
+    {% else %}
+
     {# The menus open with CSS only (:hover and :focus-within) #}
     <nav class="menu" aria-label="{% translate 'Main' %}">
       <a class="menu-link {% if app == 'main' %}active{% endif %}" href="{% url 'main:home' %}">{% translate "Home" %}</a>
@@ -59,11 +76,13 @@
           <a href="{% url 'accounts:favorites' %}"><i class="bi bi-heart"></i> {% translate "Favorites" %}</a>
           <a href="{% url 'accounts:bookmarks' %}"><i class="bi bi-bookmark"></i> {% translate "Watch later" %}</a>
           <a href="{% url 'accounts:my_reviews' %}"><i class="bi bi-chat-left-quote"></i> {% translate "My reviews" %}</a>
-          {% if user.is_staff %}
+          {% if perms.movies.view_review or perms.bookings.view_booking or perms.bookings.check_in_ticket or user.is_superuser or user.is_staff %}
             <span class="dropdown-label">{% translate "Staff" %}</span>
             {% if perms.bookings.view_booking %}<a href="{% url 'bookings:reports' %}"><i class="bi bi-graph-up"></i> {% translate "Dashboard" %}</a>{% endif %}
             {% if perms.bookings.check_in_ticket %}<a href="{% url 'bookings:ticket_scanner' %}"><i class="bi bi-qr-code-scan"></i> {% translate "Ticket scanner" %}</a>
             <a href="{% url 'bookings:check_ticket_entry' %}"><i class="bi bi-keyboard"></i> {% translate "Check a ticket code" %}</a>{% endif %}
+            {% if user.is_superuser %}<a href="{% url 'accounts:team' %}"><i class="bi bi-shield-lock"></i> {% translate "Permissions" %}</a>{% endif %}
+            {% if perms.movies.view_review %}<a href="{% url 'movies:moderate_reviews' %}"><i class="bi bi-shield-check"></i> {% translate "Moderate reviews" %}</a>{% endif %}
             {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="bi bi-speedometer2"></i> {% translate "Admin panel" %}</a>{% endif %}
           {% endif %}
           {# Log out is a POST form with the CSRF token #}
@@ -78,6 +97,7 @@
         <a class="menu-link" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Log in" %}</a>
         <a class="btn btn-yellow btn-sm" href="{% url 'accounts:register' %}">{% translate "Sign up" %}</a>
       </div>
+    {% endif %}
     {% endif %}
   </div>
 </header>
