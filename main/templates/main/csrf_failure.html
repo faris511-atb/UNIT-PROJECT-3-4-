@@ -1,0 +1,16 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Please try again" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="empty-state">
+    <i class="bi bi-shield-exclamation"></i>
+    <h2>{% translate "The form expired" %}</h2>
+    <p>{% blocktranslate trimmed %}For your safety, every form on ClassicCinema has a security token (CSRF). This one was missing or too old.
+       Go back, reload the page and send the form again.{% endblocktranslate %}</p>
+    <a class="btn btn-yellow" href="{% url 'main:home' %}"><span class="btn-icon"><i class="bi bi-house"></i></span> {% translate "Back to home" %}</a>
+  </div>
+</div>
+{% endblock %}

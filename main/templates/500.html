@@ -1,0 +1,20 @@
+{% load static i18n %}<!DOCTYPE html>
+{# 500: a plain page with no database queries (the error may come from the database itself) #}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Something went wrong | ClassicCinema" %}</title>
+  <link rel="stylesheet" href="{% static 'main/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'main/css/theme.css' %}">
+</head>
+<body>
+  <main class="container page">
+    <div class="empty-state">
+      <h2>{% translate "The projector stopped for a moment" %}</h2>
+      <p>{% translate "Something went wrong on our side. Nothing you entered was lost. Please go back and try again in a minute." %}</p>
+      <a class="btn btn-yellow" href="/">{% translate "Back to home" %}</a>
+    </div>
+  </main>
+</body>
+</html>

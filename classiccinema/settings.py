@@ -116,6 +116,7 @@ LOGOUT_REDIRECT_URL = "main:home"
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
+CSRF_FAILURE_VIEW = "main.views.csrf_failure"
 
 # ---------------------------------------------------------------- email (Gmail SMTP: the e-tickets and the password codes)
 # Gmail: SMTP_USER is your Gmail address, SMTP_PASSWORD is a Google "App Password" (16 letters, not your normal password).
