@@ -107,7 +107,8 @@ def email_context(booking) -> dict:
 
 def poster_bytes(movie) -> bytes:
     """The movie poster as a small JPEG (260 px wide = sharp at 130 px), or b"" when there is none.
-    Read from the storage (the media folder). Kept on the movie object, so it is read once per email."""
+    Read from the storage (R2 / S3, Cloudinary or the media folder), or from the local media folder for a poster saved
+    before the cloud storage was set up. Kept on the movie object, so it is read once per email."""
     if hasattr(movie, "_email_poster"):
         return movie._email_poster
     data = b""
@@ -203,7 +204,8 @@ def deliver(booking, kind: str, **extra) -> bool:
         return False
     via = provider()
     try:
-        message = build_email(booking, kind, **extra)
+        with translation.override(booking.language or settings.LANGUAGE_CODE):   # the customer's language
+            message = build_email(booking, kind, **extra)
         send_message(message)
     except EmailNotSent as error:
         EmailDelivery.objects.create(booking=booking, kind=kind, provider=via, recipient=recipient,

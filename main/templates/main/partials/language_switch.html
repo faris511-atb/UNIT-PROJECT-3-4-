@@ -1,0 +1,10 @@
+{% load i18n %}{# The Arabic / English switch: Django's set_language view keeps the choice in a cookie #}
+<form class="lang-switch" action="{% url 'set_language' %}" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if LANGUAGE_CODE == "ar" %}
+    <button type="submit" name="language" value="en" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+  {% else %}
+    <button type="submit" name="language" value="ar" lang="ar" title="التحويل إلى العربية" aria-label="التحويل إلى العربية">ع</button>
+  {% endif %}
+</form>

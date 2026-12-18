@@ -100,6 +100,7 @@ class Booking(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMED)
     is_box_office = models.BooleanField(default=False)       # sample seats sold at the box office (seed data)
     ticket_emailed_at = models.DateTimeField(null=True, blank=True)   # when the e-ticket was sent by email
+    language = models.CharField(max_length=5, default="ar")          # the site's language when booked: the emails use it
     # While PENDING, the seats are held (BookingSeat rows exist) until this time; then anyone can book them again.
     hold_expires_at = models.DateTimeField(null=True, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)             # when the backend verified the payment

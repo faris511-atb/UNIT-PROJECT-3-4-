@@ -90,7 +90,7 @@ def _take_seats(booking, showtime, seats) -> None:
                                    price=seat_price(experience, label))
 
 
-def hold_seats(*, showtime, seats, summary, customer, user, code) -> Booking:
+def hold_seats(*, showtime, seats, summary, customer, user, code, language="ar") -> Booking:
     """Make a PENDING booking that holds the seats for BOOKING_HOLD_MINUTES. Raises SeatTaken."""
     release_expired_holds(showtime)
     try:
@@ -103,6 +103,7 @@ def hold_seats(*, showtime, seats, summary, customer, user, code) -> Booking:
                 hold_expires_at=timezone.now() + hold_time(),
                 tickets_total=summary["tickets_total"], food_total=summary["food_total"], discount=summary["discount"],
                 offer_name=summary["offer"].name if summary["offer"] else "", total=summary["total"],
+                language=language,
             )
             for line in summary["food"]:
                 with translation.override("en"):                   # saved in English, translated when shown

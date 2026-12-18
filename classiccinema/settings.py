@@ -37,6 +37,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "main.middleware.LanguageMiddleware",                  # Arabic or English, from the visitor's cookie
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -84,7 +85,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en"
+# Languages: Arabic (right to left, the default) and English. The visitor's choice is kept in a cookie
+# (main/middleware.py). The translations are in locale/ar/LC_MESSAGES/django.po (compiled to django.mo).
+import sys  # noqa: E402
+RUNNING_TESTS = len(sys.argv) > 1 and sys.argv[1] == "test"
+LANGUAGE_CODE = "en" if RUNNING_TESTS else "ar"    # the tests check the English texts
+LANGUAGES = [("ar", "العربية"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_NAME = "language"
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
 TIME_ZONE = "Asia/Riyadh"
 USE_I18N = True
 USE_TZ = True
