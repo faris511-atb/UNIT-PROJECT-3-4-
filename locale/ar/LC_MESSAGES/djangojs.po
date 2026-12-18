@@ -1,0 +1,145 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ClassicCinema\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-14 19:06+0300\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "%(title)s trailer"
+msgstr "إعلان %(title)s"
+
+msgid "Very close: the screen fills your whole view"
+msgstr "قريب جدًا: الشاشة تملأ نظرك بالكامل"
+
+msgid "Side view: you see the screen at an angle"
+msgstr "منظر جانبي: ترى الشاشة بزاوية"
+
+msgid "Sweet spot: the best view and sound"
+msgstr "المكان المثالي: أفضل منظر وصوت"
+
+msgid "Far view: you see the whole screen at once"
+msgstr "منظر بعيد: ترى الشاشة كاملة دفعة واحدة"
+
+msgid "Great view of the whole screen"
+msgstr "منظر رائع للشاشة كاملة"
+
+msgid ""
+"The payment form could not be loaded. Check your connection and reload the "
+"page."
+msgstr "تعذّر تحميل نموذج الدفع. تحقق من اتصالك وأعد تحميل الصفحة."
+
+msgid "This booking can't be paid right now."
+msgstr "لا يمكن دفع هذا الحجز الآن."
+
+msgid "Connection problem. Please check your internet and try again."
+msgstr "مشكلة في الاتصال. تحقق من الإنترنت وحاول مرة ثانية."
+
+msgid "The payment could not be started. Please try again."
+msgstr "تعذّر بدء الدفع. حاول مرة ثانية."
+
+msgid "You are not allowed to check tickets (log in again)."
+msgstr "ليست لديك صلاحية فحص التذاكر (سجّل الدخول من جديد)."
+
+msgid "The server answered %(status)s."
+msgstr "ردّ الخادم برمز %(status)s."
+
+msgid "Seat %(seat)s"
+msgstr "المقعد %(seat)s"
+
+msgid "Admitted · Seat %(seat)s"
+msgstr "تم الدخول · المقعد %(seat)s"
+
+msgid "Could not check"
+msgstr "تعذّر الفحص"
+
+msgid "Check the connection and try again."
+msgstr "تحقق من الاتصال وحاول مرة ثانية."
+
+msgid ""
+"The camera only works on an https:// address (or on this computer at "
+"127.0.0.1). Open the site through its https address, or use “Type a ticket "
+"code”."
+msgstr ""
+"الكاميرا تعمل فقط على عنوان https:// (أو على هذا الجهاز عبر 127.0.0.1). افتح"
+" الموقع من عنوان https، أو استخدم «اكتب رمز التذكرة»."
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Waiting for a QR code…"
+msgstr "بانتظار رمز QR…"
+
+msgid ""
+"Camera access was refused. Allow the camera for this site in the browser "
+"settings, then press Start."
+msgstr ""
+"تم رفض الوصول للكاميرا. اسمح بالكاميرا لهذا الموقع من إعدادات المتصفح، ثم "
+"اضغط تشغيل."
+
+msgid "No camera could be opened on this device."
+msgstr "تعذّر فتح أي كاميرا على هذا الجهاز."
+
+msgid "%(price)s SAR"
+msgstr "%(price)s ريال"
+
+msgid "No seats chosen yet."
+msgstr "لم تختر أي مقعد بعد."
+
+msgid "See the view from %(seat)s in 3D"
+msgstr "شاهد المنظر من %(seat)s بالـ3D"
+
+msgid "See your view in 3D"
+msgstr "شاهد منظرك بالـ3D"
+
+msgid "You can book up to %(max)s seats at a time."
+msgstr "تقدر تحجز حتى %(max)s مقاعد في المرة الواحدة."
+
+msgid "%(meters)s m"
+msgstr "%(meters)s م"
+
+msgid "%(meters)s m up"
+msgstr "%(meters)s م ارتفاع"
+
+msgid "Floor level"
+msgstr "مستوى الأرض"
+
+msgid "This seat is taken"
+msgstr "هذا المقعد محجوز"
+
+msgid "Chosen · tap to remove"
+msgstr "مختار · اضغط للإزالة"
+
+msgid "Choose this seat"
+msgstr "اختر هذا المقعد"
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Play trailer"
+msgstr "تشغيل الإعلان"
+
+msgid "Sound off"
+msgstr "الصوت مغلق"
+
+msgid "Sound on"
+msgstr "الصوت شغّال"
+
+msgid "This movie has no trailer yet: showing its pictures on the screen."
+msgstr "هذا الفيلم ليس له إعلان بعد: نعرض صوره على الشاشة."
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Continue without snacks"
+msgstr "المتابعة بدون وجبات"
+
+msgid "Switch to dark mode"
+msgstr "التحويل للوضع الداكن"
+
+msgid "Switch to light mode"
+msgstr "التحويل للوضع الفاتح"
