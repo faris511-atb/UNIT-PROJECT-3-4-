@@ -1,0 +1,26 @@
+{% load i18n %}{% translate "BOOKING CONFIRMED - PAID" %}
+
+{% blocktranslate %}Dear {{ first_name }},{% endblocktranslate %}
+
+{% translate "Thank you for booking with ClassicCinema. Your payment was received and your seats are reserved." %}
+
+{{ movie.title }} - {{ hall.get_experience_display }}
+{% translate "Cinema:" %} {{ cinema.name }} ({{ cinema.area }}, {{ cinema.district }})
+{% translate "Date:" %} {{ starts_at|date:"l j F Y" }}
+{% translate "Time:" %} {{ starts_at|time:"g:i A" }}
+{% translate "Auditorium:" %} {{ hall.name }}
+{% translate "Seats:" %} {{ seats|join:", " }}
+{% translate "Tickets:" %} {{ seats|length }}
+{% if summary.food %}{% translate "Snacks to pick up:" %} {% for f in summary.food %}{{ f.quantity }} x {% translate f.name %}{% if f.size_name %} ({{ f.size_name }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+{% endif %}
+{% translate "Booking reference:" %} {{ booking.code }}
+{% translate "Payment status:" %} {% translate "PAID" %}
+{% blocktranslate with total=booking.total %}Total paid: {{ total }} SAR (VAT included){% endblocktranslate %}
+
+{% translate "Your tickets (one QR code per seat, each can be scanned once):" %}
+{% for ticket in tickets %}  {% blocktranslate with seat=ticket.seat code=ticket.code %}Seat {{ seat }} - ticket {{ code }}{% endblocktranslate %}
+{% endfor %}
+{% if show_links %}{% translate "Open your e-tickets with the QR codes:" %} {{ ticket_url }}{% else %}{% translate "Your e-tickets with the QR codes are also in My Bookings on the ClassicCinema site." %}{% endif %}
+
+{% blocktranslate with opens=checkin_opens closes=checkin_closes %}Entry opens {{ opens }} minutes before the show and closes {{ closes }} minutes after it starts.{% endblocktranslate %}
+{% translate "ClassicCinema, Riyadh" %}

@@ -256,7 +256,12 @@ class EmailDelivery(models.Model):
         SENT = "sent", _("Sent")
         FAILED = "failed", _("Failed")
 
+    class Kind(models.TextChoices):
+        TICKETS = "tickets", _("Booking confirmed (e-tickets)")
+        CANCELLED = "cancelled", _("Booking cancelled")
+
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="email_deliveries")
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.TICKETS)
     provider = models.CharField(max_length=10)                        # "smtp" (Gmail) or "console"
     recipient = models.EmailField()
     status = models.CharField(max_length=6, choices=Status.choices)

@@ -1,0 +1,85 @@
+{% extends "bookings/email/base.html" %}
+{% load i18n translate_db %}
+{% comment %}
+The booking confirmation (sent after the payment was verified): logo_src, header_src, poster_src and each
+ticket.qr_src are cid: images attached inside the email, see bookings/emails.py.
+{% endcomment %}
+{% block title %}{% translate "Booking confirmed - ClassicCinema" %}{% endblock %}
+{% block preheader %}{% blocktranslate trimmed with title=movie.title starts_at=starts_at|date:"D j M" starts_at2=starts_at|time:"g:i A" seats=seats|join:", " code=booking.code %}{{ title }} &middot; {{ starts_at }} at {{ starts_at2 }} &middot; Seats {{ seats }} &middot; Booking {{ code }}{% endblocktranslate %}{% endblock %}
+{% block content %}<!-- marquee: Booking Confirmed. A picture when one can be shown: email apps (Gmail on iPhone in dark mode)
+     recolour text and backgrounds but never pictures, so the header keeps the site's velvet and gold everywhere. -->
+{% if header_src %}<tr><td style="padding:0;line-height:0;font-size:0;"><img src="{{ header_src }}" width="600" alt="{% translate 'Booking confirmed - PAID' %}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>
+<tr><td align="center" class="pad" style="padding:18px 32px 0;font-size:15px;color:#4a3540;">{% translate "Booking reference" %} <b style="letter-spacing:2px;color:#1f0d14;">{{ booking.code }}</b></td></tr>
+{% else %}<tr><td bgcolor="#f3e2bd" style="background-color:#f3e2bd;padding:0;border-top:1px solid #e4d6c3;border-bottom:1px solid #e4d6c3;">
+<div style="font-size:0;line-height:0;text-align:center;padding:14px 0 0;">{% for i in "1234567890123456" %}<span style="display:inline-block;width:7px;height:7px;margin:0 5px;border-radius:50%;background:#c58a2c;"></span>{% endfor %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" class="pad" style="padding:22px 32px 8px;">
+<div style="display:inline-block;padding:5px 14px;border-radius:999px;background:#22c55e;color:#052e14;font-size:12px;font-weight:800;letter-spacing:2px;">{% translate "&#10003;&nbsp; PAID" %}</div>
+<h1 class="hero-title" style="margin:14px 0 6px;font-family:'Big Shoulders Display','Oswald','Arial Narrow',Arial,sans-serif;font-size:44px;line-height:1;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:#1f0d14;">{% translate "Booking Confirmed" %}</h1>
+<p style="margin:0;font-size:15px;color:#4a3540;">{% translate "Booking reference" %} <b style="letter-spacing:2px;color:#1f0d14;">{{ booking.code }}</b></p>
+</td></tr></table>
+<div style="font-size:0;line-height:0;text-align:center;padding:16px 0 14px;">{% for i in "1234567890123456" %}<span style="display:inline-block;width:7px;height:7px;margin:0 5px;border-radius:50%;background:#c58a2c;"></span>{% endfor %}</div>
+</td></tr>
+{% endif %}
+
+<!-- greeting -->
+<tr><td class="pad" style="padding:28px 32px 6px;">
+<p style="margin:0 0 8px;font-size:18px;font-weight:700;color:#1f0d14;">{% blocktranslate trimmed with first_name=first_name %}Dear {{ first_name }},{% endblocktranslate %}</p>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#4a3540;">{% translate "Thank you for booking with ClassicCinema. Your payment was received and your seats are reserved. Your tickets are below: show the QR codes at the hall entrance." %}</p>
+</td></tr>
+
+{% include "bookings/email/movie_details.html" %}
+
+<!-- payment -->
+<tr><td class="pad" style="padding:0 32px 8px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e4d6c3;border-bottom:1px solid #e4d6c3;font-size:14px;color:#4a3540;">
+<tr><td style="padding:14px 0 2px;">{% translate "Booking reference" %}</td><td align="{{ end }}" style="padding:14px 0 2px;font-weight:700;letter-spacing:1.5px;color:#1f0d14;">{{ booking.code }}</td></tr>
+<tr><td style="padding:4px 0;">{% translate "Payment status" %}</td><td align="{{ end }}" style="padding:4px 0;"><span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:800;letter-spacing:1.5px;">{% translate "PAID" %}</span></td></tr>
+{% for line in summary.lines %}<tr><td style="padding:4px 0;">{{ line.count }} &times; {{ line.name|tr }}</td><td align="{{ end }}" style="padding:4px 0;">{% blocktranslate trimmed with total=line.total %}{{ total }} SAR{% endblocktranslate %}</td></tr>{% endfor %}
+{% if summary.food_total %}<tr><td style="padding:4px 0;">{% translate "Snacks &amp; drinks" %}</td><td align="{{ end }}" style="padding:4px 0;">{% blocktranslate trimmed with food_total=summary.food_total %}{{ food_total }} SAR{% endblocktranslate %}</td></tr>{% endif %}
+{% if summary.discount %}<tr><td style="padding:4px 0;color:#15803d;">{{ summary.offer_name|tr }}</td><td align="{{ end }}" style="padding:4px 0;color:#15803d;">{% blocktranslate trimmed with discount=summary.discount %}&minus;{{ discount }} SAR{% endblocktranslate %}</td></tr>{% endif %}
+<tr><td style="padding:10px 0 16px;font-size:16px;font-weight:700;color:#1f0d14;">{% translate "Total paid" %}</td><td align="{{ end }}" style="padding:10px 0 16px;font-size:24px;font-weight:800;color:#9a6a14;">{% blocktranslate trimmed with total=booking.total %}{{ total }} SAR{% endblocktranslate %}</td></tr>
+</table>
+<p style="margin:8px 0 0;font-size:12px;color:#8a7682;">{% translate "VAT included." %}{% if paid_at %} {% blocktranslate trimmed with paid_at=paid_at|date:"j M Y, g:i A" %}Paid {{ paid_at }}.{% endblocktranslate %}{% endif %}</p>
+</td></tr>
+
+<!-- the tickets: one QR per seat -->
+<tr><td class="pad" style="padding:26px 32px 4px;">
+<h3 style="margin:0 0 4px;font-family:'Big Shoulders Display','Oswald','Arial Narrow',Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#1f0d14;">{% translate "Your tickets" %}</h3>
+<p style="margin:0 0 14px;font-size:13.5px;color:#7a6470;">{% translate "One QR code per seat. Each ticket can be scanned once." %}</p>
+
+</td></tr>
+{% for ticket in tickets %}
+<tr><td class="pad" style="padding:0 32px 14px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff8ea;border:1px solid #e8d6b4;border-radius:16px;color:#1f0d14;">
+<tr>
+{% if ticket.qr_src %}<td width="170" class="stack qr-cell" valign="middle" style="padding:{% if rtl %}16px 16px 16px 0{% else %}16px 0 16px 16px{% endif %};"><img src="{{ ticket.qr_src }}" width="150" height="150" alt="{% blocktranslate trimmed with code=ticket.code %}QR code, ticket {{ code }}{% endblocktranslate %}" style="display:inline-block;width:150px;height:150px;background:#ffffff;border-radius:10px;"></td>{% endif %}
+<td class="stack seat-cell" valign="middle" style="padding:{% if rtl %}16px 14px 16px 20px{% else %}16px 20px 16px 14px{% endif %};border-{{ start }}:2px dashed #c9b48f;">
+<div style="font-size:11px;font-weight:800;letter-spacing:3px;color:#9a6a14;">{% blocktranslate trimmed with counter=forloop.counter tickets=tickets|length %}ADMIT ONE &middot; {{ counter }} OF {{ tickets }}{% endblocktranslate %}</div>
+<div style="margin:4px 0 2px;font-family:'Big Shoulders Display','Oswald','Arial Narrow',Arial,sans-serif;font-size:40px;line-height:1;font-weight:800;color:#1f0d14;">{% blocktranslate trimmed with seat=ticket.seat %}Seat {{ seat }}{% endblocktranslate %}</div>
+<div style="font-size:13px;color:#5b4651;">{{ ticket.seat_name }} &middot; {{ hall.name|tr }} &middot; {{ starts_at|date:"D j M" }} {{ starts_at|time:"g:i A" }}</div>
+<div style="margin-top:8px;font-size:12px;color:#5b4651;">{% translate "Ticket" %} <b style="letter-spacing:1.5px;color:#1f0d14;">{{ ticket.code }}</b></div>
+</td>
+</tr>
+</table>
+</td></tr>
+{% endfor %}
+
+<!-- button (only with a stable public address: spam filters distrust links to temporary tunnels) -->
+{% if show_links %}<tr><td align="center" class="pad" style="padding:14px 32px 8px;">
+<a href="{{ ticket_url }}" style="display:inline-block;padding:14px 28px;border-radius:12px;background:#c58a2c;color:#1f0d14;font-weight:800;font-size:15px;text-decoration:none;">{% translate "View your e-tickets online" %}</a>
+</td></tr>{% endif %}
+
+<!-- good to know -->
+<tr><td class="pad" style="padding:18px 32px 26px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eadc;border-radius:14px;font-size:13.5px;line-height:1.6;color:#4a3540;">
+<tr><td style="padding:14px 18px;">
+<b style="color:#1f0d14;">{% translate "Good to know" %}</b><br>
+{% blocktranslate trimmed with checkin_opens=checkin_opens checkin_closes=checkin_closes %}&bull; Entry opens {{ checkin_opens }} minutes before the show and closes {{ checkin_closes }} minutes after it starts.{% endblocktranslate %}<br>
+{% translate "&bull; Show the QR codes on your phone or printed. Each code lets one person in, once." %}<br>
+{% if summary.food %}{% translate "&bull; Show any of your QR codes at the snack counter to pick up your order." %}<br>{% endif %}
+{% translate "&bull; Plans changed? You can cancel from My Bookings before the show starts." %}
+</td></tr>
+</table>
+</td></tr>
+
+{% endblock %}

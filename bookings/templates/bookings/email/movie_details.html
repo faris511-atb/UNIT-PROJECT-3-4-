@@ -1,0 +1,32 @@
+{% load i18n translate_db %}{# The movie, the cinema, the date and time, the seats and the snacks: in the confirmation and the cancellation emails #}
+<!-- the movie -->
+<tr><td class="pad" style="padding:22px 32px 6px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e4d6c3;border-radius:18px;">
+<tr>
+{% if poster_src %}<td width="130" valign="top" style="padding:{% if rtl %}18px 18px 18px 0{% else %}18px 0 18px 18px{% endif %};"><img src="{{ poster_src }}" width="130" class="poster" alt="{% blocktranslate trimmed with title=movie.title %}{{ title }} poster{% endblocktranslate %}" style="display:block;width:130px;height:auto;border-radius:12px;"></td>{% endif %}
+<td valign="top" style="padding:18px 18px 18px 18px;">
+<span style="display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.5px;{% if hall.experience == 'imax' %}background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc;{% elif hall.experience == 'suites' %}background:#fdf0dc;color:#7a4a12;border:1px solid #e2b77a;{% else %}background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;{% endif %}">{{ hall.get_experience_display }}</span>
+<h2 class="movie-title" style="margin:10px 0 4px;font-family:'Big Shoulders Display','Oswald','Arial Narrow',Arial,sans-serif;font-size:32px;line-height:1.05;font-weight:800;color:#1f0d14;">{{ movie.title }}</h2>
+<p style="margin:0 0 14px;font-size:13.5px;color:#7a6470;">{{ movie.get_age_rating_display }} &middot; {{ movie.get_category_display }}</p>
+<p style="margin:0;font-size:15px;font-weight:700;color:#9a6a14;">{{ starts_at|date:"l j F" }}</p>
+<p style="margin:2px 0 0;font-size:22px;font-weight:800;color:#1f0d14;">{{ starts_at|time:"g:i A" }}</p>
+</td>
+</tr>
+</table>
+</td></tr>
+
+<!-- the details -->
+<tr><td class="pad" style="padding:16px 32px 6px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;color:#1f0d14;">
+<tr>
+<td width="50%" valign="top" class="stack stack-gap" style="padding:{% if rtl %}0 0 16px 10px{% else %}0 10px 16px 0{% endif %};"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6470;">{% translate "Cinema" %}</div><div style="margin-top:3px;font-weight:700;">{{ cinema.name|tr }}</div><div style="font-size:13px;color:#7a6470;">{{ cinema.area|tr }}, {{ cinema.district|tr }}</div></td>
+<td width="50%" valign="top" class="stack stack-gap" style="padding:{% if rtl %}0 10px 16px 0{% else %}0 0 16px 10px{% endif %};"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6470;">{% translate "Auditorium" %}</div><div style="margin-top:3px;font-weight:700;">{{ hall.name|tr }}</div><div style="font-size:13px;color:#7a6470;">{{ hall.get_experience_display }}</div></td>
+</tr>
+<tr>
+<td valign="top" class="stack stack-gap" style="padding:{% if rtl %}0 0 16px 10px{% else %}0 10px 16px 0{% endif %};"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6470;">{% translate "Date &amp; time" %}</div><div style="margin-top:3px;font-weight:700;">{{ starts_at|date:"D j M Y" }} &middot; {{ starts_at|time:"g:i A" }}</div></td>
+<td valign="top" class="stack stack-gap" style="padding:{% if rtl %}0 10px 16px 0{% else %}0 0 16px 10px{% endif %};"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6470;">{% translate "Tickets" %}</div><div style="margin-top:3px;font-weight:700;">{% blocktranslate trimmed count seats=seats|length %}{{ seats }} ticket{% plural %}{{ seats }} tickets{% endblocktranslate %}</div></td>
+</tr>
+<tr><td colspan="2" style="padding:0 0 16px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6470;margin-bottom:6px;">{% translate "Seats" %}</div>{% for seat in seats %}<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border-radius:8px;background:#c58a2c;color:#1f0d14;font-weight:800;font-size:15px;">{{ seat }}</span>{% endfor %}</td></tr>
+{% if summary.food and not cancelled_at %}<tr><td colspan="2" style="padding:0 0 16px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7a6470;margin-bottom:4px;">{% translate "Snacks to pick up" %}</div>{% for f in summary.food %}<div style="font-size:14px;color:#4a3540;">{{ f.quantity }} &times; {{ f.name|tr }}{% if f.size_name %} ({{ f.size_name|tr }}){% endif %}</div>{% endfor %}</td></tr>{% endif %}
+</table>
+</td></tr>

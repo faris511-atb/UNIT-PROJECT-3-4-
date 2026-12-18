@@ -91,6 +91,19 @@
     </section>
   {% endif %}
 
+  {% if is_mine and booking.status == "confirmed" %}
+    <form class="ticket-email" method="post" action="{% url 'bookings:email_ticket' booking.code %}">
+      {% csrf_token %}
+      <i class="bi bi-envelope-check"></i>
+      {% if booking.ticket_emailed_at %}
+        <span>{% translate "Sent to" %} <b>{{ recipient }}</b> {% blocktranslate trimmed with ticket_emailed_at=booking.ticket_emailed_at|timesince %}{{ ticket_emailed_at }} ago.{% endblocktranslate %}</span>
+      {% else %}
+        <span>{% translate "Your tickets were not emailed yet (to" %} <b>{{ recipient }}</b>).</span>
+      {% endif %}
+      <button class="edit-link" type="submit"><i class="bi bi-send"></i> {% if booking.ticket_emailed_at %}{% translate "Send again" %}{% else %}{% translate "Send now" %}{% endif %}</button>
+    </form>
+  {% endif %}
+
   <div class="ticket-actions">
     <a class="btn btn-yellow" href="{% url 'bookings:my_bookings' %}"><span class="btn-icon"><i class="bi bi-ticket-detailed"></i></span> {% translate "My Bookings" %}</a>
     <a class="btn btn-dark" href="{% url 'movies:detail' movie.id %}"><span class="btn-icon"><i class="bi bi-film"></i></span> {% translate "About the movie" %}</a>

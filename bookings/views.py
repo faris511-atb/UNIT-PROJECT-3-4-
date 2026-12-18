@@ -6,7 +6,7 @@ the seats they chose stay in the session while they log in or sign up.
 
 Payment (Moyasar): "Continue to payment" on step 4 HOLDS the seats (a PENDING booking, bookings/checkout.py). Step 5
 shows Moyasar's payment form. When Moyasar sends the customer back (payment_return) or calls the webhook, the server
-fetches the payment from Moyasar's API and only then confirms the booking and makes the tickets."""
+fetches the payment from Moyasar's API and only then confirms the booking, makes the tickets and emails them."""
 
 import json
 import logging
@@ -40,6 +40,7 @@ from bookings.models import Booking, BookingSeat, Showtime, Ticket, WebhookEvent
 from accounts.models import get_profile
 from bookings import checkout, moyasar, tickets as ticket_codes
 from bookings.checkout import CheckoutExpired, SeatTaken
+from bookings.emails import send_cancellation_email, send_ticket_email, ticket_recipient
 from bookings.qr import qr_image
 from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
 from food.pricing import best_offer, food_lines, offer_saving
@@ -439,6 +440,8 @@ def payment_save(request: HttpRequest, code: str) -> JsonResponse:
         return JsonResponse({"ok": True}, status=201)    # the callback / webhook will still check it
     if str((data.get("metadata") or {}).get("booking_code")) == booking.code:
         outcome = checkout.apply_payment(data, booking=booking, source="form")
+        if outcome.newly_confirmed:                     # e.g. a wallet payment that is already paid at this point
+            send_ticket_email(outcome.booking)
     return JsonResponse({"ok": True}, status=201)
 
 
@@ -477,6 +480,7 @@ def payment_outcome_response(request, outcome, booking) -> HttpResponse:
                 profile.save(update_fields=["phone"])
         if outcome.newly_confirmed:
             messages.success(request, _("Payment received. Your booking %(code)s is confirmed.") % {"code": booking.code})
+            send_confirmation(request, booking)
         elif result == "duplicate_refunded":
             messages.info(request, outcome.message)
         return redirect("bookings:ticket", code=booking.code)
@@ -492,6 +496,15 @@ def payment_outcome_response(request, outcome, booking) -> HttpResponse:
     else:
         messages.error(request, outcome.message or _("The payment could not be confirmed."))
     return redirect("bookings:payment")
+
+
+def send_confirmation(request, booking) -> None:
+    """Email the tickets. A failed email never undoes the booking: it is logged and can be sent again."""
+    if send_ticket_email(booking):
+        messages.info(request, _("Your tickets were emailed to %(email)s.") % {"email": ticket_recipient(booking)})
+    else:
+        messages.warning(request, _("We couldn't email your tickets right now. They are saved here and in My Bookings, "
+                                    "and you can send them again from this page."))
 
 
 @login_required
@@ -546,6 +559,8 @@ def moyasar_webhook(request: HttpRequest) -> HttpResponse:
                                     live=bool(event.get("live")), result=outcome.result)
     except IntegrityError:
         pass                                                           # the same event arrived twice at once
+    if outcome.newly_confirmed:
+        send_ticket_email(outcome.booking)
     return HttpResponse("OK")
 
 
@@ -707,6 +722,7 @@ def ticket(request: HttpRequest, code: str) -> HttpResponse:
         "payment": booking.payments.filter(is_booking_payment=True).first(),
         "checkin_opens": settings.CHECKIN_OPENS_MINUTES, "checkin_closes": settings.CHECKIN_CLOSES_MINUTES,
         "is_mine": owns_booking(request, booking),
+        "recipient": ticket_recipient(booking),
         "first_name": booking.full_name.split()[0],
         "experience_info": EXPERIENCES[showtime.hall.experience],
     })
@@ -745,6 +761,22 @@ def owns_booking(request, booking) -> bool:
     return by_account or booking.code in request.session.get(MY_BOOKINGS, [])
 
 
+@require_POST
+def email_ticket(request: HttpRequest, code: str) -> HttpResponse:
+    """Send the e-ticket again (owner only)."""
+    booking = get_object_or_404(Booking.objects.select_related("showtime__movie", "showtime__hall__cinema", "user"),
+                                code=code, is_box_office=False)
+    if not owns_booking(request, booking):
+        raise PermissionDenied
+    if booking.status != Booking.Status.CONFIRMED:
+        messages.error(request, _("Only a paid, confirmed booking can be emailed."))
+    elif send_ticket_email(booking):
+        messages.success(request, _("The e-ticket was sent to %(email)s.") % {"email": ticket_recipient(booking)})
+    else:
+        messages.error(request, _("The email could not be sent right now. Please try again in a few minutes."))
+    return redirect("bookings:ticket", code=booking.code)
+
+
 def cancel_booking(request: HttpRequest, code: str) -> HttpResponse:
     """GET: the confirmation page.  POST: cancel the booking and free the seats."""
     if request.method != "POST":
@@ -775,6 +807,8 @@ def cancel_booking(request: HttpRequest, code: str) -> HttpResponse:
             elif refunded is False:
                 messages.warning(request, _("Your refund could not be started automatically. Our team has been "
                                             "notified and will refund you."))
+            if send_cancellation_email(booking, refunded):            # a failed email never undoes the cancel
+                messages.info(request, _("We emailed the cancellation to %(email)s.") % {"email": ticket_recipient(booking)})
     return redirect("bookings:my_bookings")
 
 

@@ -1,6 +1,6 @@
 from django.contrib import admin, messages
 
-from bookings.models import (Booking, BookingItem, BookingSeat, Cinema, Hall, Payment,
+from bookings.models import (Booking, BookingItem, BookingSeat, Cinema, EmailDelivery, Hall, Payment,
                              Showtime, Ticket, WebhookEvent)
 
 
@@ -62,18 +62,31 @@ class TicketInline(ReadOnlyInline):
     readonly_fields = fields
 
 
+class EmailDeliveryInline(ReadOnlyInline):
+    model = EmailDelivery
+    fields = ["created_at", "kind", "provider", "recipient", "status", "error"]
+    readonly_fields = fields
+
+
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     list_display = ["code", "full_name", "user", "showtime", "seats_text", "total", "status", "paid_at", "created_at"]
     list_filter = ["status", "is_box_office", "showtime__hall__cinema"]
     search_fields = ["code", "full_name", "phone", "email", "user__username", "payments__moyasar_id"]
     raw_id_fields = ["user"]
-    readonly_fields = ["paid_at", "hold_expires_at", "card_last4"]
-    inlines = [BookingSeatInline, BookingItemInline, PaymentInline, TicketInline]
+    readonly_fields = ["paid_at", "hold_expires_at", "ticket_emailed_at", "card_last4"]
+    inlines = [BookingSeatInline, BookingItemInline, PaymentInline, TicketInline, EmailDeliveryInline]
+    actions = ["resend_confirmation"]
+
+    @admin.action(description="Email the confirmation and tickets again")
+    def resend_confirmation(self, request, queryset):
+        from bookings.emails import send_ticket_email
+        sent = sum(1 for booking in queryset.filter(status=Booking.Status.CONFIRMED) if send_ticket_email(booking))
+        self.message_user(request, f"{sent} email(s) sent.", messages.SUCCESS if sent else messages.WARNING)
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
-    """Payment records and logs are never edited by hand: they mirror Moyasar."""
+    """Payment records and logs are never edited by hand: they mirror Moyasar and the emails sent."""
 
     def has_add_permission(self, request):
         return False
@@ -102,6 +115,9 @@ class PaymentAdmin(ReadOnlyAdmin):
             except moyasar.MoyasarError as error:
                 self.message_user(request, f"{payment.moyasar_id}: {error}", messages.ERROR)
                 continue
+            if outcome.newly_confirmed:
+                from bookings.emails import send_ticket_email
+                send_ticket_email(outcome.booking)
             self.message_user(request, f"{payment.moyasar_id}: {outcome.result}")
 
 
@@ -114,6 +130,13 @@ class TicketAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(EmailDelivery)
+class EmailDeliveryAdmin(ReadOnlyAdmin):
+    list_display = ["created_at", "booking", "kind", "recipient", "provider", "status"]
+    list_filter = ["kind", "status", "provider"]
+    search_fields = ["booking__code", "recipient"]
 
 
 @admin.register(WebhookEvent)

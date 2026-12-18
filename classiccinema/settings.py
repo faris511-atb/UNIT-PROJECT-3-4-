@@ -107,8 +107,24 @@ CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
 
-# The public address of the site (Moyasar sends the customer back to it after paying)
-SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
+# ---------------------------------------------------------------- email (Gmail SMTP: the e-tickets and the password codes)
+# Gmail: SMTP_USER is your Gmail address, SMTP_PASSWORD is a Google "App Password" (16 letters, not your normal password).
+# OTP_LOG_TO_CONSOLE=True prints the emails in the terminal instead of sending them (for testing without Gmail).
+SMTP_USER = os.environ.get("SMTP_USER", "")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+EMAIL_LOG_TO_CONSOLE = env_bool("OTP_LOG_TO_CONSOLE", False) or not (SMTP_USER and SMTP_PASSWORD)
+if EMAIL_LOG_TO_CONSOLE:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("SMTP_PORT", "587"))
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = SMTP_USER
+EMAIL_HOST_PASSWORD = SMTP_PASSWORD
+EMAIL_TIMEOUT = 20
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or (f"ClassicCinema <{SMTP_USER}>" if SMTP_USER else "ClassicCinema <no-reply@classiccinema.local>")
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")     # used for the links inside the emails
 
 # The site can be opened at SITE_URL too (for example a Cloudflare / ngrok tunnel to test on a phone): allow its host,
 # and trust its https:// origin for forms (the tunnel talks to runserver over http, so Django must be told).
@@ -152,7 +168,7 @@ LOGGING = {
     "formatters": {"plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"}},
     "handlers": {
         "console": {"class": "logging.StreamHandler", "formatter": "plain"},
-        # payments.log: every payment check, webhook and refund (no card numbers, no keys)
+        # payments.log: every payment check, webhook, refund and email attempt (no card numbers, no keys)
         "payments_file": {"class": "logging.handlers.RotatingFileHandler", "filename": BASE_DIR / "payments.log",
                           "maxBytes": 2_000_000, "backupCount": 5, "formatter": "plain", "encoding": "utf-8"},
     },

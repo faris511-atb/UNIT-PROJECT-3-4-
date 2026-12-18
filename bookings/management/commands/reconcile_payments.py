@@ -3,7 +3,7 @@
 Safety net (run it every few minutes with cron / Task Scheduler in production):
 1. Frees the seats of checkouts whose hold has ended.
 2. Checks with Moyasar every payment that is still "initiated" (for example the customer closed the page during
-   3-D Secure and the webhook was missed). A payment that turns out paid confirms its booking.
+   3-D Secure and the webhook was missed). A payment that turns out paid confirms its booking and emails it.
 """
 
 from datetime import timedelta
@@ -12,6 +12,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from bookings import checkout, moyasar
+from bookings.emails import send_ticket_email
 from bookings.models import Payment
 
 
@@ -36,6 +37,8 @@ class Command(BaseCommand):
             except moyasar.MoyasarError as error:
                 self.stdout.write(self.style.ERROR(f"{payment.moyasar_id}: {error}"))
                 continue
+            if outcome.newly_confirmed:
+                send_ticket_email(outcome.booking)
             self.stdout.write(f"{payment.moyasar_id} ({payment.booking.code}): {outcome.result}")
         attention = Payment.objects.filter(needs_attention=True).count()
         if attention:

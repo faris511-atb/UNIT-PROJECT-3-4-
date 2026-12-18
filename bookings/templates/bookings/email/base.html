@@ -1,0 +1,60 @@
+{% load i18n %}{% comment %}
+The frame of every ClassicCinema email (bookings/emails.py): the page, the phone layout, the logo and the footer.
+Tables and inline styles, because email apps (Gmail, Outlook) ignore CSS files. Light colours on purpose: they look
+right everywhere, and Gmail's dark mode turns them into a dark version itself (a dark email is turned light, which made
+it pink). No red or pink backgrounds: dark mode would make them pink. Pictures are cid: images inside the email.
+No card details are ever put in an email.
+{% endcomment %}<!DOCTYPE html>
+<html lang="{{ lang|default:'en' }}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{% block title %}ClassicCinema{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:0;}
+img{border:0;outline:none;text-decoration:none;}
+a{color:#9a6a14;}
+@media only screen and (max-width:620px){
+.wrap{padding:14px 8px!important;}
+.box{border-radius:18px!important;}
+.pad{padding-left:20px!important;padding-{{ end }}:20px!important;}
+.stack{display:block!important;width:100%!important;box-sizing:border-box;}
+.stack-gap{padding:0 0 14px 0!important;}
+.poster{width:110px!important;}
+.hero-title{font-size:34px!important;letter-spacing:3px!important;}
+.movie-title{font-size:26px!important;}
+.qr-cell{text-align:center!important;padding:20px 20px 8px!important;}
+.seat-cell{text-align:center!important;padding:14px 20px 20px!important;border-{{ start }}:0!important;border-top:2px dashed #c9b48f!important;}
+}
+</style>
+</head>
+<body dir="{% if rtl %}rtl{% else %}ltr{% endif %}" style="margin:0;padding:0;direction:{% if rtl %}rtl{% else %}ltr{% endif %};text-align:{{ start }};background:#efe6d9;color:#1f0d14;font-family:'Figtree','Segoe UI',Tahoma,Helvetica,Arial,sans-serif;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efe6d9;">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe6d9;">
+<tr><td align="center" class="wrap" style="padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="box" style="max-width:600px;background:#faf5ee;border:1px solid #e4d6c3;border-radius:24px;overflow:hidden;">
+
+<!-- logo -->
+<tr><td class="pad" style="padding:24px 32px 20px;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+{% if logo_src %}<td style="vertical-align:middle;padding-{{ end }}:10px;"><img src="{{ logo_src }}" width="36" height="30" alt="" style="display:block;width:36px;height:30px;"></td>{% endif %}
+<td style="vertical-align:middle;font-family:'Big Shoulders Display','Oswald','Arial Narrow',Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:.5px;color:#1f0d14;"><span dir="ltr">Classic<span style="color:#c58a2c;">Cinema</span></span></td>
+</tr></table>
+</td></tr>
+
+{% block content %}{% endblock %}
+
+<!-- footer -->
+<tr><td align="center" class="pad" style="padding:18px 32px 24px;border-top:1px solid #e4d6c3;font-size:12px;line-height:1.6;color:#8a7682;">
+{% translate "ClassicCinema &middot; Riyadh, Saudi Arabia" %}<br>
+{% block footer_note %}{% translate "You received this email because a booking was made with this address at" %} {% if show_links %}<a href="{{ site_url }}" style="color:#7a6470;">ClassicCinema</a>{% else %}ClassicCinema{% endif %}.{% endblock %}
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

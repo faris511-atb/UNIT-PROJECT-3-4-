@@ -1,0 +1,19 @@
+{% load i18n %}{% translate "BOOKING CANCELLED" %}
+
+{% blocktranslate %}Dear {{ first_name }},{% endblocktranslate %}
+
+{% translate "Your booking was cancelled. The seats are free again and the QR tickets of this booking can no longer be used." %}
+
+{{ movie.title }} - {{ hall.get_experience_display }}
+{% translate "Cinema:" %} {{ cinema.name }} ({{ cinema.area }}, {{ cinema.district }})
+{% translate "Date:" %} {{ starts_at|date:"l j F Y" }}
+{% translate "Time:" %} {{ starts_at|time:"g:i A" }}
+{% translate "Auditorium:" %} {{ hall.name }}
+{% translate "Seats:" %} {{ seats|join:", " }}
+
+{% translate "Booking reference:" %} {{ booking.code }}
+{% translate "Booking status:" %} {% translate "CANCELLED" %}
+{% if refunded %}{% blocktranslate with total=booking.total %}Refunded: {{ total }} SAR to the card you paid with (banks usually show it within 5 to 14 days){% endblocktranslate %}
+{% elif refunded is False %}{% blocktranslate with total=booking.total %}Refund: in progress. Our team has been notified and will refund {{ total }} SAR to your card.{% endblocktranslate %}
+{% endif %}
+{% translate "ClassicCinema, Riyadh" %}

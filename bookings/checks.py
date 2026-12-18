@@ -16,6 +16,10 @@ def _mode(key: str) -> str:
 def payment_settings(app_configs, **kwargs):
     problems = []
     public, secret = settings.MOYASAR_PUBLISHABLE_KEY, settings.MOYASAR_SECRET_KEY
+    if settings.EMAIL_LOG_TO_CONSOLE:
+        problems.append(Warning("The emails (e-tickets) are printed in the terminal, not sent.",
+                                hint="Put SMTP_USER (the Gmail address) and SMTP_PASSWORD (a Google App Password) in "
+                                "the .env file, and OTP_LOG_TO_CONSOLE=False.", id="bookings.W004"))
     if not (public and secret):
         problems.append(Warning("Moyasar keys are not set: online payment is turned off.",
                                 hint="Put MOYASAR_PUBLISHABLE_KEY and MOYASAR_SECRET_KEY in .env.", id="bookings.W001"))
