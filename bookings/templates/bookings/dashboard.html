@@ -1,0 +1,218 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+{% load static humanize_sar %}
+
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+
+{% block content %}
+<div class="container page dashboard">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-speedometer2"></i> {% if as_home %}{% blocktranslate trimmed with first_name=user.first_name|default:user.username %}Welcome back, {{ first_name }}{% endblocktranslate %}{% else %}{% translate "Team only" %}{% endif %}</p>
+      <h1>{% translate "Dashboard" %}</h1>
+    </div>
+    <div class="actions">
+      {% if as_home %}<a class="btn btn-dark" href="{% url 'main:home' %}?view=site"><span class="btn-icon"><i class="bi bi-house"></i></span> {% translate "Visitors' home" %}</a>{% endif %}
+      {% if user.is_staff %}<a class="btn btn-yellow" href="{% url 'admin:index' %}"><span class="btn-icon"><i class="bi bi-gear"></i></span> {% translate "Admin panel" %}</a>{% endif %}
+    </div>
+  </div>
+
+  {# Which sales: a GET filter, so it stays in the URL. Box office tabs only when sample sales exist. #}
+  {% if sources|length > 1 %}
+    <nav class="seg-tabs" aria-label="{% translate 'Sales source' %}">
+      {% for key, label in sources.items %}
+        <a class="seg-tab {% if key == source %}active{% endif %}" href="?source={{ key }}" {% if key == source %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% if source != "online" %}<p class="dash-note d-flex align-items-center gap-2"><i class="bi bi-info-circle"></i> {% translate "Box office bookings are sample data from" %} <code>{% translate "seed_cinemas --sample-sales" %}</code>{% translate ". Remove them with" %} <code>{% translate "python manage.py remove_sample_sales" %}</code>.</p>{% endif %}
+  {% else %}
+    <p class="dash-note d-flex align-items-center gap-2"><i class="bi bi-broadcast"></i> {% translate "Live numbers from the real online bookings, paid and verified through Moyasar." %}</p>
+  {% endif %}
+
+  {% if not totals.bookings and source == "online" %}
+    <div class="card dash-empty d-flex flex-wrap align-items-center gap-3">
+      <i class="bi bi-ticket-perforated"></i>
+      <div><b>{% translate "No paid bookings yet" %}</b><span>{% translate "The numbers fill in as soon as a customer pays for a booking. Try it with a Moyasar test card." %}</span></div>
+      <a class="btn btn-yellow" href="{% url 'movies:all' %}"><span class="btn-icon"><i class="bi bi-film"></i></span> {% translate "Book a movie" %}</a>
+    </div>
+  {% endif %}
+
+  {# The headline numbers (Sum and Count over the confirmed bookings) #}
+  <div class="kpi-grid">
+    <div class="card kpi kpi-main"><span>{% translate "Total revenue" %}</span><b>{{ totals.revenue|sar }}</b><small>{% blocktranslate trimmed count bookings=totals.bookings with average=totals.average|sar %}{{ bookings }} booking &middot; average {{ average }}{% plural %}{{ bookings }} bookings &middot; average {{ average }}{% endblocktranslate %}</small></div>
+    <div class="card kpi"><span><i class="bi bi-ticket-perforated"></i> {% translate "Ticket sales" %}</span><b>{{ totals.ticket_revenue|sar }}</b><small>{% blocktranslate trimmed count tickets=totals.tickets %}{{ tickets }} ticket sold{% plural %}{{ tickets }} tickets sold{% endblocktranslate %}</small></div>
+    <div class="card kpi"><span><i class="bi bi-cup-straw"></i> {% translate "Snacks &amp; drinks" %}</span><b>{{ totals.food|sar }}</b><small>{% translate "before deal discounts" %}</small></div>
+    <div class="card kpi"><span><i class="bi bi-tag"></i> {% translate "Deal discounts" %}</span><b>&minus;{{ totals.discounts|sar }}</b><small>{% blocktranslate trimmed count cancelled=totals.cancelled %}{{ cancelled }} cancelled booking{% plural %}{{ cancelled }} cancelled bookings{% endblocktranslate %}</small></div>
+  </div>
+
+  {# Live: payments, tickets at the door and emails (online bookings only) #}
+  <section class="section-tight">
+    <div class="section-head"><h2>{% translate "Payments &amp; tickets" %}</h2><p class="muted">{% translate "online bookings, live" %}</p></div>
+    <div class="live-grid">
+      <div class="card kpi"><span><i class="bi bi-credit-card-2-front"></i> {% translate "Paid through Moyasar" %}</span><b>{{ live.paid_total|sar }}</b><small>{% blocktranslate trimmed count paid_count=live.paid_count %}{{ paid_count }} payment verified{% plural %}{{ paid_count }} payments verified{% endblocktranslate %} &middot; {% blocktranslate trimmed count failed=live.failed %}{{ failed }} declined attempt{% plural %}{{ failed }} declined attempts{% endblocktranslate %}</small></div>
+      <div class="card kpi"><span><i class="bi bi-arrow-counterclockwise"></i> {% translate "Refunded" %}</span><b>{{ live.refunded_total|sar }}</b><small>{% blocktranslate trimmed count refunded_count=live.refunded_count %}{{ refunded_count }} refund{% plural %}{{ refunded_count }} refunds{% endblocktranslate %}{% if live.attention %} &middot; <a href="{% url 'admin:bookings_payment_changelist' %}?needs_attention__exact=1">{% blocktranslate trimmed count attention=live.attention %}{{ attention }} needs attention{% plural %}{{ attention }} need attention{% endblocktranslate %}</a>{% endif %}</small></div>
+      <div class="card kpi"><span><i class="bi bi-hourglass-split"></i> {% translate "Paying right now" %}</span><b>{{ live.holding }}</b><small>{% blocktranslate trimmed count counter=live.holding with conversion=live.conversion %}seat hold open &middot; {{ conversion }}% of checkouts paid{% plural %}seat holds open &middot; {{ conversion }}% of checkouts paid{% endblocktranslate %}</small></div>
+      <div class="card kpi"><span><i class="bi bi-qr-code-scan"></i> {% translate "At the door" %}</span><b>{{ live.checked_in }}<small class="kpi-of"> / {{ live.tickets }}</small></b><small>{% translate "tickets checked in" %}{% if live.attendance is not None %} {% blocktranslate trimmed with attendance=live.attendance %}&middot; {{ attendance }}% of past shows{% endblocktranslate %}{% endif %} {% blocktranslate trimmed with upcoming_tickets=live.upcoming_tickets %}&middot; {{ upcoming_tickets }} upcoming{% endblocktranslate %}</small></div>
+      <div class="card kpi"><span><i class="bi bi-envelope-check"></i> {% translate "Confirmation emails" %}</span><b>{{ live.emails_sent }}</b><small>{% blocktranslate trimmed with emails_failed=live.emails_failed %}sent &middot; {{ emails_failed }} failed{% endblocktranslate %}{% if live.not_emailed %} {% blocktranslate trimmed count not_emailed=live.not_emailed %}&middot; {{ not_emailed }} booking not emailed yet{% plural %}&middot; {{ not_emailed }} bookings not emailed yet{% endblocktranslate %}{% endif %}</small></div>
+    </div>
+  </section>
+
+  {# Sales by show day: stacked bars (tickets + snacks), one hover tooltip per bar, and the same numbers in a table #}
+  <section class="card chart-card">
+    <div class="chart-head">
+      <div>
+        <h2>{% translate "Sales by show day" %}</h2>
+        <p class="muted">{% blocktranslate trimmed with sales_total=sales_total|sar %}{{ sales_total }} in the last 7 days and the next 6 (sold in advance){% endblocktranslate %}</p>
+      </div>
+      <ul class="chart-legend">
+        <li><span class="swatch s1"></span> {% translate "Tickets" %}</li>
+        <li><span class="swatch s2"></span> {% translate "Snacks" %}</li>
+      </ul>
+    </div>
+    <div class="bar-chart" style="--h: {{ sales.height }}px" role="img" aria-label="{% translate 'Bar chart of sales by show day. The table below has the same numbers.' %}">
+      <div class="bar-grid">
+        {% for g in sales.grid %}<div class="grid-line" style="top: {{ g.y }}px"><span>{{ g.value|sar_short }}</span></div>{% endfor %}
+      </div>
+      <div class="bar-cols">
+        {% for r in sales.rows %}
+          <div class="bar-col {% if r.is_today %}is-today{% endif %}" tabindex="0">
+            <div class="bar-stack">
+              {% if r.food_h %}<i class="seg s2" style="height: {{ r.food_h }}px"></i>{% endif %}
+              {% if r.tickets_h %}<i class="seg s1" style="height: {{ r.tickets_h }}px"></i>{% endif %}
+            </div>
+            <span class="bar-label">{% if r.is_today %}<span class="long">{% translate "Today" %}</span><span class="short">&bull;{{ r.day|date:"j" }}</span>{% else %}<span class="long">{{ r.day|date:"D j" }}</span><span class="short">{{ r.day|date:"j" }}</span>{% endif %}</span>
+            <div class="bar-tip" role="tooltip">
+              <b>{{ r.day|date:"l j M" }}</b>
+              <span><i class="swatch s1"></i> {% blocktranslate trimmed with tickets=r.tickets|sar %}Tickets {{ tickets }}{% endblocktranslate %}</span>
+              <span><i class="swatch s2"></i> {% blocktranslate trimmed with food=r.food|sar %}Snacks {{ food }}{% endblocktranslate %}</span>
+              <span class="tip-total">{% blocktranslate trimmed with total=r.total|sar %}Total {{ total }}{% endblocktranslate %}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <details class="table-view">
+      <summary>{% translate "Show as a table" %}</summary>
+      <div class="table-wrap">
+        <table class="report-table">
+          <thead><tr><th>{% translate "Day" %}</th><th class="num">{% translate "Tickets" %}</th><th class="num">{% translate "Snacks" %}</th><th class="num">{% translate "Total" %}</th></tr></thead>
+          <tbody>{% for r in sales.rows %}<tr><td>{{ r.day|date:"D j M" }}</td><td class="num">{{ r.tickets|sar }}</td><td class="num">{{ r.food|sar }}</td><td class="num">{{ r.total|sar }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  {# The three experiences, the most booked first in the eye #}
+  <section class="section-tight">
+    <div class="section-head"><h2>{% translate "Experiences" %}</h2></div>
+    <div class="xp-grid">
+      {% for x in experiences %}
+        <article class="card xp-card {% if x.is_top %}is-top{% endif %}">
+          <div class="xp-img">
+            <img src="{% static x.image %}" alt="{% blocktranslate trimmed with name=x.name|tr %}{{ name }} hall{% endblocktranslate %}" loading="lazy">
+            {% if x.is_top %}<span class="xp-top"><i class="bi bi-trophy-fill"></i> {% translate "Most booked" %}</span>{% endif %}
+          </div>
+          <div class="xp-body">
+            <h3>{{ x.name|tr }}</h3>
+            <p class="muted small">{{ x.tagline }}</p>
+            <dl class="xp-stats">
+              <div><dt>{% translate "Tickets" %}</dt><dd>{{ x.tickets }}</dd></div>
+              <div><dt>{% translate "Revenue" %}</dt><dd>{{ x.revenue|sar }}</dd></div>
+              <div><dt>{% translate "Halls" %}</dt><dd>{{ x.halls }}</dd></div>
+            </dl>
+            <div class="meter" aria-label="{% blocktranslate trimmed with share=x.share %}{{ share }}% of all tickets{% endblocktranslate %}"><i style="width: {{ x.share }}%"></i></div>
+            <small class="muted">{% blocktranslate trimmed with share=x.share %}{{ share }}% of all tickets{% endblocktranslate %}</small>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# Each movie: tickets sold, ticket money, snack money and the total #}
+  <section class="section-tight">
+    <div class="section-head"><h2>{% translate "Movies" %}</h2><p class="muted">{% blocktranslate trimmed count movies=movies|length %}{{ movies }} movie with sales{% plural %}{{ movies }} movies with sales{% endblocktranslate %}</p></div>
+    <div class="card table-wrap">
+      <table class="report-table">
+        <thead><tr><th>#</th><th>{% translate "Movie" %}</th><th class="num">{% translate "Tickets sold" %}</th><th class="num">{% translate "Tickets" %}</th><th class="num">{% translate "Snacks" %}</th><th class="num">{% translate "Total earned" %}</th><th class="hide-sm">{% translate "Share" %}</th></tr></thead>
+        <tbody>
+          {% for m in movies %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td><a href="{% url 'movies:detail' m.id %}">{{ m.title }}</a></td>
+              <td class="num">{{ m.tickets }}</td>
+              <td class="num">{{ m.ticket_revenue|sar }}</td>
+              <td class="num">{{ m.food|sar }}</td>
+              <td class="num"><b>{{ m.revenue|sar }}</b></td>
+              <td class="hide-sm"><div class="meter"><i style="width: {{ m.share }}%"></i></div></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="muted">{% translate "No sales yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+        {% if movies %}
+          <tfoot><tr><td></td><th>{% translate "All movies" %}</th><td class="num">{{ totals.tickets }}</td><td class="num">{{ totals.ticket_revenue|sar }}</td><td class="num">{{ totals.food|sar }}</td><td class="num"><b>{{ totals.revenue|sar }}</b></td><td class="hide-sm"></td></tr></tfoot>
+        {% endif %}
+      </table>
+    </div>
+  </section>
+
+  <div class="report-cols">
+    <section class="card report-card">
+      <h3>{% translate "Cinemas" %}</h3>
+      <div class="table-wrap">
+        <table class="report-table">
+          <thead><tr><th>{% translate "Cinema" %}</th><th class="num">{% translate "Tickets" %}</th><th class="num">{% translate "Snacks" %}</th><th class="num">{% translate "Revenue" %}</th></tr></thead>
+          <tbody>{% for c in cinemas %}<tr><td>{{ c.name|tr }}</td><td class="num">{{ c.tickets }}</td><td class="num">{{ c.food|sar }}</td><td class="num">{{ c.revenue|sar }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card report-card">
+      <h3>{% translate "Where the money comes from" %}</h3>
+      <ul class="split-list">
+        <li><span>{% translate "Tickets" %}</span><b>{{ totals.ticket_revenue|sar }}</b></li>
+        <li><span>{% translate "Snacks &amp; drinks" %}</span><b>{{ totals.food|sar }}</b></li>
+        <li><span>{% translate "Deal discounts" %}</span><b>&minus;{{ totals.discounts|sar }}</b></li>
+        <li class="split-total"><span>{% translate "Total revenue (VAT included)" %}</span><b>{{ totals.revenue|sar }}</b></li>
+      </ul>
+    </section>
+  </div>
+
+  {# The latest online bookings #}
+  <section class="section-tight">
+    <div class="section-head">
+      <h2>{% translate "Latest online bookings" %}</h2>
+      <form method="get" class="inline-form">
+        <input type="hidden" name="source" value="{{ source }}">
+        <label class="visually-hidden" for="status-filter">{% translate "Status" %}</label>
+        <select id="status-filter" name="status">
+          <option value="">{% translate "All statuses" %}</option>
+          {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-dark btn-sm" type="submit">{% translate "Filter" %}</button>
+      </form>
+    </div>
+    <div class="card table-wrap">
+      <table class="report-table">
+        <thead><tr><th>{% translate "Code" %}</th><th>{% translate "Name" %}</th><th class="hide-sm">{% translate "Account" %}</th><th>{% translate "Movie" %}</th><th class="hide-sm">{% translate "When" %}</th><th class="hide-sm">{% translate "Seats" %}</th><th class="num">{% translate "Total" %}</th><th>{% translate "Status" %}</th></tr></thead>
+        <tbody>
+          {% for b in page_obj %}
+            <tr>
+              <td><a href="{% url 'bookings:ticket' b.code %}">{{ b.code }}</a></td>
+              <td>{{ b.full_name }}</td>
+              <td class="hide-sm">{{ b.user.username|default:"-" }}</td>
+              <td>{{ b.showtime.movie.title }}</td>
+              <td class="hide-sm">{{ b.showtime.starts_at|date:"D j M, g:i A" }}</td>
+              <td class="hide-sm">{{ b.seats_text }}</td>
+              <td class="num">{{ b.total|sar }}</td>
+              <td><span class="status-pill {% if b.status == 'confirmed' %}upcoming{% elif b.status == 'pending' %}pending{% else %}cancelled{% endif %}">{% if b.status == 'confirmed' %}<i class="bi bi-check-circle"></i>{% elif b.status == 'pending' %}<i class="bi bi-hourglass-split"></i>{% else %}<i class="bi bi-x-circle"></i>{% endif %} {{ b.get_status_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="muted">{% translate "No online bookings yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "main/partials/pagination.html" %}
+  </section>
+</div>
+{% endblock %}

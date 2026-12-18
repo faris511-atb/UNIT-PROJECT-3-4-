@@ -16,6 +16,11 @@ from movies.views import movies_with_scores
 
 
 def home(request: HttpRequest) -> HttpResponse:
+    # Staff with bookings.view_booking get the dashboard as their home page (?view=site shows the visitors' home)
+    user = request.user
+    if user.is_staff and user.has_perm("bookings.view_booking") and request.GET.get("view") != "site":
+        from bookings.views import dashboard_context
+        return render(request, "bookings/dashboard.html", {**dashboard_context(request), "as_home": True})
     now = timezone.now()
     week_end = timezone.localdate() + timedelta(days=7)
     upcoming = Showtime.objects.filter(starts_at__gt=now, starts_at__date__lt=week_end)

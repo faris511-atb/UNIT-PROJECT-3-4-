@@ -1,5 +1,5 @@
 """The booking steps: 1 showtime -> 2 seats (+ 3D view) -> 3 snacks -> 4 your details -> 5 payment -> 6 e-ticket.
-And My Bookings.
+And My Bookings, and the Reports page (bookings.view_booking).
 
 Steps 1 and 2 are open to everyone (with the 3D view). From step 3 the visitor must log in (@login_required):
 the seats they chose stay in the session while they log in or sign up.
@@ -38,10 +38,11 @@ from bookings.layouts import (EXPERIENCES, SEAT_TYPE_NAMES, all_labels, capacity
                               seat_map, seat_price, seat_sort_key, seat_type, split_label)
 from bookings.models import Booking, BookingSeat, Showtime, Ticket, WebhookEvent
 from accounts.models import get_profile
-from bookings import checkout, moyasar, tickets as ticket_codes
+from bookings import checkout, moyasar, stats, tickets as ticket_codes
 from bookings.checkout import CheckoutExpired, SeatTaken
 from bookings.emails import send_cancellation_email, send_ticket_email, ticket_recipient
 from bookings.qr import qr_image
+from main.pagination import paginate
 from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
 from food.pricing import best_offer, food_lines, offer_saving
 from movies.views import movies_with_scores
@@ -882,3 +883,30 @@ def ticket_scan(request: HttpRequest) -> JsonResponse:
         "hall": f"{ticket.showtime.hall.cinema.name} - {ticket.showtime.hall.name}",
         "starts": f"{date_format(starts, 'D j M')} - {date_format(starts, 'g:i A')}",
     })
+
+
+# ---------------------------------------------------------------- the admin dashboard (bookings.view_booking)
+def dashboard_context(request) -> dict:
+    tabs = stats.sources()
+    source = request.GET.get("source", stats.DEFAULT_SOURCE)
+    if source not in tabs:
+        source = stats.DEFAULT_SOURCE
+    status = request.GET.get("status", "")
+    latest = Booking.objects.filter(is_box_office=False).select_related("showtime__movie", "showtime__hall__cinema", "user")
+    if status in Booking.Status.values:
+        latest = latest.filter(status=status)
+    sales = stats.daily_sales(source)
+    return {
+        "source": source, "sources": tabs, "totals": stats.totals(source), "live": stats.payments_summary(),
+        "movies": stats.movies_table(source), "experiences": stats.experiences_table(source),
+        "cinemas": stats.cinemas_table(source), "sales": stats.chart(sales),
+        "sales_total": sum(r["total"] for r in sales),
+        "page_obj": paginate(request, latest), "status": status, "statuses": Booking.Status.choices,
+    }
+
+
+@login_required
+@permission_required("bookings.view_booking", raise_exception=True)
+def reports(request: HttpRequest) -> HttpResponse:
+    """The dashboard. Staff see it as their home page too (main.views.home)."""
+    return render(request, "bookings/dashboard.html", dashboard_context(request))
