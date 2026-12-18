@@ -104,6 +104,22 @@ STATIC_URL = "static/"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Cloudinary (CDN for the images and videos): with CLOUDINARY_URL in .env (cloudinary://<api key>:<api secret>@<cloud
+# name>, from the Cloudinary dashboard), every upload is stored on Cloudinary and served from its CDN (main/storage.py).
+# The tests never use it (they keep files in a temporary media/ folder).
+CLOUDINARY_URL = "" if RUNNING_TESTS else os.environ.get("CLOUDINARY_URL", "").strip()
+CLOUDINARY_FOLDER = os.environ.get("CLOUDINARY_FOLDER", "classiccinema").strip("/ ") or "classiccinema"
+STORAGES = {
+    "default": {"BACKEND": "main.storage.CloudinaryStorage" if CLOUDINARY_URL
+                else "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if CLOUDINARY_URL:
+    import cloudinary  # noqa: E402
+    os.environ["CLOUDINARY_URL"] = CLOUDINARY_URL
+    cloudinary.reset_config()
+    cloudinary.config(secure=True)
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Accounts: where @login_required sends visitors, and where to go after logging in / out

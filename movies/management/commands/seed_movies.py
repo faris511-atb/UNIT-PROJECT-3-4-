@@ -24,7 +24,7 @@ from actors.models import Actor
 from movies.models import GALLERY_MAX_IMAGES, Movie, MovieImage, Review
 
 BASE = Path(__file__).resolve().parents[3]
-POSTERS = "movies/seed_images/posters"            # relative paths: the local seed_images folders (main/seed_media.py)
+POSTERS = "movies/seed_images/posters"            # relative paths: local folders or Cloudinary (main/seed_media.py)
 GALLERY = "movies/seed_images/gallery"
 AVATARS = "actors/seed_images/avatars"
 
@@ -147,7 +147,7 @@ def slugify_name(name: str) -> str:
 
 
 def find_image(folder: str, stem: str) -> str:
-    """inception -> "<folder>/inception.jpg" (or .jpeg / .png / .webp) (main/seed_media.py)."""
+    """inception -> "<folder>/inception.jpg" (or .jpeg / .png / .webp), local or on Cloudinary (main/seed_media.py)."""
     return seed_media.find(folder, stem)
 
 
@@ -189,7 +189,7 @@ class Command(BaseCommand):
                 title=item["title"], description=item["description"], release_year=item["year"],
                 category=item["category"], age_rating=item["age_rating"],
             )
-            seed_media.attach(movie.featured_image, find_image(POSTERS, item["slug"]))
+            seed_media.attach(movie.featured_image, find_image(POSTERS, item["slug"]))   # media/ or Cloudinary
             movie.save()
             # ManyToMany: .set() links the movie to its cast (after the movie is saved and has an id)
             movie.cast.set([actors[name] for name in item["cast"]])
@@ -220,7 +220,7 @@ class Command(BaseCommand):
             actor = Actor.objects.filter(name=name).first()
             if actor is None:
                 actor = Actor(name=name, bio=bio)
-                seed_media.attach(actor.avatar, find_image(AVATARS, slugify_name(name)))
+                seed_media.attach(actor.avatar, find_image(AVATARS, slugify_name(name)))   # media/ or Cloudinary
                 actor.save()
             actors[name] = actor
         return actors
