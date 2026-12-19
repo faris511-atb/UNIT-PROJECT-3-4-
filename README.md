@@ -1,3 +1,26 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="ClassicCinema: book movie tickets in Riyadh" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Django 5.2" src="https://img.shields.io/badge/Django-5.2-0C4B33?logo=django&logoColor=white">
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-3D%20hall-000000?logo=threedotjs&logoColor=white">
+  <img alt="Moyasar" src="https://img.shields.io/badge/Payments-Moyasar-1D4ED8">
+  <img alt="OpenAI" src="https://img.shields.io/badge/AI-OpenAI-412991?logo=openai&logoColor=white">
+  <img alt="148 tests" src="https://img.shields.io/badge/tests-148%20passing-2ea44f">
+  <img alt="Arabic and English" src="https://img.shields.io/badge/language-العربية%20%7C%20English-c0392b">
+</p>
+
+<p align="center">
+  <a href="#-see-it-in-action">Demo</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-the-team">Team</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#setup-fresh-copy">Setup</a> ·
+  <a href="#user-stories">User stories</a>
+</p>
+
 # Classic Cinema
 
 **ClassicCinema** is a movie theater booking site for Riyadh, built with Django. Pick a movie and a showtime, sit in any seat
@@ -5,7 +28,7 @@ in a 3D copy of the hall before you book, add popcorn and drinks (the best deal 
 Apple Pay, STC Pay), and get one QR-code ticket per seat on the site **and by email (Gmail)**. The team runs the cinema from a sales dashboard,
 manages movies, actors and the snacks menu, moderates reviews, and gives each employee exactly the permissions they need.
 
-- **Team:** _Name 1_ (what they built) · _Name 2_ (what they built)  <!-- fill in your names and contributions -->
+- **Team:** Fares (team leader) · Wesam · Sami. Who built what is in [The team](#-the-team).
 - **User stories:** [User stories](#user-stories) (in this file)
 - **UML:** class diagrams [overview](docs/diagrams/uml-0-overview.png),
   [accounts & movies](docs/diagrams/uml-1-accounts-movies.png), [bookings & payments](docs/diagrams/uml-2-booking-payments.png),
@@ -15,6 +38,67 @@ manages movies, actors and the snacks menu, moderates reviews, and gives each em
   [booking & paying](docs/wireframes/wireframes-2-booking.png), [after the payment](docs/wireframes/wireframes-3-after-payment.png),
   [staff](docs/wireframes/wireframes-4-staff.png), [phone](docs/wireframes/wireframes-5-phone.png)
 - **Built with:** Django 5.2 · Bootstrap 5 (utilities) + Bootstrap Icons · Three.js · Moyasar · Gmail SMTP · django-storages (Cloudflare R2) / Cloudinary
+
+## 🎬 See it in action
+
+<p align="center">
+  <img src="docs/demo.gif" alt="Home page, all movies, a movie page, choosing seats, the 3D view from the seat and the e-ticket" width="88%">
+</p>
+<p align="center"><sub>Home page → All movies → a movie → choose your seats → sit in your seat in 3D → the e-ticket with one QR per seat</sub></p>
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.jpg" alt="Home page"><br><b>Home</b>: the big screen shows this week's movies and showtimes</td>
+    <td width="50%"><img src="docs/screenshots/home-arabic.jpg" alt="Home page in Arabic"><br><b>Arabic (default)</b>: the whole site turns right-to-left</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/all-movies.jpg" alt="All movies"><br><b>All movies</b>: search, categories, age ratings, sorting and pages</td>
+    <td><img src="docs/screenshots/movie-page.jpg" alt="Movie page"><br><b>Movie page</b>: scores, gallery, cast and reviews</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/showtimes.jpg" alt="Showtimes"><br><b>Step 1</b>: pick a day, a cinema and a time</td>
+    <td><img src="docs/screenshots/seats.jpg" alt="Seat map"><br><b>Step 2</b>: the seat map with live prices</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/hall-3d.jpg" alt="3D view from the seat"><br><b>3D hall</b>: sit in your seat and play the trailer on the screen</td>
+    <td><img src="docs/screenshots/snacks-menu.jpg" alt="Snacks menu"><br><b>Snacks & deals</b>: the best deal is applied by itself</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/e-ticket.jpg" alt="E-ticket"><br><b>E-ticket</b>: paid with Moyasar, one QR code per seat</td>
+    <td><img src="docs/screenshots/my-bookings.jpg" alt="My bookings"><br><b>My bookings</b>: upcoming and past bookings, cancel, find a booking</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.jpg" alt="Sales dashboard"><br><b>Dashboard</b>: real sales, tickets, snacks and the AI sales report</td>
+    <td><img src="docs/screenshots/ticket-scanner.jpg" alt="Ticket checker"><br><b>Hall entrance</b>: scan a QR with the phone camera or type the code</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/movie-page-light.jpg" alt="Light mode"><br><b>Light mode</b>: remembered between pages</td>
+    <td><img src="docs/screenshots/actors.jpg" alt="Actors"><br><b>Actors</b>: every actor with their movies</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-home.jpg" alt="Home page on a phone" width="250">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-seats.jpg" alt="Seat map on a phone" width="250">
+  <br><sub>On a phone</sub>
+</p>
+
+## 👥 The team
+
+<p align="center">
+  <img src="docs/team.svg" alt="Fares, Wesam and Sami" width="100%">
+</p>
+
+| | Member | Role | What they built |
+|---|---|---|---|
+| 🎬 | **Fares** | Team leader, owns the repository, reviews and merges the pull requests | Project setup, movie and actor management, light/dark mode, booking steps 1-2 and the 3D hall, emails, dashboard, roles, AI movie picks and sales report, trailers on R2 |
+| 🍿 | **Wesam** | Works on a fork, opens pull requests | Actors and movies models, seed data, accounts, favorites, reviews, snacks step, booking details and My bookings, Arabic and translations, error pages, showtime scheduling, tests |
+| 🎟️ | **Sami** | Works on a fork, opens pull requests | Movie and actor pages, food menu, home page, Moyasar payments, tickets with QR and the scanner, Cloudinary and R2 storage, AI review summaries, tests, docs, pip freeze |
+
+We built the project in **45 commits over 5 days** (15 each): Fares commits to the repository, Wesam and Sami work on their forks and send pull requests that Fares reviews and merges.
 
 ## The problem
 
