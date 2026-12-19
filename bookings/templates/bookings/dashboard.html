@@ -1,6 +1,6 @@
 {% extends "main/base.html" %}
 {% load i18n translate_db %}
-{% load static humanize_sar %}
+{% load static humanize_sar l10n %}
 
 {% block title %}{% translate "Dashboard" %}{% endblock %}
 
@@ -88,16 +88,16 @@
         <li><span class="swatch s2"></span> {% translate "Snacks" %}</li>
       </ul>
     </div>
-    <div class="bar-chart" style="--h: {{ sales.height }}px" role="img" aria-label="{% translate 'Bar chart of sales by show day. The table below has the same numbers.' %}">
+    <div class="bar-chart" style="--h: {{ sales.height|unlocalize }}px" role="img" aria-label="{% translate 'Bar chart of sales by show day. The table below has the same numbers.' %}">
       <div class="bar-grid">
-        {% for g in sales.grid %}<div class="grid-line" style="top: {{ g.y }}px"><span>{{ g.value|sar_short }}</span></div>{% endfor %}
+        {% for g in sales.grid %}<div class="grid-line" style="top: {{ g.y|unlocalize }}px"><span>{{ g.value|sar_short }}</span></div>{% endfor %}
       </div>
       <div class="bar-cols">
         {% for r in sales.rows %}
           <div class="bar-col {% if r.is_today %}is-today{% endif %}" tabindex="0">
             <div class="bar-stack">
-              {% if r.food_h %}<i class="seg s2" style="height: {{ r.food_h }}px"></i>{% endif %}
-              {% if r.tickets_h %}<i class="seg s1" style="height: {{ r.tickets_h }}px"></i>{% endif %}
+              {% if r.food_h %}<i class="seg s2" style="height: {{ r.food_h|unlocalize }}px"></i>{% endif %}
+              {% if r.tickets_h %}<i class="seg s1" style="height: {{ r.tickets_h|unlocalize }}px"></i>{% endif %}
             </div>
             <span class="bar-label">{% if r.is_today %}<span class="long">{% translate "Today" %}</span><span class="short">&bull;{{ r.day|date:"j" }}</span>{% else %}<span class="long">{{ r.day|date:"D j" }}</span><span class="short">{{ r.day|date:"j" }}</span>{% endif %}</span>
             <div class="bar-tip" role="tooltip">
@@ -181,7 +181,7 @@
       <div class="table-wrap">
         <table class="report-table">
           <thead><tr><th>{% translate "Cinema" %}</th><th class="num">{% translate "Tickets" %}</th><th class="num">{% translate "Snacks" %}</th><th class="num">{% translate "Revenue" %}</th></tr></thead>
-          <tbody>{% for c in cinemas %}<tr><td>{{ c.name|tr }}</td><td class="num">{{ c.tickets }}</td><td class="num">{{ c.food|sar }}</td><td class="num">{{ c.revenue|sar }}</td></tr>{% endfor %}</tbody>
+          <tbody>{% for c in cinemas %}<tr><td>{% if user.is_superuser %}<a href="{% url 'branches:dashboard' c.id %}">{{ c.name|tr }}</a>{% else %}{{ c.name|tr }}{% endif %}</td><td class="num">{{ c.tickets }}</td><td class="num">{{ c.food|sar }}</td><td class="num">{{ c.revenue|sar }}</td></tr>{% endfor %}</tbody>
         </table>
       </div>
     </section>

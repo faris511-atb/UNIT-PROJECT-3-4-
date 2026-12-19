@@ -5,6 +5,8 @@
   moderator  employee in Moderators: the Moderate reviews page, delete reviews (no editing)
   door       employee in Ticket checkers: the ticket scanner at the hall entrance, nothing else
   customer   a normal account: book, review, favorites, bookmarks
+  branch-... one account per branch (e.g. branch-riyadh-park): sees only its branch's sales and bookings, adds halls
+             (run seed_movies / seed_cinemas first so the branches exist)
 
 The passwords come from .env, never from the code (they are secrets like the other keys):
   DEMO_USERS_PASSWORD   the password of every demo account
@@ -67,5 +69,22 @@ class Command(BaseCommand):
             if group:
                 user.groups.add(Group.objects.get(name=group))
             self.stdout.write(f"{'Created' if created else 'Updated'} {username}")
+        self.branch_accounts(User, password, options["email_domain"])
         self.stdout.write(self.style.SUCCESS("Done. The passwords are the ones in .env (DEMO_USERS_PASSWORD / "
                                              "DEMO_ADMIN_PASSWORD); they are never printed."))
+
+    def branch_accounts(self, User, password, domain):
+        """One login per branch: branch-<area>, e.g. branch-u-walk."""
+        from django.utils.text import slugify
+        from bookings.models import Cinema
+        from branches.models import BranchStaff
+        for cinema in Cinema.objects.all():
+            username = f"branch-{slugify(cinema.area) or cinema.id}"
+            user, created = User.objects.get_or_create(username=username, defaults={
+                "first_name": cinema.area, "last_name": "Branch", "email": f"{username}@{domain}"})
+            user.is_staff = user.is_superuser = False
+            user.set_password(password)
+            user.save()
+            get_profile(user)
+            BranchStaff.objects.update_or_create(user=user, defaults={"cinema": cinema})
+            self.stdout.write(f"{'Created' if created else 'Updated'} {username} ({cinema.name})")

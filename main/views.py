@@ -22,6 +22,12 @@ from movies.views import movies_with_scores
 def home(request: HttpRequest) -> HttpResponse:
     # Staff with bookings.view_booking get the dashboard as their home page (?view=site shows the visitors' home)
     user = request.user
+    # A branch account's home page is its branch dashboard (?view=site shows the visitors' home)
+    if request.GET.get("view") != "site":
+        from branches.access import branch_of
+        if branch_of(user) is not None:
+            from django.shortcuts import redirect
+            return redirect("branches:home")
     if user.is_staff and user.has_perm("bookings.view_booking") and request.GET.get("view") != "site":
         from bookings.views import dashboard_context
         return render(request, "bookings/dashboard.html", {**dashboard_context(request), "as_home": True})

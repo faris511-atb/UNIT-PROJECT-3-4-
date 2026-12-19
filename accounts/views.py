@@ -53,6 +53,13 @@ class SiteLoginView(LoginView):
         messages.success(self.request, _("Welcome back, %(name)s!") % {"name": user.first_name or user.username})
         return response
 
+    def get_default_redirect_url(self):
+        """Without ?next=, a branch account goes to its branch dashboard (everyone else: the profile)."""
+        from branches.access import branch_of
+        if branch_of(self.request.user) is not None:
+            return reverse("branches:home")
+        return super().get_default_redirect_url()
+
 
 @require_POST
 def logout_view(request: HttpRequest) -> HttpResponse:
