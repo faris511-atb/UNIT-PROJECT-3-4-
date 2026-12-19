@@ -15,6 +15,8 @@
 <p align="center">
   <a href="#-see-it-in-action">Demo</a> ·
   <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-uml-diagrams">UML</a> ·
+  <a href="#-wireframes">Wireframes</a> ·
   <a href="#-the-team">Team</a> ·
   <a href="#features">Features</a> ·
   <a href="#setup-fresh-copy">Setup</a> ·
@@ -30,13 +32,8 @@ manages movies, actors and the snacks menu, moderates reviews, and gives each em
 
 - **Team:** Fares (team leader) · Wesam · Sami. Who built what is in [The team](#-the-team).
 - **User stories:** [User stories](#user-stories) (in this file)
-- **UML:** class diagrams [overview](docs/diagrams/uml-0-overview.png),
-  [accounts & movies](docs/diagrams/uml-1-accounts-movies.png), [bookings & payments](docs/diagrams/uml-2-booking-payments.png),
-  [menu & system](docs/diagrams/uml-3-menu-system.png) · sequence diagrams [paying](docs/diagrams/payment-sequence.png),
-  [ticket scanner](docs/diagrams/scanner-sequence.png)
-- **Wireframes:** [browse](docs/wireframes/wireframes-1-browse.png),
-  [booking & paying](docs/wireframes/wireframes-2-booking.png), [after the payment](docs/wireframes/wireframes-3-after-payment.png),
-  [staff](docs/wireframes/wireframes-4-staff.png), [phone](docs/wireframes/wireframes-5-phone.png)
+- **UML:** [class diagrams and sequence diagrams](#-uml-diagrams) (shown below, click an image to open it full size)
+- **Wireframes:** [every page](#-wireframes) (shown below)
 - **Built with:** Django 5.2 · Bootstrap 5 (utilities) + Bootstrap Icons · Three.js · Moyasar · Gmail SMTP · django-storages (Cloudflare R2) / Cloudinary
 
 ## 🎬 See it in action
@@ -84,6 +81,50 @@ manages movies, actors and the snacks menu, moderates reviews, and gives each em
   &nbsp;&nbsp;
   <img src="docs/screenshots/mobile-seats.jpg" alt="Seat map on a phone" width="250">
   <br><sub>On a phone</sub>
+</p>
+
+## 📐 UML diagrams
+
+Click any diagram to open it full size.
+
+<p align="center">
+  <a href="docs/diagrams/uml-0-overview.png"><img src="docs/diagrams/uml-0-overview.png" alt="UML overview" width="90%"></a>
+  <br><b>Overview</b>: every model of the 6 apps and how they are linked
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/diagrams/uml-1-accounts-movies.png"><img src="docs/diagrams/uml-1-accounts-movies.png" alt="Accounts & movies"></a><br><b>Accounts & movies</b>: User, Profile, Bookmark, Movie, MovieImage, Review, Actor</td>
+    <td width="50%" valign="top"><a href="docs/diagrams/uml-2-booking-payments.png"><img src="docs/diagrams/uml-2-booking-payments.png" alt="Bookings & payments"></a><br><b>Bookings & payments</b>: Cinema, Hall, Showtime, Booking, BookingSeat, BookingItem, Ticket, Payment</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/diagrams/uml-3-menu-system.png"><img src="docs/diagrams/uml-3-menu-system.png" alt="Menu & system"></a><br><b>Menu, deals & system records</b>: MenuItem, Offer, BookingItem, WebhookEvent</td>
+    <td width="50%" valign="top">
+      <a href="docs/diagrams/payment-sequence.png"><img src="docs/diagrams/payment-sequence.png" alt="Payment sequence"></a><br>
+      <b>Paying (sequence)</b>: browser → our server → Moyasar, and why the server checks every payment
+      <br><br>
+      <a href="docs/diagrams/scanner-sequence.png"><img src="docs/diagrams/scanner-sequence.png" alt="Scanner sequence"></a><br>
+      <b>Ticket scanner (sequence)</b>: the phone camera reads the signed QR and the server admits the ticket once
+    </td>
+  </tr>
+</table>
+
+## 🧩 Wireframes
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/wireframes/wireframes-1-browse.png"><img src="docs/wireframes/wireframes-1-browse.png" alt="Browse"></a><br><b>Browse (desktop)</b>: home, all movies, movie details, step 1 showtime</td>
+    <td width="50%" valign="top"><a href="docs/wireframes/wireframes-2-booking.png"><img src="docs/wireframes/wireframes-2-booking.png" alt="Booking & paying"></a><br><b>Booking & paying (desktop)</b>: seats and 3D, snacks, your details, payment with Moyasar</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/wireframes/wireframes-3-after-payment.png"><img src="docs/wireframes/wireframes-3-after-payment.png" alt="After the payment"></a><br><b>After the payment</b>: e-ticket, confirmation email, My bookings, log in / sign up</td>
+    <td width="50%" valign="top"><a href="docs/wireframes/wireframes-4-staff.png"><img src="docs/wireframes/wireframes-4-staff.png" alt="Staff"></a><br><b>Staff pages</b>: dashboard and permissions</td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="docs/wireframes/wireframes-5-phone.png"><img src="docs/wireframes/wireframes-5-phone.png" alt="Phone wireframes" width="80%"></a>
+  <br><b>Phone layout</b>: seats, payment, e-ticket and the ticket scanner
 </p>
 
 ## 👥 The team
