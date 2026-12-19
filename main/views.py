@@ -1,15 +1,19 @@
+import re
 from datetime import timedelta
 
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count, F, Min, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from actors.models import Actor
 from bookings.layouts import EXPERIENCES, capacity, price_from
 from bookings.models import Cinema, Hall, Showtime
 from food.models import MenuItem, Offer
 from food.pricing import offer_example
+from main import ai
 from movies.forms import MovieFilterForm
 from movies.models import Movie, Review
 from movies.views import movies_with_scores
@@ -94,6 +98,59 @@ def home(request: HttpRequest) -> HttpResponse:
                                    .order_by("-movie_count", "name")[:6],
         "latest_reviews": Review.objects.select_related("movie", "user")[:6],
     })
+
+
+# ---------------------------------------------------------------- AI: "What to watch tonight?"
+TONIGHT_INSTRUCTIONS = (
+    "You help a visitor of a cinema in Riyadh choose a movie. You get their mood and the list of movies showing "
+    "this week, each with its number. Choose up to 3 movies from the list ONLY. Answer with one line per movie, "
+    "exactly like this:  number | one short sentence (max 25 words) saying why it fits their mood. "
+    "No other text. No spoilers."
+)
+MAX_MOOD = 300
+
+
+def showing_this_week() -> list:
+    now = timezone.now()
+    week_end = timezone.localdate() + timedelta(days=7)
+    return list(movies_with_scores().filter(showtimes__starts_at__gt=now, showtimes__starts_at__date__lt=week_end)
+                .distinct().order_by("title"))
+
+
+def read_picks(answer: str, movies: list) -> list[dict]:
+    """The AI's lines "3 | why" -> [{"movie": ..., "reason": ...}]. Only movies from the list, each once, 3 at most."""
+    by_id = {movie.id: movie for movie in movies}
+    picks = []
+    for line in answer.splitlines():
+        match = re.match(r"^\s*\D{0,3}(\d+)\s*[|:\-]\s*(.+)$", line)
+        if not match:
+            continue
+        movie = by_id.get(int(match.group(1)))
+        if movie and all(p["movie"].id != movie.id for p in picks):
+            picks.append({"movie": movie, "reason": match.group(2).strip()[:300]})
+    return picks[:3]
+
+
+@login_required
+def tonight(request: HttpRequest) -> HttpResponse:
+    """The visitor writes their mood, the AI picks up to 3 movies showing this week (login: each answer costs money).
+    The AI only gets the movies of this site, and only movies from that list are shown."""
+    mood = request.POST.get("mood", "").strip()[:MAX_MOOD] if request.method == "POST" else ""
+    picks, error = [], ""
+    if request.method == "POST":
+        movies = showing_this_week()
+        if len(mood) < 3:
+            error = _("Tell us a little about your mood, e.g. “something scary but not bloody”.")
+        elif not movies:
+            error = _("There are no showtimes this week yet.")
+        else:
+            catalog = "\n".join(f"{m.id}. {m.title} ({m.category}, {m.age_rating}, {m.release_year}): "
+                                f"{m.description[:220]}" for m in movies)
+            answer = ai.ask_ai(f"{TONIGHT_INSTRUCTIONS} {ai.answer_language()}", f"Mood: {mood}\n\nMovies:\n{catalog}")
+            picks = read_picks(answer, movies)
+            if not picks:
+                error = _("The suggestions aren't available right now. Try again in a minute, or browse all the movies.")
+    return render(request, "main/tonight.html", {"mood": mood, "picks": picks, "error": error, "max_mood": MAX_MOOD})
 
 
 def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:

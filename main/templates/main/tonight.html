@@ -1,0 +1,51 @@
+{% extends "main/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "What to watch tonight?" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-stars"></i> {% translate "AI suggestions" %}</p>
+      <h1>{% translate "What to watch tonight?" %}</h1>
+      <p class="muted">{% translate "Tell us your mood. We'll pick up to three movies showing this week." %}</p>
+    </div>
+  </div>
+
+  <div class="tonight-layout">
+    <form class="card tonight-form" method="post" action="{% url 'main:tonight' %}">
+      {% csrf_token %}
+      <div class="field {% if error and not picks %}has-error{% endif %}">
+        <label for="id_mood">{% translate "Your mood" %}</label>
+        <textarea id="id_mood" name="mood" rows="4" maxlength="{{ max_mood }}" required
+                  placeholder="{% translate 'e.g. Something scary but not bloody, with friends' %}">{{ mood }}</textarea>
+        {% if error %}<p class="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</p>{% endif %}
+      </div>
+      <button class="btn btn-yellow btn-block" type="submit"><span class="btn-icon"><i class="bi bi-stars"></i></span> {% translate "Suggest movies" %}</button>
+      <p class="muted small">{% translate "The suggestions are written by AI and can be wrong. Check the age rating before you book." %}</p>
+    </form>
+
+    <section class="tonight-picks" aria-live="polite">
+      {% for pick in picks %}
+        <article class="card tonight-pick">
+          <a href="{% url 'movies:detail' pick.movie.id %}"><img src="{{ pick.movie.featured_image.url }}" alt="{% blocktranslate with title=pick.movie.title %}{{ title }} poster{% endblocktranslate %}" loading="lazy"></a>
+          <div>
+            <h2><a href="{% url 'movies:detail' pick.movie.id %}">{{ pick.movie.title }}</a></h2>
+            <p class="muted small">{{ pick.movie.get_category_display }} &middot; {{ pick.movie.get_age_rating_display }} &middot; {{ pick.movie.release_year }}</p>
+            <p>{{ pick.reason }}</p>
+            <a class="btn btn-yellow btn-sm" href="{% url 'bookings:showtimes' pick.movie.id %}"><span class="btn-icon"><i class="bi bi-ticket-perforated-fill"></i></span> {% translate "Book seats" %}</a>
+          </div>
+        </article>
+      {% empty %}
+        {% if not error %}
+          <div class="card tonight-empty">
+            <i class="bi bi-film" aria-hidden="true"></i>
+            <p class="muted">{% translate "Your suggestions will show here." %}</p>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}
