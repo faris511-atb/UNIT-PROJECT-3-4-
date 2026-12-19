@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "storages",  # django-storages: the uploads on a cloud provider (Cloudflare R2 / S3), see MEDIA_STORAGE
     "main",      # home page, base.html, nav + footer, the CSS
     "movies",    # movies, their gallery images and reviews
     "actors",    # actors
@@ -104,6 +105,83 @@ STATIC_URL = "static/"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Where the uploads go (posters, gallery, actors, the menu, profile photos, trailers): MEDIA_STORAGE in .env
+#   "s3"         -> django-storages (S3 backend) on Cloudflare R2, or any S3 provider (Amazon S3, Backblaze B2 ...)
+#   "cloudinary" -> Cloudinary's CDN (main/storage.py)
+#   "local"      -> the media/ folder
+#   empty        -> automatic: s3 when its keys are set, else cloudinary when CLOUDINARY_URL is set, else local
+# The tests always use the local folder (a temporary one).
+
+# Cloudinary: CLOUDINARY_URL = cloudinary://<api key>:<api secret>@<cloud name> (Cloudinary dashboard > API Keys)
+CLOUDINARY_URL = "" if RUNNING_TESTS else os.environ.get("CLOUDINARY_URL", "").strip()
+CLOUDINARY_FOLDER = os.environ.get("CLOUDINARY_FOLDER", "classiccinema").strip("/ ") or "classiccinema"
+
+# django-storages (S3 API). For Cloudflare R2 (R2 > Manage API tokens):
+#   AWS_S3_ENDPOINT_URL = https://<account id>.r2.cloudflarestorage.com, AWS_S3_REGION_NAME = auto
+#   AWS_S3_CUSTOM_DOMAIN = the bucket's public address (pub-xxxx.r2.dev or your own domain), without https://
+# Without a public address the links are signed and work for one hour (AWS_QUERYSTRING_EXPIRE).
+AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID", "").strip()
+AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY", "").strip()
+AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME", "").strip()
+AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL", "").strip() or None      # empty = Amazon S3 itself
+AWS_S3_REGION_NAME = os.environ.get("AWS_S3_REGION_NAME", "auto").strip() or None
+AWS_S3_CUSTOM_DOMAIN = os.environ.get("AWS_S3_CUSTOM_DOMAIN", "").strip().removeprefix("https://").strip("/") or None
+AWS_LOCATION = os.environ.get("AWS_LOCATION", "classiccinema").strip("/ ")             # a folder inside the bucket
+AWS_QUERYSTRING_EXPIRE = int(os.environ.get("AWS_QUERYSTRING_EXPIRE", "3600"))
+S3_READY = bool(AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY and AWS_STORAGE_BUCKET_NAME)
+
+MEDIA_STORAGE = os.environ.get("MEDIA_STORAGE", "").strip().lower()
+if RUNNING_TESTS:
+    MEDIA_STORAGE = "local"
+elif MEDIA_STORAGE not in ("s3", "cloudinary", "local"):
+    MEDIA_STORAGE = "s3" if S3_READY else "cloudinary" if CLOUDINARY_URL else "local"
+elif MEDIA_STORAGE == "s3" and not S3_READY:
+    from django.core.exceptions import ImproperlyConfigured  # noqa: E402
+    raise ImproperlyConfigured("MEDIA_STORAGE=s3 needs AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and "
+                               "AWS_STORAGE_BUCKET_NAME in .env (R2 > Manage API tokens).")
+elif MEDIA_STORAGE == "cloudinary" and not CLOUDINARY_URL:
+    from django.core.exceptions import ImproperlyConfigured  # noqa: E402
+    raise ImproperlyConfigured("MEDIA_STORAGE=cloudinary needs CLOUDINARY_URL in .env.")
+
+
+def media_storage() -> dict:
+    if MEDIA_STORAGE == "s3":
+        from botocore.config import Config
+        return {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "access_key": AWS_ACCESS_KEY_ID, "secret_key": AWS_SECRET_ACCESS_KEY,
+                "bucket_name": AWS_STORAGE_BUCKET_NAME, "endpoint_url": AWS_S3_ENDPOINT_URL,
+                "region_name": AWS_S3_REGION_NAME, "signature_version": "s3v4",
+                "location": AWS_LOCATION,
+                "custom_domain": AWS_S3_CUSTOM_DOMAIN,
+                "querystring_auth": not AWS_S3_CUSTOM_DOMAIN,      # public address: plain links; private: signed links
+                "querystring_expire": AWS_QUERYSTRING_EXPIRE,
+                "default_acl": None,                               # R2 has no ACLs: the bucket decides who can read
+                "file_overwrite": False,                           # same name again -> a new name, nothing is lost
+                # every upload has a new name, so browsers can keep the files for a year
+                "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
+                # checksums only when the provider asks for them (R2 / B2 don't support all of boto3's new ones)
+                "client_config": Config(request_checksum_calculation="when_required",
+                                        response_checksum_validation="when_required",
+                                        retries={"max_attempts": 3, "mode": "standard"}),
+            },
+        }
+    if MEDIA_STORAGE == "cloudinary":
+        return {"BACKEND": "main.storage.CloudinaryStorage"}
+    return {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+
+
+STORAGES = {
+    "default": media_storage(),
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if CLOUDINARY_URL:
+    import cloudinary  # noqa: E402
+    os.environ["CLOUDINARY_URL"] = CLOUDINARY_URL
+    cloudinary.reset_config()
+    cloudinary.config(secure=True)
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Accounts: where @login_required sends visitors, and where to go after logging in / out
@@ -173,6 +251,11 @@ CHECKIN_OPENS_MINUTES = int(os.environ.get("CHECKIN_OPENS_MINUTES", "60"))
 CHECKIN_CLOSES_MINUTES = int(os.environ.get("CHECKIN_CLOSES_MINUTES", "30"))
 
 
+# AI (OpenAI): the review summaries, "What to watch tonight?" and the sales report. The key stays on the server
+# (main/ai.py). Without a key the site works the same, without these parts.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-5-mini").strip()
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -186,6 +269,7 @@ LOGGING = {
     "loggers": {
         "bookings": {"handlers": ["console"], "level": "INFO"},
         "bookings.payments": {"handlers": ["console", "payments_file"], "level": "INFO", "propagate": False},
+        "main.ai": {"handlers": ["console"], "level": "WARNING"},
     },
 }
 

@@ -109,7 +109,7 @@ class Command(BaseCommand):
             f"Menu: {MenuItem.objects.count()} items ({added} new). Deals: {Offer.objects.count()} ({deals} new)."))
 
     def attach(self, obj, slug: str) -> None:
-        """The photo from food/seed_images/ (copied to media/: main/seed_media.py)."""
+        """The photo from food/seed_images/ (copied to media/, or on Cloudinary: main/seed_media.py)."""
         relative = f"food/seed_images/{slug}.jpg"
         if relative in seed_media.available():
             seed_media.attach(obj.image, relative)
