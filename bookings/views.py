@@ -28,7 +28,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.utils.formats import date_format
 from django.utils import translation
 from main.templatetags import translate_db
@@ -949,3 +949,41 @@ def ai_report(request: HttpRequest) -> HttpResponse:
     context["ai_report"] = ai.ask_ai(f"{REPORT_INSTRUCTIONS} {ai.answer_language()}", report_numbers(context))
     context["ai_report_failed"] = not context["ai_report"]
     return render(request, "bookings/dashboard.html", context)
+
+
+# ---------------------------------------------------------------- the team: a movie's showtimes (Edit Movie page)
+
+@login_required
+@permission_required("bookings.add_showtime", raise_exception=True)
+@require_POST
+def add_showtimes(request: HttpRequest, movie_id: int) -> HttpResponse:
+    from bookings.schedule import ScheduleForm, panel_context
+    from movies.forms import GalleryForm, MovieForm
+    from movies.models import Movie
+    from movies.views import render_edit_page
+    movie = get_object_or_404(Movie, id=movie_id)
+    form = ScheduleForm(request.POST, movie=movie)
+    if form.is_valid():
+        added = form.save()
+        messages.success(request, ngettext("%(count)s showtime added.", "%(count)s showtimes added.", len(added))
+                         % {"count": len(added)})
+        return redirect(reverse("movies:edit", args=[movie.id]) + "#showtimes")
+    # the Edit page again, with the errors of the Showtimes form
+    return render_edit_page(request, movie, MovieForm(instance=movie), GalleryForm(movie=movie), schedule_form=form)
+
+
+@login_required
+@permission_required("bookings.delete_showtime", raise_exception=True)
+@require_POST
+def delete_showtime(request: HttpRequest, showtime_id: int) -> HttpResponse:
+    show = get_object_or_404(Showtime.objects.select_related("movie"), id=showtime_id)
+    back = reverse("movies:edit", args=[show.movie_id]) + "#showtimes"
+    if show.is_past:
+        messages.error(request, _("This showtime has already started."))
+    elif show.booked_seats.exists() or show.bookings.filter(status=Booking.Status.CONFIRMED).exists():
+        # deleting it would delete its bookings and tickets too
+        messages.error(request, _("Seats are sold for this showtime, so it can't be deleted."))
+    else:
+        show.delete()
+        messages.success(request, _("The showtime was deleted."))
+    return redirect(back)
