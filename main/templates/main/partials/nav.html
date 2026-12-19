@@ -1,4 +1,4 @@
-{% load i18n %}{% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+{% load i18n translate_db %}{% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
 <header class="nav">
   <div class="container nav-inner">
     {% include "main/partials/logo.html" with id="nav" %}
@@ -10,6 +10,24 @@
       <a class="menu-link {% if url_name == 'check_ticket_entry' or url_name == 'check_ticket' %}active{% endif %}" href="{% url 'bookings:check_ticket_entry' %}"><i class="bi bi-keyboard"></i> {% translate "Type a code" %}</a>
     </nav>
     <span class="scanner-user d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+    {% include "main/partials/language_switch.html" %}
+    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="{% if theme == 'light' %}true{% else %}false{% endif %}"
+            aria-label="{% if theme == 'light' %}{% translate "Switch to dark mode" %}{% else %}{% translate "Switch to light mode" %}{% endif %}" title="{% translate 'Light / dark mode' %}">
+      <i class="bi bi-moon-stars-fill" aria-hidden="true"></i><i class="bi bi-sun-fill" aria-hidden="true"></i>
+    </button>
+    <form method="post" action="{% url 'accounts:logout' %}" class="scanner-logout">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm" aria-label="{% translate 'Log out' %}"><i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">{% translate "Log out" %}</span></button>
+    </form>
+    {% elif branch_only %}
+    {# A branch account: its branch's pages, the language, the theme and logging out. Nothing else. #}
+    <nav class="menu scanner-menu" aria-label="{% translate 'Main' %}">
+      <a class="menu-link {% if app == 'branches' and url_name != 'showtimes' %}active{% endif %}" href="{% url 'branches:home' %}"><i class="bi bi-speedometer2"></i> {% translate "Branch dashboard" %}</a>
+      <a class="menu-link" href="{% url 'branches:home' %}#halls"><i class="bi bi-door-open"></i> {% translate "Halls" %}</a>
+      <a class="menu-link" href="{% url 'branches:home' %}#bookings"><i class="bi bi-ticket-perforated"></i> {% translate "Bookings" %}</a>
+      {% if perms.bookings.check_in_ticket %}<a class="menu-link {% if url_name == 'ticket_scanner' %}active{% endif %}" href="{% url 'bookings:ticket_scanner' %}"><i class="bi bi-qr-code-scan"></i> {% translate "Scanner" %}</a>{% endif %}
+    </nav>
+    <span class="scanner-user d-none d-md-inline">{{ my_branch.name|tr }}</span>
     {% include "main/partials/language_switch.html" %}
     <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="{% if theme == 'light' %}true{% else %}false{% endif %}"
             aria-label="{% if theme == 'light' %}{% translate "Switch to dark mode" %}{% else %}{% translate "Switch to light mode" %}{% endif %}" title="{% translate 'Light / dark mode' %}">
@@ -79,6 +97,10 @@
           <a href="{% url 'accounts:favorites' %}"><i class="bi bi-heart"></i> {% translate "Favorites" %}</a>
           <a href="{% url 'accounts:bookmarks' %}"><i class="bi bi-bookmark"></i> {% translate "Watch later" %}</a>
           <a href="{% url 'accounts:my_reviews' %}"><i class="bi bi-chat-left-quote"></i> {% translate "My reviews" %}</a>
+          {% if my_branch %}
+            <span class="dropdown-label">{% translate "My branch" %}</span>
+            <a href="{% url 'branches:home' %}"><i class="bi bi-shop"></i> {{ my_branch.name|tr }}</a>
+          {% endif %}
           {% if perms.movies.view_review or perms.bookings.view_booking or perms.bookings.check_in_ticket or user.is_superuser or user.is_staff %}
             <span class="dropdown-label">{% translate "Staff" %}</span>
             {% if perms.bookings.view_booking %}<a href="{% url 'bookings:reports' %}"><i class="bi bi-graph-up"></i> {% translate "Dashboard" %}</a>{% endif %}

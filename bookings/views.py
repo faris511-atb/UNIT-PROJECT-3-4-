@@ -694,8 +694,11 @@ def booking_summary(booking, seats) -> dict:
 
 
 def can_see_booking(request, booking) -> bool:
-    """The owner (account or this device), or the team (bookings.view_booking) when they scan the QR code."""
-    return owns_booking(request, booking) or request.user.has_perm("bookings.view_booking")
+    """The owner (account or this device), the team (bookings.view_booking) when they scan the QR code, or the
+    accounts of the branch where the show is."""
+    from branches.access import can_manage_branch
+    return (owns_booking(request, booking) or request.user.has_perm("bookings.view_booking")
+            or can_manage_branch(request.user, booking.showtime.hall.cinema))
 
 
 @never_cache

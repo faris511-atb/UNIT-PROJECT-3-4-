@@ -45,6 +45,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "accounts.middleware.ScannerOnlyMiddleware",            # door staff only see the ticket scanner
+    "branches.middleware.BranchOnlyMiddleware",             # branch accounts only see their branch's pages
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 

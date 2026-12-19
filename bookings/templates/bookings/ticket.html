@@ -105,9 +105,14 @@
   {% endif %}
 
   <div class="ticket-actions">
+    {% if branch_only %}
+    {# A branch account opened a booking of its branch: back to its bookings, nothing of the customer's site #}
+    <a class="btn btn-yellow" href="{% url 'branches:home' %}#bookings"><span class="btn-icon"><i class="bi bi-arrow-left"></i></span> {% translate "Bookings" %}</a>
+    {% else %}
     <a class="btn btn-yellow" href="{% url 'bookings:my_bookings' %}"><span class="btn-icon"><i class="bi bi-ticket-detailed"></i></span> {% translate "My Bookings" %}</a>
     <a class="btn btn-dark" href="{% url 'movies:detail' movie.id %}"><span class="btn-icon"><i class="bi bi-film"></i></span> {% translate "About the movie" %}</a>
     <a class="btn btn-dark" href="{% url 'main:home' %}"><span class="btn-icon"><i class="bi bi-house"></i></span> {% translate "Home" %}</a>
+    {% endif %}
   </div>
 
   <section class="good-to-know">
