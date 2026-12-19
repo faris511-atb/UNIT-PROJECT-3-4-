@@ -24,4 +24,5 @@ urlpatterns = [
     path("ticket/<str:code>/email/", views.email_ticket, name="email_ticket"),
     path("my/", views.my_bookings, name="my_bookings"),
     path("reports/", views.reports, name="reports"),
+    path("reports/ai/", views.ai_report, name="ai_report"),
 ]

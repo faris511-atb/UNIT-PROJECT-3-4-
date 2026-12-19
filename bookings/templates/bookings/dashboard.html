@@ -30,6 +30,24 @@
     <p class="dash-note d-flex align-items-center gap-2"><i class="bi bi-broadcast"></i> {% translate "Live numbers from the real online bookings, paid and verified through Moyasar." %}</p>
   {% endif %}
 
+  {# AI: the numbers below in plain words (POST, so only the button spends AI money) #}
+  <section class="card ai-card">
+    <div class="ai-head">
+      <p class="ai-label"><i class="bi bi-stars"></i> {% translate "AI sales report" %} <small>{% for key, label in sources.items %}{% if key == source %}{{ label }}{% endif %}{% endfor %}</small></p>
+      <form method="post" action="{% url 'bookings:ai_report' %}?source={{ source }}">
+        {% csrf_token %}
+        <button class="btn btn-dark btn-sm" type="submit"><span class="btn-icon"><i class="bi bi-magic"></i></span> {% if ai_report %}{% translate "Write it again" %}{% else %}{% translate "Write the report" %}{% endif %}</button>
+      </form>
+    </div>
+    {% if ai_report %}
+      <p>{{ ai_report|linebreaksbr }}</p>
+    {% elif ai_report_failed %}
+      <p class="muted">{% translate "The AI report isn't available right now. Check OPENAI_API_KEY in the .env file, then try again." %}</p>
+    {% else %}
+      <p class="muted">{% translate "A short summary of these numbers: what sold best, and one idea for next week." %}</p>
+    {% endif %}
+  </section>
+
   {% if not totals.bookings and source == "online" %}
     <div class="card dash-empty d-flex flex-wrap align-items-center gap-3">
       <i class="bi bi-ticket-perforated"></i>

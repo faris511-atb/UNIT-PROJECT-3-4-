@@ -42,6 +42,7 @@ from bookings import checkout, moyasar, stats, tickets as ticket_codes
 from bookings.checkout import CheckoutExpired, SeatTaken
 from bookings.emails import send_cancellation_email, send_ticket_email, ticket_recipient
 from bookings.qr import qr_image
+from main import ai
 from main.pagination import paginate
 from food.models import SIZE_NAMES, SIZE_RANK, MenuItem, Offer
 from food.pricing import best_offer, food_lines, offer_saving
@@ -910,3 +911,41 @@ def dashboard_context(request) -> dict:
 def reports(request: HttpRequest) -> HttpResponse:
     """The dashboard. Staff see it as their home page too (main.views.home)."""
     return render(request, "bookings/dashboard.html", dashboard_context(request))
+
+
+# ---------------------------------------------------------------- AI: the sales report in plain words
+REPORT_INSTRUCTIONS = (
+    "You are the sales analyst of a cinema in Riyadh. Read these numbers (money in SAR) and write a short report "
+    "for the manager: 3 to 5 short sentences. Say what sold best, which experience and cinema did best, how much the "
+    "snacks added, and one practical idea. Use only the numbers given, don't invent any."
+)
+
+
+def report_numbers(context: dict) -> str:
+    """The dashboard numbers as plain text for the AI (always in English, whatever the page's language)."""
+    with translation.override("en"):
+        t = context["totals"]
+        live = context["live"]
+        lines = [f"Sales shown: {context['sources'][context['source']]}",
+                 f"Revenue {t['revenue']}, {t['bookings']} bookings (average {t['average']}), {t['tickets']} tickets "
+                 f"({t['ticket_revenue']}), snacks {t['food']}, deal discounts {t['discounts']}, {t['cancelled']} cancelled",
+                 f"Online payments: {live['paid_count']} paid, {live['refunded_count']} refunds, "
+                 f"{live['checked_in']} of {live['tickets']} tickets used at the door",
+                 "Movies (revenue, tickets): " + "; ".join(f"{m['title']} {m['revenue']}, {m['tickets']}"
+                                                            for m in context["movies"][:8]),
+                 "Experiences (tickets, ticket revenue, halls): " + "; ".join(
+                     f"{e['name']} {e['tickets']}, {e['revenue']}, {e['halls']}" for e in context["experiences"]),
+                 "Cinemas (revenue, tickets): " + "; ".join(f"{c['name']} {c['revenue']}, {c['tickets']}"
+                                                            for c in context["cinemas"])]
+    return "\n".join(lines)
+
+
+@login_required
+@permission_required("bookings.view_booking", raise_exception=True)
+@require_POST
+def ai_report(request: HttpRequest) -> HttpResponse:
+    """The "Write the report" button on the dashboard (POST, so a link can't spend AI money)."""
+    context = dashboard_context(request)
+    context["ai_report"] = ai.ask_ai(f"{REPORT_INSTRUCTIONS} {ai.answer_language()}", report_numbers(context))
+    context["ai_report_failed"] = not context["ai_report"]
+    return render(request, "bookings/dashboard.html", context)
