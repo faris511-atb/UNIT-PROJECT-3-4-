@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ClassicCinema\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:47+0300\n"
+"POT-Creation-Date: 2026-12-19 18:29+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: ClassicCinema team\n"
 "Language-Team: Arabic\n"
@@ -16,7 +16,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 msgid "First name"
 msgstr "الاسم الأول"
@@ -234,8 +235,8 @@ msgid ""
 "Every account on ClassicCinema. Make a customer an employee, then give them "
 "a group or single permissions."
 msgstr ""
-"كل الحسابات في كلاسيك سينما. حوّل العميل إلى موظف، ثم أعطه مجموعة أو صلاحيات"
-" مفردة."
+"كل الحسابات في كلاسيك سينما. حوّل العميل إلى موظف، ثم أعطه مجموعة أو صلاحيات "
+"مفردة."
 
 msgid "Accounts"
 msgstr "الحسابات"
@@ -323,8 +324,7 @@ msgstr "مشرف عام: لديه كل الصلاحيات"
 msgid "This is your account: you can't turn off your own access."
 msgstr "هذا حسابك: لا يمكنك إيقاف صلاحياتك بنفسك."
 
-msgid ""
-"A group gives a ready set of permissions. Tick more than one if needed."
+msgid "A group gives a ready set of permissions. Tick more than one if needed."
 msgstr "المجموعة تعطي مجموعة جاهزة من الصلاحيات. يمكنك اختيار أكثر من مجموعة."
 
 msgid "No groups yet. Run"
@@ -457,8 +457,8 @@ msgid ""
 "%(name)s will be removed from the cast of %(movie_count)s movie. The movies "
 "stay on the site."
 msgid_plural ""
-"%(name)s will be removed from the cast of %(movie_count)s movies. The movies"
-" stay on the site."
+"%(name)s will be removed from the cast of %(movie_count)s movies. The movies "
+"stay on the site."
 msgstr[0] ""
 "سيُزال %(name)s من طاقم %(movie_count)s فيلم. الأفلام تبقى في الموقع."
 msgstr[1] ""
@@ -616,8 +616,8 @@ msgid "This booking was already paid, so the extra payment is being refunded."
 msgstr "هذا الحجز مدفوع مسبقًا، لذلك سيتم استرجاع الدفعة الزائدة."
 
 msgid ""
-"Your payment arrived after the seat hold ended and someone else booked these"
-" seats. Your payment is being refunded in full."
+"Your payment arrived after the seat hold ended and someone else booked these "
+"seats. Your payment is being refunded in full."
 msgstr ""
 "وصلت دفعتك بعد انتهاء مدة حجز المقاعد، وحجزها شخص آخر. سيتم استرجاع المبلغ "
 "كاملًا."
@@ -676,11 +676,11 @@ msgid "IMAX"
 msgstr "آيماكس"
 
 msgid ""
-"A giant curved screen from wall to wall, and a steep hall so every seat sees"
-" it all."
+"A giant curved screen from wall to wall, and a steep hall so every seat sees "
+"it all."
 msgstr ""
-"شاشة منحنية عملاقة من الجدار إلى الجدار، وقاعة مدرّجة يرى فيها كل مقعد "
-"الشاشة كاملة."
+"شاشة منحنية عملاقة من الجدار إلى الجدار، وقاعة مدرّجة يرى فيها كل مقعد الشاشة "
+"كاملة."
 
 msgid "Giant curved wall-to-wall screen"
 msgstr "شاشة منحنية عملاقة من الجدار إلى الجدار"
@@ -755,8 +755,8 @@ msgid "Verified"
 msgstr "تم التحقق"
 
 msgid ""
-"Money was taken but could not be matched or refunded automatically: check it"
-" in Moyasar."
+"Money was taken but could not be matched or refunded automatically: check it "
+"in Moyasar."
 msgstr ""
 "تم خصم مبلغ ولكن لم يتم ربطه أو استرجاعه تلقائيًا: تحقق منه في لوحة ميسر."
 
@@ -826,13 +826,12 @@ msgstr "%(when)s وقت مضى."
 msgid ""
 "%(first)s and %(second)s are too close: the hall needs %(gap)s between two "
 "showings."
-msgstr ""
-"%(first)s و%(second)s متقاربان جدًا: القاعة تحتاج %(gap)s بين كل عرضين."
+msgstr "%(first)s و%(second)s متقاربان جدًا: القاعة تحتاج %(gap)s بين كل عرضين."
 
 #, python-format
 msgid ""
-"%(hall)s already shows %(movie)s at %(when)s: too close to %(new)s (the hall"
-" needs %(gap)s between two showings)."
+"%(hall)s already shows %(movie)s at %(when)s: too close to %(new)s (the hall "
+"needs %(gap)s between two showings)."
 msgstr ""
 "%(hall)s فيها عرض %(movie)s في %(when)s: قريب جدًا من %(new)s (القاعة تحتاج "
 "%(gap)s بين كل عرضين)."
@@ -894,8 +893,8 @@ msgid ""
 "Scan a ticket's QR code with the phone camera (it opens this page), or type "
 "the ticket code printed under it. For a queue, use the"
 msgstr ""
-"امسح رمز QR في التذكرة بكاميرا الجوال (يفتح هذه الصفحة)، أو اكتب رمز التذكرة"
-" المطبوع تحته. للطوابير، استخدم"
+"امسح رمز QR في التذكرة بكاميرا الجوال (يفتح هذه الصفحة)، أو اكتب رمز التذكرة "
+"المطبوع تحته. للطوابير، استخدم"
 
 msgid "ticket scanner"
 msgstr "ماسح التذاكر"
@@ -907,8 +906,8 @@ msgid "Not a genuine ticket"
 msgstr "تذكرة غير أصلية"
 
 msgid ""
-"This QR code was not made by ClassicCinema, or it was changed. Do not let it"
-" in."
+"This QR code was not made by ClassicCinema, or it was changed. Do not let it "
+"in."
 msgstr "رمز QR هذا لم يصدر من كلاسيك سينما، أو تم تعديله. لا تسمح بالدخول."
 
 msgid "Admitted"
@@ -972,6 +971,9 @@ msgstr "للفريق فقط"
 msgid "Visitors' home"
 msgstr "صفحة الزوار الرئيسية"
 
+msgid "Branches"
+msgstr "الفروع"
+
 msgid "Admin panel"
 msgstr "لوحة الإدارة"
 
@@ -1014,8 +1016,7 @@ msgstr ""
 "حاول مرة ثانية."
 
 msgid ""
-"A short summary of these numbers: what sold best, and one idea for next "
-"week."
+"A short summary of these numbers: what sold best, and one idea for next week."
 msgstr "ملخص قصير لهذه الأرقام: وش انباع أكثر، وفكرة للأسبوع الجاي."
 
 msgid "No paid bookings yet"
@@ -1024,8 +1025,7 @@ msgstr "لا توجد حجوزات مدفوعة بعد"
 msgid ""
 "The numbers fill in as soon as a customer pays for a booking. Try it with a "
 "Moyasar test card."
-msgstr ""
-"تظهر الأرقام بمجرد أن يدفع عميل قيمة حجز. جرّبها ببطاقة اختبار من ميسر."
+msgstr "تظهر الأرقام بمجرد أن يدفع عميل قيمة حجز. جرّبها ببطاقة اختبار من ميسر."
 
 msgid "Book a movie"
 msgstr "احجز فيلمًا"
@@ -1325,8 +1325,7 @@ msgstr "القاعة"
 msgid "ClassicCinema &middot; Riyadh, Saudi Arabia"
 msgstr "كلاسيك سينما &middot; الرياض، المملكة العربية السعودية"
 
-msgid ""
-"You received this email because a booking was made with this address at"
+msgid "You received this email because a booking was made with this address at"
 msgstr "وصلك هذا البريد لأنه تم حجز باستخدام هذا العنوان في"
 
 msgid "Booking cancelled - ClassicCinema"
@@ -1368,8 +1367,8 @@ msgid ""
 ". The seats are free again and the QR tickets of this booking can no longer "
 "be used."
 msgstr ""
-". أصبحت المقاعد متاحة من جديد، ولم يعد بالإمكان استخدام تذاكر QR الخاصة بهذا"
-" الحجز."
+". أصبحت المقاعد متاحة من جديد، ولم يعد بالإمكان استخدام تذاكر QR الخاصة بهذا "
+"الحجز."
 
 msgid "Booking status"
 msgstr "حالة الحجز"
@@ -1409,11 +1408,10 @@ msgid ""
 "&bull; Your refund could not be started automatically. Our team has been "
 "notified and will refund %(total)s SAR to your card."
 msgstr ""
-"&bull; لم نتمكن من بدء الاسترجاع تلقائيًا. تم إبلاغ فريقنا وسيسترجع "
-"%(total)s ريال إلى بطاقتك."
+"&bull; لم نتمكن من بدء الاسترجاع تلقائيًا. تم إبلاغ فريقنا وسيسترجع %(total)s "
+"ريال إلى بطاقتك."
 
-msgid ""
-"&bull; The QR tickets of this booking no longer open the hall entrance."
+msgid "&bull; The QR tickets of this booking no longer open the hall entrance."
 msgstr "&bull; تذاكر QR الخاصة بهذا الحجز لم تعد تفتح مدخل القاعة."
 
 msgid "&bull; Want to see it another time? Book again on ClassicCinema."
@@ -1461,8 +1459,8 @@ msgid ""
 "Refunded: %(total)s SAR to the card you paid with (banks usually show it "
 "within 5 to 14 days)"
 msgstr ""
-"تم الاسترجاع: %(total)s ريال إلى البطاقة التي دفعت بها (عادةً يظهر خلال 5 "
-"إلى 14 يومًا)"
+"تم الاسترجاع: %(total)s ريال إلى البطاقة التي دفعت بها (عادةً يظهر خلال 5 إلى "
+"14 يومًا)"
 
 #, python-format
 msgid ""
@@ -1518,12 +1516,12 @@ msgid "Booking Confirmed"
 msgstr "تم تأكيد الحجز"
 
 msgid ""
-"Thank you for booking with ClassicCinema. Your payment was received and your"
-" seats are reserved. Your tickets are below: show the QR codes at the hall "
+"Thank you for booking with ClassicCinema. Your payment was received and your "
+"seats are reserved. Your tickets are below: show the QR codes at the hall "
 "entrance."
 msgstr ""
-"شكرًا لحجزك مع كلاسيك سينما. استلمنا دفعتك ومقاعدك محجوزة لك. تذاكرك "
-"بالأسفل: اعرض رموز QR عند مدخل القاعة."
+"شكرًا لحجزك مع كلاسيك سينما. استلمنا دفعتك ومقاعدك محجوزة لك. تذاكرك بالأسفل: "
+"اعرض رموز QR عند مدخل القاعة."
 
 msgid "Payment status"
 msgstr "حالة الدفع"
@@ -1582,8 +1580,8 @@ msgstr ""
 "بـ%(checkin_closes)s دقيقة."
 
 msgid ""
-"&bull; Show the QR codes on your phone or printed. Each code lets one person"
-" in, once."
+"&bull; Show the QR codes on your phone or printed. Each code lets one person "
+"in, once."
 msgstr ""
 "&bull; اعرض رموز QR من جوالك أو مطبوعة. كل رمز يُدخل شخصًا واحدًا مرة واحدة."
 
@@ -1592,16 +1590,15 @@ msgid ""
 msgstr "&bull; اعرض أي رمز QR من تذاكرك عند كاونتر الوجبات لاستلام طلبك."
 
 msgid ""
-"&bull; Plans changed? You can cancel from My Bookings before the show "
-"starts."
+"&bull; Plans changed? You can cancel from My Bookings before the show starts."
 msgstr "&bull; تغيّرت خططك؟ تقدر تلغي من «حجوزاتي» قبل بداية العرض."
 
 msgid "BOOKING CONFIRMED - PAID"
 msgstr "تم تأكيد الحجز - مدفوع"
 
 msgid ""
-"Thank you for booking with ClassicCinema. Your payment was received and your"
-" seats are reserved."
+"Thank you for booking with ClassicCinema. Your payment was received and your "
+"seats are reserved."
 msgstr "شكرًا لحجزك مع كلاسيك سينما. استلمنا دفعتك ومقاعدك محجوزة لك."
 
 msgid "Tickets:"
@@ -1637,8 +1634,7 @@ msgid ""
 "Entry opens %(opens)s minutes before the show and closes %(closes)s minutes "
 "after it starts."
 msgstr ""
-"يفتح الدخول قبل العرض بـ%(opens)s دقيقة ويُغلق بعد بدايته بـ%(closes)s "
-"دقيقة."
+"يفتح الدخول قبل العرض بـ%(opens)s دقيقة ويُغلق بعد بدايته بـ%(closes)s دقيقة."
 
 msgid "Your account's bookings, on any device"
 msgstr "حجوزات حسابك، على أي جهاز"
@@ -1707,8 +1703,8 @@ msgid ""
 "Two showings in the same hall need %(hall_gap)s between them. Customers can "
 "book the showtimes of the next 7 days."
 msgstr ""
-"يحتاج كل عرضين في القاعة نفسها %(hall_gap)s بينهما. يحجز العملاء عروض الأيام"
-" السبعة القادمة."
+"يحتاج كل عرضين في القاعة نفسها %(hall_gap)s بينهما. يحجز العملاء عروض الأيام "
+"السبعة القادمة."
 
 msgid "Add showtimes"
 msgstr "إضافة العروض"
@@ -1773,15 +1769,14 @@ msgstr "محجوزة لك لمدة"
 msgid ""
 "Online payment is not set up on this site yet (the Moyasar keys are missing "
 "from"
-msgstr ""
-"الدفع الإلكتروني غير مفعّل في هذا الموقع بعد (مفاتيح ميسر غير موجودة في"
+msgstr "الدفع الإلكتروني غير مفعّل في هذا الموقع بعد (مفاتيح ميسر غير موجودة في"
 
 msgid "). No booking can be paid."
 msgstr "). لا يمكن دفع أي حجز."
 
 msgid ""
-"Test mode: no real money is charged. Use a Moyasar test card, e.g. 4111 1111"
-" 1111 1111, any future date, any CVC."
+"Test mode: no real money is charged. Use a Moyasar test card, e.g. 4111 1111 "
+"1111 1111, any future date, any CVC."
 msgstr ""
 "وضع الاختبار: لن يُخصم أي مبلغ حقيقي. استخدم بطاقة اختبار من ميسر، مثل 4111 "
 "1111 1111 1111، بأي تاريخ مستقبلي وأي رمز CVC."
@@ -1793,8 +1788,8 @@ msgid ""
 "Secured by Moyasar. Your card details go straight to the payment gateway: "
 "ClassicCinema never sees or stores them."
 msgstr ""
-"محمي بواسطة ميسر. بيانات بطاقتك تذهب مباشرة إلى بوابة الدفع: كلاسيك سينما لا"
-" تراها ولا تحفظها."
+"محمي بواسطة ميسر. بيانات بطاقتك تذهب مباشرة إلى بوابة الدفع: كلاسيك سينما لا "
+"تراها ولا تحفظها."
 
 msgid "Back"
 msgstr "رجوع"
@@ -1818,8 +1813,7 @@ msgid ""
 "Please don't pay again: if the payment went through, your booking is "
 "confirmed automatically and your tickets are emailed to you."
 msgstr ""
-"لا تدفع مرة ثانية: إذا تمت الدفعة، يتأكد حجزك تلقائيًا وتصلك تذاكرك على "
-"بريدك."
+"لا تدفع مرة ثانية: إذا تمت الدفعة، يتأكد حجزك تلقائيًا وتصلك تذاكرك على بريدك."
 
 msgid "Ticket scanner"
 msgstr "ماسح التذاكر"
@@ -2234,8 +2228,7 @@ msgstr "لا يمكن دفع هذا الحجز."
 msgid "Your seat hold ended and a seat was taken. Please choose again."
 msgstr "انتهت مدة حجز المقاعد وأحدها انحجز. اختر من جديد."
 
-msgid ""
-"The payment was cancelled. Your seats are still held for a few minutes."
+msgid "The payment was cancelled. Your seats are still held for a few minutes."
 msgstr "تم إلغاء الدفع. مقاعدك ما زالت محجوزة لك لبضع دقائق."
 
 #, python-format
@@ -2260,8 +2253,8 @@ msgid ""
 "We couldn't email your tickets right now. They are saved here and in My "
 "Bookings, and you can send them again from this page."
 msgstr ""
-"ما قدرنا نرسل تذاكرك بالبريد الآن. هي محفوظة هنا وفي «حجوزاتي»، وتقدر ترسلها"
-" من جديد من هذه الصفحة."
+"ما قدرنا نرسل تذاكرك بالبريد الآن. هي محفوظة هنا وفي «حجوزاتي»، وتقدر ترسلها "
+"من جديد من هذه الصفحة."
 
 msgid "Payment cancelled. No money was taken and your seats were released."
 msgstr "تم إلغاء الدفع. لم يُخصم أي مبلغ وأصبحت مقاعدك متاحة."
@@ -2319,8 +2312,7 @@ msgstr ""
 msgid ""
 "Your refund could not be started automatically. Our team has been notified "
 "and will refund you."
-msgstr ""
-"لم نتمكن من بدء الاسترجاع تلقائيًا. تم إبلاغ فريقنا وسيسترجع المبلغ لك."
+msgstr "لم نتمكن من بدء الاسترجاع تلقائيًا. تم إبلاغ فريقنا وسيسترجع المبلغ لك."
 
 #, python-format
 msgid "We emailed the cancellation to %(email)s."
@@ -2359,6 +2351,281 @@ msgstr "هذا العرض بدأ بالفعل."
 
 msgid "The showtime was deleted."
 msgstr "تم حذف العرض."
+
+msgid "Hall name"
+msgstr "اسم القاعة"
+
+msgid "Experience"
+msgstr "التجربة"
+
+msgid "For example: Hall 4"
+msgstr "مثال: القاعة 4"
+
+msgid "The seat layout and prices: Standard 112 seats, IMAX 300, Suites 40."
+msgstr "توزيع المقاعد والأسعار: العادية 112 مقعدًا، آيماكس 300، الأجنحة 40."
+
+msgid "Hall 4"
+msgstr "القاعة 4"
+
+msgid "This hall has showtimes, so its experience can't change."
+msgstr "لهذه القاعة عروض، لذلك لا يمكن تغيير تجربتها."
+
+msgid "This branch already has a hall with this name."
+msgstr "يوجد في هذا الفرع قاعة بهذا الاسم."
+
+msgid "Branch name"
+msgstr "اسم الفرع"
+
+msgid "Area"
+msgstr "المنطقة"
+
+msgid "District"
+msgstr "الحي"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Password again"
+msgstr "كلمة المرور مرة أخرى"
+
+msgid "This username is taken."
+msgstr "اسم المستخدم هذا مستخدم من قبل."
+
+msgid "The two passwords are different."
+msgstr "كلمتا المرور غير متطابقتين."
+
+msgid "Choose a movie"
+msgstr "اختر فيلمًا"
+
+msgid "Choose a hall of this branch."
+msgstr "اختر قاعة من قاعات هذا الفرع."
+
+msgid "branch account"
+msgstr "حساب فرع"
+
+msgid "branch accounts"
+msgstr "حسابات الفروع"
+
+msgid "Add a branch account"
+msgstr "إضافة حساب للفرع"
+
+#, python-format
+msgid ""
+"This login will see only %(branch)s: its sales, its bookings and its halls."
+msgstr "سيرى هذا الحساب %(branch)s فقط: مبيعاته وحجوزاته وقاعاته."
+
+msgid "Create the account"
+msgstr "إنشاء الحساب"
+
+msgid "Branch dashboard"
+msgstr "لوحة الفرع"
+
+msgid "All branches"
+msgstr "كل الفروع"
+
+msgid "Add a hall"
+msgstr "إضافة قاعة"
+
+msgid "This branch's real online bookings, paid and verified through Moyasar."
+msgstr ""
+"الحجوزات الإلكترونية الحقيقية لهذا الفرع، المدفوعة والمتحقق منها عبر ميسر."
+
+msgid "Shows today"
+msgstr "عروض اليوم"
+
+#, python-format
+msgid "%(shows_left)s still to start"
+msgid_plural "%(shows_left)s still to start"
+msgstr[0] "لم يبقَ أي عرض"
+msgstr[1] "عرض واحد لم يبدأ بعد"
+msgstr[2] "عرضان لم يبدآ بعد"
+msgstr[3] "%(shows_left)s عروض لم تبدأ بعد"
+msgstr[4] "%(shows_left)s عرضًا لم يبدأ بعد"
+msgstr[5] "%(shows_left)s عرض لم يبدأ بعد"
+
+msgid "Tickets for today"
+msgstr "تذاكر اليوم"
+
+msgid "paid seats in today's shows"
+msgstr "مقاعد مدفوعة في عروض اليوم"
+
+msgid "seat holds open"
+msgstr "مقاعد محجوزة مؤقتًا"
+
+#, python-format
+msgid "%(halls)s hall"
+msgid_plural "%(halls)s halls"
+msgstr[0] "لا قاعات"
+msgstr[1] "قاعة واحدة"
+msgstr[2] "قاعتان"
+msgstr[3] "%(halls)s قاعات"
+msgstr[4] "%(halls)s قاعة"
+msgstr[5] "%(halls)s قاعة"
+
+msgid "Upcoming shows"
+msgstr "العروض القادمة"
+
+msgid "Customers can book a hall only when it has showtimes."
+msgstr "يقدر العملاء يحجزون في القاعة فقط إذا كان لها عروض."
+
+msgid "Not bookable yet"
+msgstr "غير متاحة للحجز بعد"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "This branch has no halls yet."
+msgstr "لا توجد قاعات في هذا الفرع بعد."
+
+msgid "Add the hall"
+msgstr "أضف القاعة"
+
+msgid "No halls yet."
+msgstr "لا توجد قاعات بعد."
+
+#, python-format
+msgid "%(count)s booking"
+msgid_plural "%(count)s bookings"
+msgstr[0] "لا حجوزات"
+msgstr[1] "حجز واحد"
+msgstr[2] "حجزان"
+msgstr[3] "%(count)s حجوزات"
+msgstr[4] "%(count)s حجزًا"
+msgstr[5] "%(count)s حجز"
+
+msgid "Code, name, mobile, email or movie"
+msgstr "الرمز أو الاسم أو الجوال أو البريد أو الفيلم"
+
+msgid "Show time"
+msgstr "وقت العرض"
+
+msgid "Mobile"
+msgstr "الجوال"
+
+msgid "No bookings match."
+msgstr "لا توجد حجوزات مطابقة."
+
+msgid "Branch accounts"
+msgstr "حسابات الفرع"
+
+#, python-format
+msgid "Last login %(when)s ago"
+msgstr "آخر دخول قبل %(when)s"
+
+msgid "Never logged in"
+msgstr "لم يسجّل الدخول بعد"
+
+msgid "No account for this branch yet."
+msgstr "لا يوجد حساب لهذا الفرع بعد."
+
+msgid "Add one"
+msgstr "أضف حسابًا"
+
+msgid "Delete hall"
+msgstr "حذف القاعة"
+
+#, python-format
+msgid "Delete “%(name)s” from %(branch)s?"
+msgstr "حذف «%(name)s» من %(branch)s؟"
+
+#, python-format
+msgid "Its %(showtimes)s showtime (no seats sold) will be deleted too."
+msgid_plural "Its %(showtimes)s showtimes (no seats sold) will be deleted too."
+msgstr[0] "وستُحذف عروضها أيضًا (لا مقاعد مباعة)."
+msgstr[1] "وسيُحذف عرضها الوحيد أيضًا (لا مقاعد مباعة)."
+msgstr[2] "وسيُحذف عرضاها أيضًا (لا مقاعد مباعة)."
+msgstr[3] "وستُحذف عروضها الـ%(showtimes)s أيضًا (لا مقاعد مباعة)."
+msgstr[4] "وستُحذف عروضها الـ%(showtimes)s أيضًا (لا مقاعد مباعة)."
+msgstr[5] "وستُحذف عروضها الـ%(showtimes)s أيضًا (لا مقاعد مباعة)."
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Superusers only"
+msgstr "للمشرفين العامّين فقط"
+
+msgid ""
+"Every branch has its own accounts. A branch account sees only its branch: "
+"its sales, its bookings and its halls, and it can add halls."
+msgstr ""
+"لكل فرع حساباته الخاصة. حساب الفرع يرى فرعه فقط: مبيعاته وحجوزاته وقاعاته، "
+"ويستطيع إضافة قاعات."
+
+msgid "Branch"
+msgstr "الفرع"
+
+#, python-format
+msgid "Remove %(username)s from this branch"
+msgstr "إزالة %(username)s من هذا الفرع"
+
+msgid "No account yet"
+msgstr "لا يوجد حساب بعد"
+
+msgid "Add account"
+msgstr "إضافة حساب"
+
+msgid "No branches yet."
+msgstr "لا توجد فروع بعد."
+
+msgid "Add a branch"
+msgstr "إضافة فرع"
+
+msgid "Add the branch"
+msgstr "أضف الفرع"
+
+msgid ""
+"A hall can be booked only when it has showtimes. Customers book the "
+"showtimes of the next 7 days."
+msgstr ""
+"لا يمكن الحجز في القاعة إلا إذا كان لها عروض. يحجز العملاء عروض الأيام "
+"السبعة القادمة."
+
+msgid "Coming showtimes"
+msgstr "العروض القادمة"
+
+msgid "No coming showtimes: customers can't book in this branch yet."
+msgstr "لا توجد عروض قادمة: لا يستطيع العملاء الحجز في هذا الفرع بعد."
+
+msgid "Any time"
+msgstr "أي وقت"
+
+msgid "Past shows"
+msgstr "العروض السابقة"
+
+#, python-format
+msgid ""
+"%(hall)s was added to %(branch)s. Add its showtimes so customers can book it."
+msgstr ""
+"تمت إضافة %(hall)s إلى %(branch)s. أضف عروضها حتى يتمكن العملاء من الحجز "
+"فيها."
+
+msgid "The hall was saved."
+msgstr "تم حفظ القاعة."
+
+msgid "This hall has bookings, so it can't be deleted."
+msgstr "في هذه القاعة حجوزات، لذلك لا يمكن حذفها."
+
+#, python-format
+msgid "%(hall)s was deleted."
+msgstr "تم حذف %(hall)s."
+
+#, python-format
+msgid "The branch %(branch)s was added. Add its halls and a login for it."
+msgstr "تمت إضافة الفرع %(branch)s. أضف قاعاته وحسابًا له."
+
+#, python-format
+msgid "The account %(username)s can now log in and manage %(branch)s."
+msgstr "يستطيع الحساب %(username)s الآن تسجيل الدخول وإدارة %(branch)s."
+
+#, python-format
+msgid "%(username)s no longer manages %(branch)s."
+msgstr "لم يعد %(username)s يدير %(branch)s."
 
 msgid "Comes in 3 sizes (Small / Medium / Large)"
 msgstr "متوفر بـ3 أحجام (صغير / وسط / كبير)"
@@ -2516,8 +2783,8 @@ msgid "Delete “%(name)s”?"
 msgstr "حذف «%(name)s»؟"
 
 msgid ""
-"The deal will no longer be offered. Bookings that already used it keep their"
-" discount."
+"The deal will no longer be offered. Bookings that already used it keep their "
+"discount."
 msgstr "لن يُقدَّم العرض بعد الآن. الحجوزات التي استخدمته تحتفظ بخصمها."
 
 msgid ""
@@ -2558,9 +2825,6 @@ msgstr "%(number)s صنف في القائمة."
 
 msgid "Change any photo, name or price with"
 msgstr "غيّر أي صورة أو اسم أو سعر من"
-
-msgid "Edit"
-msgstr "تعديل"
 
 msgid "Add item"
 msgstr "إضافة صنف"
@@ -2933,8 +3197,8 @@ msgid "This scene was cut"
 msgstr "هذا المشهد محذوف"
 
 msgid ""
-"The page you asked for doesn't exist, or it was deleted (for example a movie"
-" or a booking that was removed)."
+"The page you asked for doesn't exist, or it was deleted (for example a movie "
+"or a booking that was removed)."
 msgstr "الصفحة التي طلبتها غير موجودة، أو تم حذفها (مثل فيلم أو حجز تم حذفه)."
 
 msgid "Something went wrong | ClassicCinema"
@@ -2963,8 +3227,8 @@ msgid ""
 "This one was missing or too old. Go back, reload the page and send the form "
 "again."
 msgstr ""
-"لحمايتك، كل نموذج في كلاسيك سينما فيه رمز أمان (CSRF). هذا الرمز كان مفقودًا"
-" أو قديمًا. ارجع، وأعد تحميل الصفحة، وأرسل النموذج من جديد."
+"لحمايتك، كل نموذج في كلاسيك سينما فيه رمز أمان (CSRF). هذا الرمز كان مفقودًا "
+"أو قديمًا. ارجع، وأعد تحميل الصفحة، وأرسل النموذج من جديد."
 
 msgid "Book Movie Tickets in Riyadh"
 msgstr "احجز تذاكر السينما في الرياض"
@@ -3156,6 +3420,9 @@ msgstr "حسابي"
 msgid "Hi, %(first_name)s"
 msgstr "أهلًا %(first_name)s"
 
+msgid "My branch"
+msgstr "فرعي"
+
 msgid "Staff"
 msgstr "الفريق"
 
@@ -3215,8 +3482,8 @@ msgid "There are no showtimes this week yet."
 msgstr "لا توجد عروض هذا الأسبوع بعد."
 
 msgid ""
-"The suggestions aren't available right now. Try again in a minute, or browse"
-" all the movies."
+"The suggestions aren't available right now. Try again in a minute, or browse "
+"all the movies."
 msgstr "الاقتراحات غير متاحة الآن. حاول بعد دقيقة، أو تصفّح كل الأفلام."
 
 msgid "Newest first"
@@ -3651,9 +3918,6 @@ msgstr "محفوظ"
 
 msgid "Log in to save"
 msgstr "سجّل الدخول للحفظ"
-
-msgid "Description"
-msgstr "الوصف"
 
 msgid "Review"
 msgid_plural "Reviews"

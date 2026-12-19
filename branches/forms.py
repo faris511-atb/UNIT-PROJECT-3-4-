@@ -1,7 +1,9 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext_lazy as _
 
-from bookings.models import Hall
+from bookings.models import Cinema, Hall
 
 
 class HallForm(forms.ModelForm):
@@ -37,6 +39,60 @@ class HallForm(forms.ModelForm):
         if commit:
             hall.save()
         return hall
+
+
+class CinemaForm(forms.ModelForm):
+    class Meta:
+        model = Cinema
+        fields = ["name", "area", "district", "description"]
+        labels = {"name": _("Branch name"), "area": _("Area"), "district": _("District"),
+                  "description": _("Description")}
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+
+class BranchAccountForm(forms.Form):
+    """A new login for a branch (not staff, no permissions: the branch link decides what it sees)."""
+
+    username = forms.CharField(label=_("Username"), max_length=150,
+                               widget=forms.TextInput(attrs={"autocomplete": "off", "dir": "ltr"}))
+    first_name = forms.CharField(label=_("Name"), max_length=150, required=False)
+    email = forms.EmailField(label=_("Email"), required=False, widget=forms.EmailInput(attrs={"dir": "ltr"}))
+    password1 = forms.CharField(label=_("Password"), strip=False,
+                                widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
+    password2 = forms.CharField(label=_("Password again"), strip=False,
+                                widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        User = get_user_model()
+        User.username_validator(username)
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError(_("This username is taken."))
+        return username
+
+    def clean(self):
+        data = super().clean()
+        p1, p2 = data.get("password1"), data.get("password2")
+        if p1 and p2 and p1 != p2:
+            self.add_error("password2", _("The two passwords are different."))
+        elif p1:
+            user = get_user_model()(username=data.get("username", ""), email=data.get("email", ""),
+                                    first_name=data.get("first_name", ""))
+            try:
+                validate_password(p1, user)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
+        return data
+
+    def save(self, cinema):
+        from accounts.models import get_profile
+        from branches.models import BranchStaff
+        data = self.cleaned_data
+        user = get_user_model().objects.create_user(username=data["username"], email=data.get("email", ""),
+                                                    password=data["password1"], first_name=data.get("first_name", ""))
+        get_profile(user)
+        BranchStaff.objects.create(user=user, cinema=cinema)
+        return user
 
 
 class BranchScheduleForm(forms.Form):

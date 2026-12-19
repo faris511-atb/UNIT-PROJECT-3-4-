@@ -3,13 +3,13 @@
 - Branch dashboard  /branch/  (the branch's own accounts) or /branch/<id>/ (the superuser, any branch):
   the branch's sales (tickets, snacks, deals), a sales chart by show day, the movies, the halls and every booking.
 - Halls: add, edit (name; the experience only while the hall has no showtimes), delete (only with no bookings).
-- Showtimes: what makes a hall bookable (the same rules as Edit Movie).
+- Branches  /branch/manage/  (superuser): every branch with its accounts; add a branch; make a login for a branch.
 """
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -18,9 +18,10 @@ from django.utils.translation import gettext as _, gettext_lazy, ngettext
 from django.views.decorators.http import require_POST
 
 from bookings import stats
-from bookings.models import Booking, BookingSeat, Hall, Showtime, Ticket
-from branches.access import branch_of, get_branch_or_403
-from branches.forms import BranchScheduleForm, HallForm
+from bookings.models import Booking, BookingSeat, Cinema, Hall, Showtime, Ticket
+from branches.access import branch_of, get_branch_or_403, require_superuser
+from branches.forms import BranchAccountForm, BranchScheduleForm, CinemaForm, HallForm
+from branches.models import BranchStaff
 from main.pagination import paginate
 
 WHEN = {"": gettext_lazy("Any time"), "upcoming": gettext_lazy("Upcoming shows"), "today": gettext_lazy("Today"),
@@ -29,13 +30,12 @@ WHEN = {"": gettext_lazy("Any time"), "upcoming": gettext_lazy("Upcoming shows")
 
 @login_required
 def home(request: HttpRequest) -> HttpResponse:
-    """/branch/: the branch account's own dashboard; the superuser goes to the dashboard (its Cinemas table opens
-    any branch)."""
+    """/branch/: the branch account's own dashboard; the superuser goes to the list of branches."""
     branch = branch_of(request.user)
     if branch is not None:
         return dashboard_page(request, branch)
     if request.user.is_superuser:
-        return redirect("bookings:reports")
+        return redirect("branches:manage")
     raise PermissionDenied
 
 
@@ -203,3 +203,48 @@ def showtime_delete(request: HttpRequest, cinema_id: int, showtime_id: int) -> H
         show.delete()
         messages.success(request, _("The showtime was deleted."))
     return redirect(reverse("branches:showtimes", args=[cinema.id]) + "#list")
+
+
+# ---------------------------------------------------------------- the superuser: every branch and its accounts
+@login_required
+def manage(request: HttpRequest) -> HttpResponse:
+    require_superuser(request)
+    form = CinemaForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        cinema = form.save()
+        messages.success(request, _("The branch %(branch)s was added. Add its halls and a login for it.")
+                         % {"branch": cinema.name})
+        return redirect("branches:dashboard", cinema_id=cinema.id)
+    money = {row["showtime__hall__cinema"]: row for row in stats.confirmed_bookings("online")
+             .values("showtime__hall__cinema").annotate(revenue=Sum("total"), bookings=Count("id"))}
+    branches = list(Cinema.objects.annotate(hall_count=Count("halls", distinct=True))
+                    .prefetch_related("staff__user"))
+    for cinema in branches:
+        row = money.get(cinema.id) or {}
+        cinema.revenue, cinema.booking_count = row.get("revenue") or 0, row.get("bookings") or 0
+    return render(request, "branches/manage.html", {"branches": branches, "form": form})
+
+
+@login_required
+def account_add(request: HttpRequest, cinema_id: int) -> HttpResponse:
+    require_superuser(request)
+    cinema = get_object_or_404(Cinema, id=cinema_id)
+    form = BranchAccountForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save(cinema)
+        messages.success(request, _("The account %(username)s can now log in and manage %(branch)s.")
+                         % {"username": user.username, "branch": cinema.name})
+        return redirect("branches:manage")
+    return render(request, "branches/account_form.html", {"cinema": cinema, "form": form})
+
+
+@login_required
+@require_POST
+def account_remove(request: HttpRequest, cinema_id: int, user_id: int) -> HttpResponse:
+    """Take the branch away from an account (the account itself stays, as a normal customer account)."""
+    require_superuser(request)
+    link = get_object_or_404(BranchStaff.objects.select_related("user", "cinema"), cinema_id=cinema_id, user_id=user_id)
+    link.delete()
+    messages.success(request, _("%(username)s no longer manages %(branch)s.")
+                     % {"username": link.user.username, "branch": link.cinema.name})
+    return redirect("branches:manage")

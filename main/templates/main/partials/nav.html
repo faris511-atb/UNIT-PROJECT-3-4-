@@ -107,6 +107,7 @@
             {% if perms.bookings.view_booking %}<a href="{% url 'bookings:reports' %}"><i class="bi bi-graph-up"></i> {% translate "Dashboard" %}</a>{% endif %}
             {% if perms.bookings.check_in_ticket %}<a href="{% url 'bookings:ticket_scanner' %}"><i class="bi bi-qr-code-scan"></i> {% translate "Ticket scanner" %}</a>
             <a href="{% url 'bookings:check_ticket_entry' %}"><i class="bi bi-keyboard"></i> {% translate "Check a ticket code" %}</a>{% endif %}
+            {% if user.is_superuser %}<a href="{% url 'branches:manage' %}"><i class="bi bi-shop"></i> {% translate "Branches" %}</a>{% endif %}
             {% if user.is_superuser %}<a href="{% url 'accounts:team' %}"><i class="bi bi-shield-lock"></i> {% translate "Permissions" %}</a>{% endif %}
             {% if perms.movies.view_review %}<a href="{% url 'movies:moderate_reviews' %}"><i class="bi bi-shield-check"></i> {% translate "Moderate reviews" %}</a>{% endif %}
             {% if user.is_staff %}<a href="{% url 'admin:index' %}"><i class="bi bi-speedometer2"></i> {% translate "Admin panel" %}</a>{% endif %}

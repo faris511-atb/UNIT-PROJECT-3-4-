@@ -43,32 +43,6 @@ class BranchTests(BranchBase):
         self.assertContains(response, "NORTH0000001")
         self.assertNotContains(response, "SOUTH0000001")
 
-    def test_home_page_sends_the_branch_account_to_its_dashboard(self):
-        self.assertRedirects(self.client.get(reverse("main:home")), reverse("branches:home"))
-
-    def test_logging_in_opens_the_branch_dashboard(self):
-        self.client.logout()
-        manager = self.make_user("north_two")
-        BranchStaff.objects.create(user=manager, cinema=self.north)
-        response = self.client.post(reverse("accounts:login"), {"username": "north_two", "password": "Cinema-Pass-2026"})
-        self.assertRedirects(response, reverse("branches:home"))
-
-    def test_branch_can_open_the_tickets_of_its_branch_only(self):
-        self.assertEqual(self.client.get(reverse("bookings:ticket", args=["NORTH0000001"])).status_code, 200)
-        self.assertEqual(self.client.get(reverse("bookings:ticket", args=["SOUTH0000001"])).status_code, 403)
-
-    def test_search_and_filters(self):
-        Booking.objects.filter(id=self.north_booking.id).update(status=Booking.Status.CANCELLED)
-        response = self.client.get(reverse("branches:home"), {"status": "confirmed"})
-        self.assertNotContains(response, "NORTH0000001")
-        response = self.client.get(reverse("branches:home"), {"q": "Nora"})
-        self.assertContains(response, "NORTH0000001")
-
-    def test_a_customer_has_no_branch_page(self):
-        self.client.force_login(self.make_user("customer"))
-        self.assertEqual(self.client.get(reverse("branches:home")).status_code, 403)
-        self.assertEqual(self.client.get(reverse("branches:dashboard", args=[self.north.id])).status_code, 403)
-
     def test_branch_cannot_open_another_branch(self):
         self.assertEqual(self.client.get(reverse("branches:dashboard", args=[self.south.id])).status_code, 403)
         self.assertEqual(self.client.get(reverse("branches:hall_add", args=[self.south.id])).status_code, 403)
@@ -78,6 +52,16 @@ class BranchTests(BranchBase):
     def test_branch_cannot_use_a_hall_of_another_branch_through_its_own_url(self):
         url = reverse("branches:hall_edit", args=[self.north.id, self.south_hall.id])
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_home_page_sends_the_branch_account_to_its_dashboard(self):
+        self.assertRedirects(self.client.get(reverse("main:home")), reverse("branches:home"))
+
+    def test_logging_in_opens_the_branch_dashboard(self):
+        self.client.logout()
+        manager = self.make_user("north_two")
+        BranchStaff.objects.create(user=manager, cinema=self.north)
+        response = self.client.post(reverse("accounts:login"), {"username": "north_two", "password": "Cinema-Pass-2026"})
+        self.assertRedirects(response, reverse("branches:home"))
 
     def test_add_a_hall(self):
         response = self.client.post(reverse("branches:hall_add", args=[self.north.id]),
@@ -109,6 +93,28 @@ class BranchTests(BranchBase):
         self.client.post(url)
         self.assertFalse(Hall.objects.filter(id=hall.id).exists())
 
+    def test_branch_can_open_the_tickets_of_its_branch_only(self):
+        self.assertEqual(self.client.get(reverse("bookings:ticket", args=["NORTH0000001"])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("bookings:ticket", args=["SOUTH0000001"])).status_code, 403)
+
+    def test_search_and_filters(self):
+        Booking.objects.filter(id=self.north_booking.id).update(status=Booking.Status.CANCELLED)
+        response = self.client.get(reverse("branches:home"), {"status": "confirmed"})
+        self.assertNotContains(response, "NORTH0000001")
+        response = self.client.get(reverse("branches:home"), {"q": "Nora"})
+        self.assertContains(response, "NORTH0000001")
+
+    def test_branch_accounts_cannot_manage_branches(self):
+        self.assertRedirects(self.client.get(reverse("branches:manage")), reverse("branches:home"))
+        self.client.post(reverse("branches:account_add", args=[self.north.id]), {
+            "username": "sneaky", "password1": "Branch-Pass-2026", "password2": "Branch-Pass-2026"})
+        self.assertFalse(BranchStaff.objects.filter(user__username="sneaky").exists())
+
+    def test_a_customer_has_no_branch_page(self):
+        self.client.force_login(self.make_user("customer"))
+        self.assertEqual(self.client.get(reverse("branches:home")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("branches:dashboard", args=[self.north.id])).status_code, 403)
+
 
 class BranchOnlyTests(BranchBase):
     """A branch account sees only its branch's pages: no booking, no customer pages."""
@@ -125,17 +131,6 @@ class BranchOnlyTests(BranchBase):
         self.assertRedirects(response, reverse("branches:home"))
         self.assertEqual(Booking.objects.count(), 2)
 
-    def test_scanner_only_when_it_has_the_permission(self):
-        self.assertRedirects(self.client.get(reverse("bookings:ticket_scanner")), reverse("branches:home"))
-        from django.contrib.auth.models import Permission
-        self.manager.user_permissions.add(Permission.objects.get(codename="check_in_ticket"))
-        self.assertEqual(self.client.get(reverse("bookings:ticket_scanner")).status_code, 200)
-
-    def test_a_staff_branch_account_keeps_the_whole_site(self):
-        self.manager.is_staff = True
-        self.manager.save()
-        self.assertEqual(self.client.get(reverse("movies:all")).status_code, 200)
-
     def test_its_navigation_has_only_branch_pages(self):
         response = self.client.get(reverse("branches:home"))
         self.assertContains(response, reverse("branches:showtimes", args=[self.north.id]))
@@ -146,6 +141,17 @@ class BranchOnlyTests(BranchBase):
     def test_its_pages_still_work(self):
         self.assertEqual(self.client.get(reverse("branches:showtimes", args=[self.north.id])).status_code, 200)
         self.assertEqual(self.client.get(reverse("bookings:ticket", args=["NORTH0000001"])).status_code, 200)
+
+    def test_scanner_only_when_it_has_the_permission(self):
+        self.assertRedirects(self.client.get(reverse("bookings:ticket_scanner")), reverse("branches:home"))
+        from django.contrib.auth.models import Permission
+        self.manager.user_permissions.add(Permission.objects.get(codename="check_in_ticket"))
+        self.assertEqual(self.client.get(reverse("bookings:ticket_scanner")).status_code, 200)
+
+    def test_a_staff_branch_account_keeps_the_whole_site(self):
+        self.manager.is_staff = True
+        self.manager.save()
+        self.assertEqual(self.client.get(reverse("movies:all")).status_code, 200)
 
 
 class BranchShowtimeTests(BranchBase):
@@ -186,3 +192,40 @@ class BranchShowtimeTests(BranchBase):
         self.client.post(reverse("branches:showtime_delete", args=[self.north.id, sold.id]))
         self.assertTrue(Showtime.objects.filter(id=sold.id).exists())
 
+
+class SuperuserBranchTests(SiteTestCase):
+    def setUp(self):
+        super().setUp()
+        self.admin = self.make_user("boss", is_superuser=True, is_staff=True)
+        self.client.force_login(self.admin)
+        self.cinema = Cinema.objects.create(name="East Branch", area="East Mall", district="Riyadh")
+
+    def test_list_of_branches_and_any_dashboard(self):
+        self.assertContains(self.client.get(reverse("branches:manage")), "East Branch")
+        self.assertEqual(self.client.get(reverse("branches:dashboard", args=[self.cinema.id])).status_code, 200)
+        self.assertRedirects(self.client.get(reverse("branches:home")), reverse("branches:manage"))
+
+    def test_add_a_branch(self):
+        response = self.client.post(reverse("branches:manage"), {"name": "West Branch", "area": "West Mall",
+                                                                 "district": "Riyadh", "description": ""})
+        west = Cinema.objects.get(name="West Branch")
+        self.assertRedirects(response, reverse("branches:dashboard", args=[west.id]))
+
+    def test_make_a_branch_account_that_can_log_in(self):
+        response = self.client.post(reverse("branches:account_add", args=[self.cinema.id]), {
+            "username": "east", "first_name": "East", "email": "east@example.com",
+            "password1": "Branch-Pass-2026", "password2": "Branch-Pass-2026"})
+        self.assertRedirects(response, reverse("branches:manage"))
+        link = BranchStaff.objects.get(user__username="east")
+        self.assertEqual(link.cinema, self.cinema)
+        self.assertFalse(link.user.is_staff)
+        self.client.logout()
+        self.assertTrue(self.client.login(username="east", password="Branch-Pass-2026"))
+        self.assertEqual(self.client.get(reverse("branches:home")).context["cinema"], self.cinema)
+
+    def test_remove_an_account_from_a_branch(self):
+        user = self.make_user("east")
+        BranchStaff.objects.create(user=user, cinema=self.cinema)
+        self.client.post(reverse("branches:account_remove", args=[self.cinema.id, user.id]))
+        self.assertFalse(BranchStaff.objects.filter(user=user).exists())
+        self.assertTrue(type(user).objects.filter(id=user.id).exists())

@@ -1,0 +1,33 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% translate "Add a branch account" %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% url 'branches:manage' %}"><i class="bi bi-arrow-left"></i> {% translate "Branches" %}</a>
+      <h1>{% translate "Add a branch account" %}</h1>
+      <p class="muted">{% blocktranslate trimmed with branch=cinema.name|tr %}This login will see only {{ branch }}: its sales, its bookings and its halls.{% endblocktranslate %}</p>
+    </div>
+  </div>
+  <form class="card form-card" method="post" autocomplete="off">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <div class="form-row form-row-2">
+      {% include "main/partials/field.html" with field=form.username %}
+      {% include "main/partials/field.html" with field=form.first_name %}
+    </div>
+    {% include "main/partials/field.html" with field=form.email %}
+    <div class="form-row form-row-2">
+      {% include "main/partials/field.html" with field=form.password1 %}
+      {% include "main/partials/field.html" with field=form.password2 %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-person-check"></i></span> {% translate "Create the account" %}</button>
+      <a class="btn btn-dark" href="{% url 'branches:manage' %}"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

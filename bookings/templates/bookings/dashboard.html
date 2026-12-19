@@ -13,6 +13,7 @@
     </div>
     <div class="actions">
       {% if as_home %}<a class="btn btn-dark" href="{% url 'main:home' %}?view=site"><span class="btn-icon"><i class="bi bi-house"></i></span> {% translate "Visitors' home" %}</a>{% endif %}
+      {% if user.is_superuser %}<a class="btn btn-dark" href="{% url 'branches:manage' %}"><span class="btn-icon"><i class="bi bi-shop"></i></span> {% translate "Branches" %}</a>{% endif %}
       {% if user.is_superuser %}<a class="btn btn-dark" href="{% url 'accounts:team' %}"><span class="btn-icon"><i class="bi bi-shield-lock"></i></span> {% translate "Permissions" %}</a>{% endif %}
       {% if user.is_staff %}<a class="btn btn-yellow" href="{% url 'admin:index' %}"><span class="btn-icon"><i class="bi bi-gear"></i></span> {% translate "Admin panel" %}</a>{% endif %}
     </div>

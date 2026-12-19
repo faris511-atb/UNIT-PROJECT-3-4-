@@ -1,0 +1,64 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db humanize_sar %}
+
+{% block title %}{% translate "Branches" %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow"><i class="bi bi-shop"></i> {% translate "Superusers only" %}</p>
+      <h1>{% translate "Branches" %}</h1>
+      <p class="muted">{% translate "Every branch has its own accounts. A branch account sees only its branch: its sales, its bookings and its halls, and it can add halls." %}</p>
+    </div>
+  </div>
+
+  <div class="card table-wrap">
+    <table class="report-table">
+      <thead><tr><th>{% translate "Branch" %}</th><th class="num hide-sm">{% translate "Halls" %}</th><th class="num hide-sm">{% translate "Bookings" %}</th><th class="num">{% translate "Revenue" %}</th><th>{% translate "Accounts" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+      <tbody>
+        {% for c in branches %}
+          <tr>
+            <td><a href="{% url 'branches:dashboard' c.id %}"><b>{{ c.name|tr }}</b></a><small class="muted d-block">{{ c.area|tr }}</small></td>
+            <td class="num hide-sm">{{ c.hall_count }}</td>
+            <td class="num hide-sm">{{ c.booking_count }}</td>
+            <td class="num">{{ c.revenue|sar }}</td>
+            <td>
+              {% for a in c.staff.all %}
+                <div class="d-flex align-items-center gap-2">
+                  <span>@{{ a.user.username }}</span>
+                  <form method="post" action="{% url 'branches:account_remove' c.id a.user.id %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn-ghost btn-sm" type="submit" aria-label="{% blocktranslate trimmed with username=a.user.username %}Remove {{ username }} from this branch{% endblocktranslate %}"><i class="bi bi-x-lg"></i></button>
+                  </form>
+                </div>
+              {% empty %}<span class="muted">{% translate "No account yet" %}</span>{% endfor %}
+            </td>
+            <td class="num">
+              <a class="btn btn-dark btn-sm" href="{% url 'branches:dashboard' c.id %}"><i class="bi bi-speedometer2"></i> {% translate "Dashboard" %}</a>
+              <a class="btn btn-dark btn-sm" href="{% url 'branches:account_add' c.id %}"><i class="bi bi-person-plus"></i> {% translate "Add account" %}</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "No branches yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form class="card form-card" method="post" id="add-branch">
+    {% csrf_token %}
+    <h2><i class="bi bi-plus-circle"></i> {% translate "Add a branch" %}</h2>
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <div class="form-row">
+      {% include "main/partials/field.html" with field=form.name %}
+      {% include "main/partials/field.html" with field=form.area %}
+      {% include "main/partials/field.html" with field=form.district %}
+    </div>
+    {% include "main/partials/field.html" with field=form.description %}
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% translate "Add the branch" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

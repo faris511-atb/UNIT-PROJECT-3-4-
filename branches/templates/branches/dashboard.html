@@ -8,6 +8,7 @@
 <div class="container page dashboard branch-dashboard">
   <div class="page-head">
     <div>
+      {% if user.is_superuser and not is_own_branch %}<a class="back" href="{% url 'branches:manage' %}"><i class="bi bi-arrow-left"></i> {% translate "All branches" %}</a>{% endif %}
       <p class="eyebrow"><i class="bi bi-shop"></i> {% if is_own_branch %}{% blocktranslate trimmed with first_name=user.first_name|default:user.username %}Welcome back, {{ first_name }}{% endblocktranslate %}{% else %}{% translate "Branch dashboard" %}{% endif %}</p>
       <h1>{{ cinema.name|tr }}</h1>
       <p class="muted">{{ cinema.area|tr }} &middot; {{ cinema.district|tr }}</p>
@@ -15,6 +16,7 @@
     <div class="actions">
       <a class="btn btn-yellow" href="{% url 'branches:showtimes' cinema.id %}"><span class="btn-icon"><i class="bi bi-calendar-plus"></i></span> {% translate "Showtimes" %}</a>
       <a class="btn btn-dark" href="{% url 'branches:hall_add' cinema.id %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add a hall" %}</a>
+      {% if user.is_superuser %}<a class="btn btn-dark" href="{% url 'branches:account_add' cinema.id %}"><span class="btn-icon"><i class="bi bi-person-plus"></i></span> {% translate "Add a branch account" %}</a>{% endif %}
     </div>
   </div>
 
@@ -229,7 +231,7 @@
       <table class="report-table">
         <tbody>
           {% for a in accounts %}<tr><td><b>{{ a.user.get_full_name|default:a.user.username }}</b> <small class="muted">@{{ a.user.username }}</small></td><td class="muted">{{ a.user.email }}</td><td class="hide-sm muted">{% if a.user.last_login %}{% blocktranslate trimmed with when=a.user.last_login|timesince %}Last login {{ when }} ago{% endblocktranslate %}{% else %}{% translate "Never logged in" %}{% endif %}</td></tr>
-          {% empty %}<tr><td class="muted">{% translate "No account for this branch yet." %}</td></tr>{% endfor %}
+          {% empty %}<tr><td class="muted">{% translate "No account for this branch yet." %} <a href="{% url 'branches:account_add' cinema.id %}">{% translate "Add one" %}</a></td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
