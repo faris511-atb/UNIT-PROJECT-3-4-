@@ -142,6 +142,10 @@ def add_movie(request: HttpRequest) -> HttpResponse:
     form = MovieForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         movie = form.save()             # also saves the cast (ManyToMany)
+        if request.user.has_perm("bookings.add_showtime"):
+            # next step: its showtimes (cinema, hall, days and times), on the Edit page
+            messages.success(request, _("“%(title)s” was added. Now choose where and when it shows.") % {"title": movie.title})
+            return redirect(reverse("movies:edit", args=[movie.id]) + "#showtimes")
         messages.success(request, _("“%(title)s” was added. You can add gallery images from Edit Movie.") % {"title": movie.title})
         return redirect("movies:detail", movie_id=movie.id)
     return render(request, "movies/movie_form.html", {"form": form})
@@ -165,13 +169,15 @@ def edit_movie(request: HttpRequest, movie_id: int) -> HttpResponse:
     return render_edit_page(request, movie, form, GalleryForm(movie=movie))
 
 
-def render_edit_page(request, movie, form, gallery_form):
+def render_edit_page(request, movie, form, gallery_form, schedule_form=None):
+    from bookings.schedule import panel_context      # the Showtimes section (for the team that runs the cinemas)
     return render(request, "movies/movie_form.html", {
         "form": form,
         "movie": movie,
         "gallery": movie.gallery.all(),
         "gallery_form": gallery_form,
         "gallery_max": GALLERY_MAX_IMAGES,
+        **panel_context(movie, request.user, schedule_form),
     })
 
 

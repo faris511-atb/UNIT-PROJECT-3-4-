@@ -114,6 +114,9 @@ Add Movie and Edit Movie use this page. On Edit ("movie" is set), the gallery se
         <p class="help">{% translate "The gallery is full. Remove an image to add a new one." %}</p>
       {% endif %}
     </section>
+
+    {# Where and when the movie shows: only for the team that runs the cinemas (bookings.view_showtime) #}
+    {% if schedule_form %}{% include "bookings/partials/schedule.html" %}{% endif %}
   {% endif %}
 </div>
 {% endblock %}

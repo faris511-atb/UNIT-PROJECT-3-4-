@@ -1,0 +1,60 @@
+{% load i18n translate_db %}{% comment %}
+The Showtimes section of Edit Movie (bookings/schedule.py): add showings in a hall (one or more times, repeated for
+some days) and see / delete the coming ones. Needs: movie, schedule_form, upcoming, hall_gap.
+{% endcomment %}
+<section class="card form-card show-plan" id="showtimes">
+  <div class="section-head">
+    <h2>{% translate "Showtimes" %} <small>{% blocktranslate trimmed count count=upcoming|length %}{{ count }} coming{% plural %}{{ count }} coming{% endblocktranslate %}</small></h2>
+    <a class="view-all" href="{% url 'bookings:showtimes' movie.id %}">{% translate "See the booking page" %} <i class="bi bi-arrow-right-circle-fill"></i></a>
+  </div>
+
+  {% if perms.bookings.add_showtime %}
+    <form class="plan-form" method="post" action="{% url 'bookings:add_showtimes' movie.id %}#showtimes" novalidate>
+      {% csrf_token %}
+      {% if schedule_form.non_field_errors %}
+        <p class="error plan-error"><i class="bi bi-exclamation-circle"></i> {{ schedule_form.non_field_errors.0 }}</p>
+      {% endif %}
+      <div class="plan-fields">
+        {% include "main/partials/field.html" with field=schedule_form.hall %}
+        {% include "main/partials/field.html" with field=schedule_form.first_day %}
+        {% include "main/partials/field.html" with field=schedule_form.times %}
+        {% include "main/partials/field.html" with field=schedule_form.days %}
+      </div>
+      <p class="help"><i class="bi bi-info-circle"></i> {% blocktranslate trimmed %}Two showings in the same hall need {{ hall_gap }} between them. Customers can book the showtimes of the next 7 days.{% endblocktranslate %}</p>
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-calendar-plus"></i></span> {% translate "Add showtimes" %}</button>
+    </form>
+  {% endif %}
+
+  {% if upcoming %}
+    {% regroup upcoming by local_day as days %}
+    <div class="plan-days">
+      {% for day in days %}
+        <div class="plan-day">
+          <h3>{{ day.grouper|date:"l j F" }}</h3>
+          <ul class="plan-list">
+            {% for show in day.list %}
+              <li class="plan-item">
+                <b class="plan-time" dir="ltr">{{ show.starts_at|time:"g:i A" }}</b>
+                <span class="plan-place">{{ show.hall.cinema.name|tr }} &middot; {{ show.hall.name|tr }}</span>
+                <span class="plan-exp plan-{{ show.experience_key }}">{{ show.hall.get_experience_display }}</span>
+                <span class="muted plan-sold">{% blocktranslate trimmed with sold=show.sold seats=show.seats %}{{ sold }} / {{ seats }} seats{% endblocktranslate %}</span>
+                {% if perms.bookings.delete_showtime %}
+                  {% if show.sold %}
+                    <span class="plan-lock" title="{% translate "Seats are sold for this showtime, so it can't be deleted." %}"><i class="bi bi-lock-fill"></i></span>
+                  {% else %}
+                    <form method="post" action="{% url 'bookings:delete_showtime' show.id %}">
+                      {% csrf_token %}
+                      <button class="remove-btn" type="submit" aria-label="{% translate 'Delete this showtime' %}"><i class="bi bi-trash3"></i></button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">{% translate "No coming showtimes: customers can't book this movie yet." %}</p>
+  {% endif %}
+</section>
