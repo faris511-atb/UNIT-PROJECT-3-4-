@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "movies",    # movies, their gallery images and reviews
     "actors",    # actors
     "bookings",  # cinemas, halls, showtimes, bookings and the 3D hall
+    "branches",  # branch accounts: each branch sees its own sales and bookings and adds halls
     "food",      # the snack menu (popcorn, drinks, snacks, sweets) and the deals
     "accounts",  # sign up, log in, profiles, favorites, bookmarks, the Editors / Moderators groups (keep it last)
 ]

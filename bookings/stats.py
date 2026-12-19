@@ -27,8 +27,10 @@ def sources() -> dict:
     return {"online": SOURCES["online"]}
 
 
-def confirmed_bookings(source: str = "all"):
+def confirmed_bookings(source: str = "all", cinema=None):
     bookings = Booking.objects.filter(status=Booking.Status.CONFIRMED)
+    if cinema is not None:                       # one branch only (the branch dashboard)
+        bookings = bookings.filter(showtime__hall__cinema=cinema)
     if source == "online":
         bookings = bookings.filter(is_box_office=False)
     elif source == "box_office":
@@ -36,18 +38,20 @@ def confirmed_bookings(source: str = "all"):
     return bookings
 
 
-def sold_seats(source: str = "all"):
-    return BookingSeat.objects.filter(booking__in=confirmed_bookings(source))
+def sold_seats(source: str = "all", cinema=None):
+    return BookingSeat.objects.filter(booking__in=confirmed_bookings(source, cinema))
 
 
-def totals(source: str = "all") -> dict:
-    bookings = confirmed_bookings(source)
+def totals(source: str = "all", cinema=None) -> dict:
+    bookings = confirmed_bookings(source, cinema)
     money = bookings.aggregate(food=Sum("food_total"), discounts=Sum("discount"), revenue=Sum("total"),
                                bookings=Count("id"))
-    seats = sold_seats(source).aggregate(tickets=Count("id"), ticket_revenue=Sum("price"))
+    seats = sold_seats(source, cinema).aggregate(tickets=Count("id"), ticket_revenue=Sum("price"))
     result = {key: value or 0 for key, value in {**money, **seats}.items()}
     result["average"] = round(result["revenue"] / result["bookings"]) if result["bookings"] else 0
     cancelled = Booking.objects.filter(status=Booking.Status.CANCELLED)
+    if cinema is not None:
+        cancelled = cancelled.filter(showtime__hall__cinema=cinema)
     if source == "online":
         cancelled = cancelled.filter(is_box_office=False)
     result["cancelled"] = cancelled.count()
@@ -83,12 +87,12 @@ def payments_summary() -> dict:
     }
 
 
-def movies_table(source: str = "all") -> list[dict]:
+def movies_table(source: str = "all", cinema=None) -> list[dict]:
     """Every movie that sold tickets: tickets, ticket money, snack money and the total, the best first."""
-    seats = {row["showtime__movie"]: row for row in sold_seats(source)
+    seats = {row["showtime__movie"]: row for row in sold_seats(source, cinema)
              .values("showtime__movie", "showtime__movie__title")
              .annotate(tickets=Count("id"), ticket_revenue=Sum("price"))}
-    money = {row["showtime__movie"]: row for row in confirmed_bookings(source)
+    money = {row["showtime__movie"]: row for row in confirmed_bookings(source, cinema)
              .values("showtime__movie").annotate(bookings=Count("id"), food=Sum("food_total"),
                                                  discounts=Sum("discount"), revenue=Sum("total"))}
     rows = []
@@ -104,12 +108,13 @@ def movies_table(source: str = "all") -> list[dict]:
     return rows
 
 
-def experiences_table(source: str = "all") -> list[dict]:
+def experiences_table(source: str = "all", cinema=None) -> list[dict]:
     """Standard, IMAX and Suites: tickets, money and how full the halls are. The most booked one is marked."""
-    seats = {row["showtime__hall__experience"]: row for row in sold_seats(source)
+    seats = {row["showtime__hall__experience"]: row for row in sold_seats(source, cinema)
              .values("showtime__hall__experience").annotate(tickets=Count("id"), ticket_revenue=Sum("price"),
                                                             bookings=Count("booking", distinct=True))}
-    halls = dict(Hall.objects.values_list("experience").annotate(total=Count("id")))
+    hall_list = Hall.objects.filter(cinema=cinema) if cinema is not None else Hall.objects.all()
+    halls = dict(hall_list.values_list("experience").annotate(total=Count("id")))
     rows = []
     for key, info in EXPERIENCES.items():
         row = seats.get(key, {})
@@ -129,20 +134,20 @@ def cinemas_table(source: str = "all") -> list[dict]:
              .values("showtime__hall__cinema").annotate(tickets=Count("id"))}
     money = {row["showtime__hall__cinema"]: row for row in confirmed_bookings(source)
              .values("showtime__hall__cinema").annotate(revenue=Sum("total"), food=Sum("food_total"))}
-    rows = [{"name": c.name, "tickets": (seats.get(c.id) or {}).get("tickets", 0),
+    rows = [{"id": c.id, "name": c.name, "tickets": (seats.get(c.id) or {}).get("tickets", 0),
              "food": (money.get(c.id) or {}).get("food") or 0, "revenue": (money.get(c.id) or {}).get("revenue") or 0}
             for c in Cinema.objects.all()]
     return sorted(rows, key=lambda r: r["revenue"], reverse=True)
 
 
-def daily_sales(source: str = "all", days_back: int = 6, days_ahead: int = 6) -> list[dict]:
+def daily_sales(source: str = "all", days_back: int = 6, days_ahead: int = 6, cinema=None) -> list[dict]:
     """Money of each show day (tickets and snacks), from days_back days ago to days_ahead days from today."""
     today = timezone.localdate()
     start, end = today - timedelta(days=days_back), today + timedelta(days=days_ahead)
-    tickets = dict(sold_seats(source).filter(showtime__starts_at__date__range=(start, end))
+    tickets = dict(sold_seats(source, cinema).filter(showtime__starts_at__date__range=(start, end))
                    .annotate(day=TruncDate("showtime__starts_at")).values("day").annotate(total=Sum("price"))
                    .values_list("day", "total"))
-    food = dict(confirmed_bookings(source).filter(showtime__starts_at__date__range=(start, end))
+    food = dict(confirmed_bookings(source, cinema).filter(showtime__starts_at__date__range=(start, end))
                 .annotate(day=TruncDate("showtime__starts_at")).values("day")
                 .annotate(total=Sum(F("food_total") - F("discount"))).values_list("day", "total"))
     rows = []
