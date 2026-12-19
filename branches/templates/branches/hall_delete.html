@@ -1,0 +1,21 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% blocktranslate trimmed with name=hall.name|tr %}Delete {{ name }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="card confirm-card">
+    <div>
+      <p class="eyebrow danger"><i class="bi bi-exclamation-triangle-fill"></i> {% translate "Delete hall" %}</p>
+      <h1>{% blocktranslate trimmed with name=hall.name|tr branch=cinema.name|tr %}Delete “{{ name }}” from {{ branch }}?{% endblocktranslate %}</h1>
+      <p class="muted">{% if showtimes %}{% blocktranslate trimmed count showtimes=showtimes %}Its {{ showtimes }} showtime (no seats sold) will be deleted too.{% plural %}Its {{ showtimes }} showtimes (no seats sold) will be deleted too.{% endblocktranslate %} {% endif %}{% translate "You can't undo this." %}</p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button class="btn btn-red" type="submit"><span class="btn-icon"><i class="bi bi-trash3"></i></span> {% translate "Yes, delete" %}</button>
+        <a class="btn btn-dark" href="{% if user.is_superuser %}{% url 'branches:dashboard' cinema.id %}{% else %}{% url 'branches:home' %}{% endif %}#halls"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

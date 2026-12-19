@@ -13,6 +13,8 @@
       <p class="muted">{{ cinema.area|tr }} &middot; {{ cinema.district|tr }}</p>
     </div>
     <div class="actions">
+      <a class="btn btn-yellow" href="{% url 'branches:showtimes' cinema.id %}"><span class="btn-icon"><i class="bi bi-calendar-plus"></i></span> {% translate "Showtimes" %}</a>
+      <a class="btn btn-dark" href="{% url 'branches:hall_add' cinema.id %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add a hall" %}</a>
     </div>
   </div>
 
@@ -82,7 +84,7 @@
     </details>
   </section>
 
-  {# The halls of the branch #}
+  {# The halls of the branch: add, edit, delete #}
   <section class="section-tight" id="halls">
     <div class="section-head">
       <h2>{% translate "Halls" %}</h2>
@@ -90,7 +92,7 @@
     </div>
     <div class="card table-wrap">
       <table class="report-table">
-        <thead><tr><th>{% translate "Hall" %}</th><th>{% translate "Experience" %}</th><th class="num hide-sm">{% translate "Seats" %}</th><th class="num hide-sm">{% translate "Upcoming shows" %}</th><th class="num">{% translate "Tickets sold" %}</th></tr></thead>
+        <thead><tr><th>{% translate "Hall" %}</th><th>{% translate "Experience" %}</th><th class="num hide-sm">{% translate "Seats" %}</th><th class="num hide-sm">{% translate "Upcoming shows" %}</th><th class="num">{% translate "Tickets sold" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
         <tbody>
           {% for h in halls %}
             <tr>
@@ -99,13 +101,31 @@
               <td class="num hide-sm">{{ h.capacity }}</td>
               <td class="num hide-sm">{% if h.upcoming %}{{ h.upcoming }}{% else %}<span class="status-pill pending" title="{% translate 'Customers can book a hall only when it has showtimes.' %}"><i class="bi bi-exclamation-circle"></i> {% translate "Not bookable yet" %}</span>{% endif %}</td>
               <td class="num">{{ h.tickets }}</td>
+              <td class="num">
+                <a class="btn btn-yellow btn-sm" href="{% url 'branches:showtimes' cinema.id %}?hall={{ h.id }}#add"><i class="bi bi-calendar-plus"></i> {% translate "Add showtimes" %}</a>
+                <a class="btn btn-dark btn-sm" href="{% url 'branches:hall_edit' cinema.id h.id %}"><i class="bi bi-pencil"></i> {% translate "Edit" %}</a>
+                <a class="btn btn-ghost btn-sm" href="{% url 'branches:hall_delete' cinema.id h.id %}" aria-label="{% blocktranslate trimmed with name=h.name|tr %}Delete {{ name }}{% endblocktranslate %}"><i class="bi bi-trash3"></i></a>
+              </td>
             </tr>
           {% empty %}
-            <tr><td colspan="5" class="muted">{% translate "This branch has no halls yet." %}</td></tr>
+            <tr><td colspan="6" class="muted">{% translate "This branch has no halls yet." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+
+    {# Quick add, right under the list #}
+    <form class="card form-card branch-hall-form" method="post" action="{% url 'branches:hall_add' cinema.id %}">
+      {% csrf_token %}
+      <h3><i class="bi bi-plus-circle"></i> {% translate "Add a hall" %}</h3>
+      <div class="form-row form-row-2">
+        {% include "main/partials/field.html" with field=hall_form.name %}
+        {% include "main/partials/field.html" with field=hall_form.experience %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% translate "Add the hall" %}</button>
+      </div>
+    </form>
   </section>
 
   {# The movies sold in this branch #}

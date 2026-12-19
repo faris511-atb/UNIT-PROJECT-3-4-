@@ -23,6 +23,7 @@
     {# A branch account: its branch's pages, the language, the theme and logging out. Nothing else. #}
     <nav class="menu scanner-menu" aria-label="{% translate 'Main' %}">
       <a class="menu-link {% if app == 'branches' and url_name != 'showtimes' %}active{% endif %}" href="{% url 'branches:home' %}"><i class="bi bi-speedometer2"></i> {% translate "Branch dashboard" %}</a>
+      <a class="menu-link {% if url_name == 'showtimes' %}active{% endif %}" href="{% url 'branches:showtimes' my_branch.id %}"><i class="bi bi-calendar-plus"></i> {% translate "Showtimes" %}</a>
       <a class="menu-link" href="{% url 'branches:home' %}#halls"><i class="bi bi-door-open"></i> {% translate "Halls" %}</a>
       <a class="menu-link" href="{% url 'branches:home' %}#bookings"><i class="bi bi-ticket-perforated"></i> {% translate "Bookings" %}</a>
       {% if perms.bookings.check_in_ticket %}<a class="menu-link {% if url_name == 'ticket_scanner' %}active{% endif %}" href="{% url 'bookings:ticket_scanner' %}"><i class="bi bi-qr-code-scan"></i> {% translate "Scanner" %}</a>{% endif %}

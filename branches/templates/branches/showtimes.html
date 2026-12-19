@@ -1,0 +1,80 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% translate "Showtimes" %} · {{ cinema.name|tr }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{{ back }}"><i class="bi bi-arrow-left"></i> {{ cinema.name|tr }}</a>
+      <h1>{% translate "Showtimes" %}</h1>
+      <p class="muted">{% translate "A hall can be booked only when it has showtimes. Customers book the showtimes of the next 7 days." %}</p>
+    </div>
+  </div>
+
+  {% if not has_halls %}
+    <div class="card dash-empty d-flex flex-wrap align-items-center gap-3">
+      <i class="bi bi-door-open"></i>
+      <div><b>{% translate "This branch has no halls yet." %}</b></div>
+      <a class="btn btn-yellow" href="{% url 'branches:hall_add' cinema.id %}"><span class="btn-icon"><i class="bi bi-plus-lg"></i></span> {% translate "Add a hall" %}</a>
+    </div>
+  {% else %}
+  <section class="card form-card show-plan" id="add">
+    <h2><i class="bi bi-calendar-plus"></i> {% translate "Add showtimes" %}</h2>
+    <form class="plan-form" method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <p class="error plan-error"><i class="bi bi-exclamation-circle"></i> {{ form.non_field_errors.0 }}</p>
+      {% endif %}
+      <div class="form-row form-row-2">
+        {% include "main/partials/field.html" with field=form.movie %}
+        {% include "main/partials/field.html" with field=form.hall %}
+      </div>
+      <div class="plan-fields">
+        {% include "main/partials/field.html" with field=form.first_day %}
+        {% include "main/partials/field.html" with field=form.times %}
+        {% include "main/partials/field.html" with field=form.days %}
+      </div>
+      <p class="help"><i class="bi bi-info-circle"></i> {% blocktranslate trimmed %}Two showings in the same hall need {{ hall_gap }} between them. Customers can book the showtimes of the next 7 days.{% endblocktranslate %}</p>
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-calendar-plus"></i></span> {% translate "Add showtimes" %}</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card form-card show-plan" id="list">
+    <div class="section-head">
+      <h2>{% translate "Coming showtimes" %} <small>{{ count }}</small></h2>
+    </div>
+    {% if days %}
+      <div class="plan-days">
+        {% for day, shows in days.items %}
+          <div class="plan-day">
+            <h3>{{ day|date:"l j F" }}</h3>
+            <ul class="plan-list">
+              {% for show in shows %}
+                <li class="plan-item">
+                  <b class="plan-time" dir="ltr">{{ show.starts_at|time:"g:i A" }}</b>
+                  <span class="plan-place">{% if branch_only %}{{ show.movie.title }}{% else %}<a href="{% url 'bookings:seats' show.id %}">{{ show.movie.title }}</a>{% endif %} &middot; {{ show.hall.name|tr }}</span>
+                  <span class="plan-exp plan-{{ show.hall.experience }}">{{ show.hall.get_experience_display }}</span>
+                  <span class="muted plan-sold">{% blocktranslate trimmed with sold=show.sold seats=show.seats %}{{ sold }} / {{ seats }} seats{% endblocktranslate %}</span>
+                  {% if show.sold %}
+                    <span class="plan-lock" title="{% translate "Seats are sold for this showtime, so it can't be deleted." %}"><i class="bi bi-lock-fill"></i></span>
+                  {% else %}
+                    <form method="post" action="{% url 'branches:showtime_delete' cinema.id show.id %}">
+                      {% csrf_token %}
+                      <button class="remove-btn" type="submit" aria-label="{% translate 'Delete this showtime' %}"><i class="bi bi-trash3"></i></button>
+                    </form>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% translate "No coming showtimes: customers can't book in this branch yet." %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

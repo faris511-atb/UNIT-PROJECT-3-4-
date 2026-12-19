@@ -1,0 +1,27 @@
+{% extends "main/base.html" %}
+{% load i18n translate_db %}
+
+{% block title %}{% if hall %}{% blocktranslate trimmed with name=hall.name|tr %}Edit {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a hall" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page form-page">
+  <div class="page-head">
+    <div>
+      <a class="back" href="{% if user.is_superuser %}{% url 'branches:dashboard' cinema.id %}{% else %}{% url 'branches:home' %}{% endif %}#halls"><i class="bi bi-arrow-left"></i> {{ cinema.name|tr }}</a>
+      <h1>{% if hall %}{% blocktranslate trimmed with name=hall.name|tr %}Edit {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a hall" %}{% endif %}</h1>
+    </div>
+  </div>
+  <form class="card form-card" method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <div class="form-row form-row-2">
+      {% include "main/partials/field.html" with field=form.name %}
+      {% include "main/partials/field.html" with field=form.experience %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-check-lg"></i></span> {% if hall %}{% translate "Save" %}{% else %}{% translate "Add the hall" %}{% endif %}</button>
+      <a class="btn btn-dark" href="{% if user.is_superuser %}{% url 'branches:dashboard' cinema.id %}{% else %}{% url 'branches:home' %}{% endif %}#halls"><span class="btn-icon"><i class="bi bi-x-lg"></i></span> {% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -2,19 +2,25 @@
 
 - Branch dashboard  /branch/  (the branch's own accounts) or /branch/<id>/ (the superuser, any branch):
   the branch's sales (tickets, snacks, deals), a sales chart by show day, the movies, the halls and every booking.
+- Halls: add, edit (name; the experience only while the hall has no showtimes), delete (only with no bookings).
+- Showtimes: what makes a hall bookable (the same rules as Edit Movie).
 """
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.translation import gettext_lazy
+from django.urls import reverse
+from django.utils.translation import gettext as _, gettext_lazy, ngettext
+from django.views.decorators.http import require_POST
 
 from bookings import stats
-from bookings.models import Booking, Showtime, Ticket
+from bookings.models import Booking, BookingSeat, Hall, Showtime, Ticket
 from branches.access import branch_of, get_branch_or_403
+from branches.forms import BranchScheduleForm, HallForm
 from main.pagination import paginate
 
 WHEN = {"": gettext_lazy("Any time"), "upcoming": gettext_lazy("Upcoming shows"), "today": gettext_lazy("Today"),
@@ -95,9 +101,105 @@ def dashboard_page(request, cinema) -> HttpResponse:
         "cinema": cinema, "totals": stats.totals(source, cinema), "today": today_numbers(cinema),
         "sales": stats.chart(sales), "sales_total": sum(r["total"] for r in sales),
         "movies": stats.movies_table(source, cinema), "experiences": experiences,
-        "halls": halls_table(cinema, source),
+        "halls": halls_table(cinema, source), "hall_form": HallForm(cinema=cinema),
         "page_obj": paginate(request, bookings), "filters": filters, "statuses": Booking.Status.choices,
         "whens": WHEN, "accounts": cinema.staff.select_related("user"),
         "is_own_branch": branch_of(request.user) == cinema,
     }
     return render(request, "branches/dashboard.html", context)
+
+
+# ---------------------------------------------------------------- halls
+@login_required
+def hall_add(request: HttpRequest, cinema_id: int) -> HttpResponse:
+    cinema = get_branch_or_403(request, cinema_id)
+    form = HallForm(request.POST or None, cinema=cinema)
+    if request.method == "POST" and form.is_valid():
+        hall = form.save()
+        messages.success(request, _("%(hall)s was added to %(branch)s. Add its showtimes so customers can book it.")
+                         % {"hall": hall.name, "branch": cinema.name})
+        return redirect(reverse("branches:showtimes", args=[cinema.id]) + f"?hall={hall.id}#add")
+    return render(request, "branches/hall_form.html", {"cinema": cinema, "form": form})
+
+
+@login_required
+def hall_edit(request: HttpRequest, cinema_id: int, hall_id: int) -> HttpResponse:
+    cinema = get_branch_or_403(request, cinema_id)
+    hall = get_object_or_404(Hall, id=hall_id, cinema=cinema)
+    form = HallForm(request.POST or None, instance=hall, cinema=cinema)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("The hall was saved."))
+        return redirect(back_to(request, cinema) + "#halls")
+    return render(request, "branches/hall_form.html", {"cinema": cinema, "form": form, "hall": hall})
+
+
+def hall_has_bookings(hall) -> bool:
+    return Booking.objects.filter(showtime__hall=hall).exists() or BookingSeat.objects.filter(showtime__hall=hall).exists()
+
+
+@login_required
+def hall_delete(request: HttpRequest, cinema_id: int, hall_id: int) -> HttpResponse:
+    """GET: the confirmation page. POST: delete the hall (and its empty showtimes). A hall with bookings is kept:
+    deleting it would delete the bookings, the tickets and the sales history too."""
+    cinema = get_branch_or_403(request, cinema_id)
+    hall = get_object_or_404(Hall, id=hall_id, cinema=cinema)
+    if hall_has_bookings(hall):
+        messages.error(request, _("This hall has bookings, so it can't be deleted."))
+        return redirect(back_to(request, cinema) + "#halls")
+    if request.method == "POST":
+        name = hall.name
+        hall.delete()
+        messages.success(request, _("%(hall)s was deleted.") % {"hall": name})
+        return redirect(back_to(request, cinema) + "#halls")
+    return render(request, "branches/hall_delete.html", {"cinema": cinema, "hall": hall,
+                                                        "showtimes": hall.showtimes.count()})
+
+
+def back_to(request, cinema) -> str:
+    if branch_of(request.user) == cinema:
+        return reverse("branches:home")
+    return reverse("branches:dashboard", args=[cinema.id])
+
+
+# ---------------------------------------------------------------- showtimes: what makes a hall bookable
+@login_required
+def showtimes(request: HttpRequest, cinema_id: int) -> HttpResponse:
+    """The branch's coming showtimes by day, and a form to add more (movie, hall, first day, times, days).
+    Customers book the showtimes of the next 7 days."""
+    from bookings.layouts import capacity
+    from bookings.schedule import ScheduleForm
+    cinema = get_branch_or_403(request, cinema_id)
+    initial = {}
+    if request.GET.get("hall", "").isdigit():
+        initial["hall"] = request.GET["hall"]
+    form = BranchScheduleForm(request.POST or None, initial=initial, cinema=cinema)
+    if request.method == "POST" and form.is_valid():
+        added = form.save()
+        messages.success(request, ngettext("%(count)s showtime added.", "%(count)s showtimes added.", len(added))
+                         % {"count": len(added)})
+        return redirect(reverse("branches:showtimes", args=[cinema.id]) + "#list")
+    shows = list(Showtime.objects.filter(hall__cinema=cinema, starts_at__gt=timezone.now())
+                 .select_related("movie", "hall").annotate(sold=Count("booked_seats")).order_by("starts_at"))
+    days = {}
+    for show in shows:
+        show.seats = capacity(show.hall.experience)
+        days.setdefault(timezone.localtime(show.starts_at).date(), []).append(show)
+    return render(request, "branches/showtimes.html", {
+        "cinema": cinema, "form": form, "days": days, "count": len(shows), "hall_gap": ScheduleForm.gap_text(),
+        "has_halls": cinema.halls.exists(), "back": back_to(request, cinema)})
+
+
+@login_required
+@require_POST
+def showtime_delete(request: HttpRequest, cinema_id: int, showtime_id: int) -> HttpResponse:
+    cinema = get_branch_or_403(request, cinema_id)
+    show = get_object_or_404(Showtime, id=showtime_id, hall__cinema=cinema)
+    if show.is_past:
+        messages.error(request, _("This showtime has already started."))
+    elif show.booked_seats.exists() or show.bookings.exists():
+        messages.error(request, _("Seats are sold for this showtime, so it can't be deleted."))
+    else:
+        show.delete()
+        messages.success(request, _("The showtime was deleted."))
+    return redirect(reverse("branches:showtimes", args=[cinema.id]) + "#list")

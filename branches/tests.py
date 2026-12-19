@@ -71,6 +71,43 @@ class BranchTests(BranchBase):
 
     def test_branch_cannot_open_another_branch(self):
         self.assertEqual(self.client.get(reverse("branches:dashboard", args=[self.south.id])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("branches:hall_add", args=[self.south.id])).status_code, 403)
+        url = reverse("branches:hall_edit", args=[self.south.id, self.south_hall.id])
+        self.assertEqual(self.client.post(url, {"name": "Mine", "experience": "standard"}).status_code, 403)
+
+    def test_branch_cannot_use_a_hall_of_another_branch_through_its_own_url(self):
+        url = reverse("branches:hall_edit", args=[self.north.id, self.south_hall.id])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_add_a_hall(self):
+        response = self.client.post(reverse("branches:hall_add", args=[self.north.id]),
+                                    {"name": "Hall 7", "experience": "suites"})
+        hall = Hall.objects.get(cinema=self.north, name="Hall 7", experience="suites")
+        self.assertRedirects(response, reverse("branches:showtimes", args=[self.north.id]) + f"?hall={hall.id}#add")
+
+    def test_hall_names_are_unique_in_a_branch(self):
+        response = self.client.post(reverse("branches:hall_add", args=[self.north.id]),
+                                    {"name": "hall 1", "experience": "standard"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.north.halls.count(), 1)
+
+    def test_experience_is_locked_once_the_hall_has_showtimes(self):
+        url = reverse("branches:hall_edit", args=[self.north.id, self.north_hall.id])
+        self.client.post(url, {"name": "Hall One", "experience": "imax"})
+        self.north_hall.refresh_from_db()
+        self.assertEqual(self.north_hall.name, "Hall One")
+        self.assertEqual(self.north_hall.experience, "standard")
+
+    def test_a_hall_with_bookings_is_not_deleted(self):
+        self.client.post(reverse("branches:hall_delete", args=[self.north.id, self.north_hall.id]))
+        self.assertTrue(Hall.objects.filter(id=self.north_hall.id).exists())
+
+    def test_an_empty_hall_is_deleted_after_the_confirmation(self):
+        hall = Hall.objects.create(cinema=self.north, name="Hall 9", experience="standard")
+        url = reverse("branches:hall_delete", args=[self.north.id, hall.id])
+        self.assertContains(self.client.get(url), "Hall 9")
+        self.client.post(url)
+        self.assertFalse(Hall.objects.filter(id=hall.id).exists())
 
 
 class BranchOnlyTests(BranchBase):
@@ -98,4 +135,54 @@ class BranchOnlyTests(BranchBase):
         self.manager.is_staff = True
         self.manager.save()
         self.assertEqual(self.client.get(reverse("movies:all")).status_code, 200)
+
+    def test_its_navigation_has_only_branch_pages(self):
+        response = self.client.get(reverse("branches:home"))
+        self.assertContains(response, reverse("branches:showtimes", args=[self.north.id]))
+        self.assertNotContains(response, reverse("bookings:my_bookings"))
+        self.assertNotContains(response, reverse("movies:all"))
+        self.assertNotContains(response, reverse("food:menu"))
+
+    def test_its_pages_still_work(self):
+        self.assertEqual(self.client.get(reverse("branches:showtimes", args=[self.north.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("bookings:ticket", args=["NORTH0000001"])).status_code, 200)
+
+
+class BranchShowtimeTests(BranchBase):
+    """A new hall becomes bookable once the branch adds its showtimes."""
+
+    def schedule(self, cinema, hall, **extra):
+        data = {"movie": self.movie.id, "hall": hall.id, "first_day": (timezone.localdate() + timedelta(days=2)).isoformat(),
+                "times": "16:00, 19:00", "days": 2, **extra}
+        return self.client.post(reverse("branches:showtimes", args=[cinema.id]), data)
+
+    def test_new_hall_gets_showtimes_and_customers_can_book_it(self):
+        hall = Hall.objects.create(cinema=self.north, name="Hall 5", experience="imax")
+        response = self.schedule(self.north, hall)
+        self.assertRedirects(response, reverse("branches:showtimes", args=[self.north.id]) + "#list")
+        self.assertEqual(hall.showtimes.count(), 4)
+        show = hall.showtimes.first()
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("bookings:seats", args=[show.id])).status_code, 200)
+        self.assertContains(self.client.get(reverse("bookings:showtimes", args=[self.movie.id]), {"date": (timezone.localdate() + timedelta(days=2)).isoformat()}), "North Branch")
+
+    def test_the_hall_gap_rule_applies(self):
+        hall = Hall.objects.create(cinema=self.north, name="Hall 5", experience="standard")
+        response = self.schedule(self.north, hall, times="16:00, 17:00")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(hall.showtimes.exists())
+
+    def test_cannot_schedule_in_another_branchs_hall(self):
+        self.schedule(self.north, self.south_hall)
+        self.assertEqual(self.south_hall.showtimes.count(), 1)       # only the one from setUp
+        self.assertEqual(self.schedule(self.south, self.south_hall).status_code, 403)
+
+    def test_delete_an_empty_showtime_but_not_a_sold_one(self):
+        empty = Showtime.objects.create(movie=self.movie, hall=self.north_hall,
+                                        starts_at=timezone.now() + timedelta(days=3))
+        self.client.post(reverse("branches:showtime_delete", args=[self.north.id, empty.id]))
+        self.assertFalse(Showtime.objects.filter(id=empty.id).exists())
+        sold = self.north_booking.showtime
+        self.client.post(reverse("branches:showtime_delete", args=[self.north.id, sold.id]))
+        self.assertTrue(Showtime.objects.filter(id=sold.id).exists())
 
