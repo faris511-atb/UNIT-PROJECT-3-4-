@@ -619,6 +619,7 @@ def snacks(request: HttpRequest) -> HttpResponse:
                 "deals": render_to_string("food/partials/deals.html", context, request=request),
                 "count": context["summary"]["food_count"], "note": note,
                 "in_cart": {item.id: item.in_cart for section in context["sections"] for item in section["items"]},
+                "lines": counter_lines(context["summary"]),
             })
         if note:
             messages.success(request, note)
@@ -678,8 +679,34 @@ def snacks_context(cart, showtime) -> dict:
     for section in sections:
         for item in section["items"]:
             item.in_cart = in_cart.get(item.id, 0)
-    context.update({"sections": sections, "offers": offers, "max_quantity": MAX_FOOD_QUANTITY})
+    context.update({"sections": sections, "offers": offers, "max_quantity": MAX_FOOD_QUANTITY,
+                    "counter": counter_data(sections, offers, summary)})
     return context
+
+
+def counter_lines(summary) -> list[dict]:
+    """The food in the order, for the 3D counter's tray: one entry per item and size."""
+    return [{"key": line["key"], "item": line["item"].id, "size": line["size"], "quantity": line["quantity"],
+             "category": line["category"]} for line in summary["food"]]
+
+
+def counter_data(sections, offers, summary) -> dict:
+    """The real menu (names, photos, sizes and prices from the database) for the 3D counter of the snacks step."""
+    tr = translate_db.tr
+    categories = []
+    for section in sections:
+        items = []
+        for item in section["items"]:
+            items.append({
+                "id": item.id, "code": item.name.lower(), "name": tr(item.name), "description": tr(item.description),
+                "image": item.image.url if item.image else "", "badge": tr(item.badge), "price": item.price,
+                "sizes": [{"code": code, "name": str(name), "price": price} for code, name, price in item.size_options()],
+            })
+        categories.append({"key": section["key"], "name": str(section["name"]), "items": items})
+    deals = [{"id": o["offer"].id, "name": tr(o["offer"].name), "percent": o["offer"].discount_percent,
+              "includes": o["offer"].includes(), "seats": o["offer"].seats, "enough_seats": o["enough_seats"],
+              "applied": o["applied"]} for o in offers]
+    return {"categories": categories, "deals": deals, "lines": counter_lines(summary)}
 
 
 # ---------------------------------------------------------------- step 6: the e-ticket

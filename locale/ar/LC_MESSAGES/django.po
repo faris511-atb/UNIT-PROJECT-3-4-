@@ -4046,3 +4046,147 @@ msgstr "تم تحديث التقييم."
 
 msgid "The review was deleted."
 msgstr "تم حذف التقييم."
+
+
+#: bookings/templates/bookings/snacks.html
+msgid "Order at the 3D counter"
+msgstr "اطلب من الكاونتر ثلاثي الأبعاد"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Adel"
+msgstr "عادل"
+
+#: bookings/templates/bookings/snacks.html
+#, python-format
+msgid "Walk up to the concession stand: %(name)s prepares every item and puts it on your tray."
+msgstr "تقدّم إلى كاونتر المأكولات: %(name)s يجهّز كل صنف ويضعه في صينيتك."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Open the counter"
+msgstr "افتح الكاونتر"
+
+#: bookings/templates/bookings/snacks.html
+msgid "The 3D counter"
+msgstr "الكاونتر ثلاثي الأبعاد"
+
+#: bookings/templates/bookings/snacks.html
+#, python-format
+msgid "Welcome to ClassicCinema! I'm %(name)s. What would you like today?"
+msgstr "أهلًا بك في كلاسيك سينما! أنا %(name)s. ماذا تحب أن تطلب اليوم؟"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Good choice. Pick a number from the menu."
+msgstr "اختيار موفّق. اختر رقمًا من القائمة."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Would you like that small, medium or large?"
+msgstr "تريده صغيرًا أم وسطًا أم كبيرًا؟"
+
+#: bookings/templates/bookings/snacks.html
+msgid "One {item}. Certainly."
+msgstr "{item}. حاضر!"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Here you are."
+msgstr "تفضّل."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Your order is ready. Enjoy your movie!"
+msgstr "طلبك جاهز. استمتع بالفيلم!"
+
+#: bookings/templates/bookings/snacks.html
+msgid "No problem, I took it off your order."
+msgstr "لا مشكلة، حذفته من طلبك."
+
+#: bookings/templates/bookings/snacks.html
+msgid "The {deal}. I will bring everything for you."
+msgstr "{deal}. سأحضر لك كل شيء."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Sorry, that did not work. Please try again."
+msgstr "عذرًا، لم ينجح ذلك. حاول مرة أخرى."
+
+#: bookings/templates/bookings/snacks.html
+msgid "{name} is preparing your order: {count} to go"
+msgstr "{name} يجهّز طلبك: {count} متبقية"
+
+#: bookings/templates/bookings/snacks.html
+msgid "+{count} more on the tray"
+msgstr "+{count} أخرى في الصينية"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Menu"
+msgstr "القائمة"
+
+#: bookings/templates/bookings/snacks.html
+msgid "{count} items"
+msgstr "الأصناف: {count}"
+
+#: bookings/templates/bookings/snacks.html
+msgid "from {price} SAR"
+msgstr "من {price} ريال"
+
+#: bookings/templates/bookings/snacks.html
+msgid "{price} SAR"
+msgstr "{price} ريال"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Needs {seats} seats"
+msgstr "يحتاج {seats} مقاعد"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Applied"
+msgstr "مطبّق"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Press a number on your keyboard, or click it. 0 or Esc goes back."
+msgstr "اضغط رقمًا من لوحة المفاتيح أو انقر عليه. 0 أو Esc للرجوع."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Your browser cannot show the 3D counter. You can order from the list."
+msgstr "متصفحك لا يستطيع عرض الكاونتر ثلاثي الأبعاد. يمكنك الطلب من القائمة."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Snacks &amp; Drinks"
+msgstr "الوجبات والمشروبات"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Voice"
+msgstr "الصوت"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Order from the list"
+msgstr "اطلب من القائمة"
+
+#: bookings/templates/bookings/snacks.html
+msgid "List view"
+msgstr "عرض القائمة"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Your order is ready!"
+msgstr "طلبك جاهز!"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Everything is on your tray."
+msgstr "كل شيء في صينيتك."
+
+#: bookings/templates/bookings/snacks.html
+msgid "Continue to your details"
+msgstr "تابع إلى بياناتك"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Back to the menu"
+msgstr "العودة إلى القائمة"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Opening the counter&hellip;"
+msgstr "جارٍ فتح الكاونتر&hellip;"
+
+#: bookings/templates/bookings/snacks.html
+msgid "Skip"
+msgstr "تخطَّ"
+
+#: bookings/templates/bookings/snacks.html
+#, python-format
+msgid "%(name)s is getting ready&hellip;"
+msgstr "%(name)s يستعد&hellip;"

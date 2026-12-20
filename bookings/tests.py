@@ -26,6 +26,23 @@ class BookingFlowTests(PaymentTestCase):
         self.client.post(reverse("accounts:login"), {"username": "sara2", "password": "Cinema-Pass-2026"})
         self.assertEqual(self.client.session["booking"]["seats"], ["E7", "E8"])
 
+    def test_the_3d_counter_gets_the_real_menu_and_the_tray_lines(self):
+        from food.models import MenuItem
+        popcorn = MenuItem.objects.create(category="popcorn", name="Caramel Popcorn", description="Sweet and crunchy.",
+                                          image="food/caramel.jpg", has_sizes=True, price=25, price_small=20, price_large=30)
+        self.client.force_login(self.user)
+        self.choose_seats()
+        page = self.client.get(reverse("bookings:snacks"))
+        self.assertContains(page, 'id="counter-data"')
+        item = page.context["counter"]["categories"][0]["items"][0]
+        self.assertEqual((item["id"], item["code"], [size["price"] for size in item["sizes"]]),
+                         (popcorn.id, "caramel popcorn", [20, 25, 30]))          # the prices come from the database
+        answer = self.client.post(reverse("bookings:snacks"), {"action": "add", "item": popcorn.id, "size": "L", "quantity": 1},
+                                  headers={"X-Requested-With": "fetch"}).json()
+        self.assertEqual(answer["lines"], [{"key": f"{popcorn.id}:L", "item": popcorn.id, "size": "L", "quantity": 1,
+                                            "category": "popcorn"}])            # what the tray shows = the order in the session
+        self.assertEqual(self.client.session["booking"]["food"], {f"{popcorn.id}:L": 1})
+
     def test_full_booking_is_linked_to_the_user(self):
         self.client.force_login(self.user)
         self.choose_seats()

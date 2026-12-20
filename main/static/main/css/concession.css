@@ -1,0 +1,105 @@
+/* ClassicCinema - the 3D concession counter of the snacks step (concession3d.js) */
+
+/* the button above the menu */
+.counter3d-cta { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 22px; padding: 16px 20px;
+  background: linear-gradient(120deg, rgba(92, 16, 32, .55), rgba(23, 26, 32, .9)); border: 1px solid rgba(217, 164, 65, .35); border-radius: var(--radius); }
+.counter3d-cta b { display: block; font-size: 17px; color: #f4d58a; }
+.counter3d-cta b i { margin-inline-end: 6px; }
+.counter3d-cta small { color: var(--muted); }
+
+/* the full screen counter */
+body.counter3d-open { overflow: hidden; }
+.counter3d { position: fixed; inset: 0; z-index: 1200; background: #0b0607; color: #f4efe6; overflow: hidden; }
+.counter3d[hidden] { display: none; }
+.counter3d-host, .counter3d-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.counter3d-vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
+
+.counter3d-top { position: absolute; inset-inline: 22px; top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; }
+.counter3d-title { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 8px; border-radius: 999px; pointer-events: auto;
+  background: rgba(14, 8, 10, .62); border: 1px solid rgba(217, 164, 65, .25); backdrop-filter: blur(10px); }
+[dir="rtl"] .counter3d-title { padding: 8px 8px 8px 16px; }
+.counter3d-logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #d9a441, #8a5a14); color: #2a0710; font-size: 18px; }
+.counter3d-title b { display: block; font-size: 15px; line-height: 1.2; }
+.counter3d-title small { color: #c9b8a0; font-size: 12px; }
+.counter3d-tools { display: flex; gap: 8px; pointer-events: auto; }
+.counter3d-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px;
+  color: #f4efe6; background: rgba(14, 8, 10, .62); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); }
+.counter3d-btn:hover { border-color: rgba(217, 164, 65, .6); color: #f4d58a; }
+.counter3d-btn[aria-pressed="true"] { border-color: #d9a441; color: #f4d58a; }
+
+/* the floating menu: a glass panel standing in the room */
+.counter3d-menu { position: absolute; inset-inline-start: 26px; top: 92px; bottom: 26px; width: min(360px, 30vw); display: flex; align-items: flex-start;
+  perspective: 1100px; opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; }
+.counter3d-menu.shown { opacity: 1; transform: none; pointer-events: auto; }
+.c3-card { width: 100%; max-height: 100%; overflow: auto; padding: 18px 16px 14px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(40, 14, 22, .72), rgba(12, 8, 10, .62));
+  border: 1px solid rgba(217, 164, 65, .35); box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 236, 200, .12);
+  backdrop-filter: blur(14px) saturate(1.2); transform: rotateY(9deg); transform-origin: left center; animation: c3-float 7s ease-in-out infinite; }
+[dir="rtl"] .c3-card { transform: rotateY(-9deg); transform-origin: right center; animation-name: c3-float-rtl; }
+@keyframes c3-float { 0%, 100% { transform: rotateY(9deg) translateY(0); } 50% { transform: rotateY(8deg) translateY(-6px); } }
+@keyframes c3-float-rtl { 0%, 100% { transform: rotateY(-9deg) translateY(0); } 50% { transform: rotateY(-8deg) translateY(-6px); } }
+.c3-card h3 { margin: 4px 6px 12px; font-size: 22px; color: #f4d58a; letter-spacing: .02em; }
+.c3-rows { display: grid; gap: 6px; }
+.c3-row, .c3-back { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 14px; cursor: pointer; font: inherit;
+  color: #f4efe6; text-align: start; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); transition: background .2s, border-color .2s, transform .2s; }
+.c3-row:hover, .c3-row:focus-visible { background: rgba(217, 164, 65, .14); border-color: rgba(217, 164, 65, .55); transform: translateX(3px); outline: none; }
+[dir="rtl"] .c3-row:hover { transform: translateX(-3px); }
+.c3-row.picked { background: rgba(217, 164, 65, .3); border-color: #d9a441; box-shadow: 0 0 22px rgba(217, 164, 65, .35); }
+.c3-back { width: auto; margin: 0 0 6px; padding: 5px 12px 5px 6px; background: transparent; font-size: 13px; color: #c9b8a0; }
+.c3-num { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; font-weight: 800; font-size: 15px;
+  color: #2a0710; background: linear-gradient(135deg, #f4d58a, #c98f2c); box-shadow: 0 4px 12px rgba(217, 164, 65, .3); }
+.c3-back .c3-num { width: 24px; height: 24px; font-size: 13px; }
+.c3-name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.25; }
+.c3-name em { font-style: normal; font-size: 11px; margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(217, 164, 65, .2); color: #f4d58a; }
+.c3-sub { display: block; margin-top: 3px; color: #c9b8a0; font-size: 12px; font-weight: 400; }
+.c3-row > small { flex: 0 0 auto; color: #f4d58a; font-weight: 700; font-size: 13px; }
+.c3-item img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; flex: 0 0 auto; }
+.c3-hero { width: 100%; height: 150px; object-fit: cover; border-radius: 14px; margin: 0 0 10px; }
+.c3-off { opacity: .55; }
+.c3-keys { margin: 12px 4px 0; color: #a8998a; font-size: 12px; line-height: 1.5; }
+
+/* the subtitles */
+.counter3d-subtitle { position: absolute; left: 50%; bottom: 34px; transform: translate(-50%, 10px); max-width: min(720px, 44vw); margin: 0; padding: 10px 22px;
+  text-align: center; font-size: 19px; line-height: 1.45; color: #fff8e8; background: rgba(8, 4, 6, .62); border-radius: 12px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .8); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+.counter3d-subtitle.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* the order on the right (the same summary and forms as the list) */
+.counter3d-order { position: absolute; inset-inline-end: 26px; top: 92px; width: min(330px, 28vw); max-height: calc(100% - 118px); overflow: auto; padding: 18px;
+  border-radius: 20px; background: rgba(14, 8, 10, .74); border: 1px solid rgba(255, 255, 255, .1); backdrop-filter: blur(14px); }
+.counter3d-order h3 { margin: 0 0 10px; font-size: 20px; }
+.counter3d-status { margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; font-size: 13px; color: #f4d58a; background: rgba(217, 164, 65, .12); border: 1px solid rgba(217, 164, 65, .3); }
+.counter3d-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; border-radius: 50%; background: #d9a441; animation: c3-pulse 1s ease-in-out infinite; }
+@keyframes c3-pulse { 50% { opacity: .25; } }
+.counter3d-summary { margin-bottom: 14px; }
+
+/* "Your order is ready!" */
+.counter3d-ready { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5, 2, 3, .45); backdrop-filter: blur(3px); animation: c3-in .4s ease; }
+.counter3d-ready[hidden] { display: none; }
+.counter3d-ready-card { padding: 30px 34px; text-align: center; border-radius: 24px; max-width: 460px;
+  background: linear-gradient(160deg, rgba(60, 16, 28, .92), rgba(14, 8, 10, .92)); border: 1px solid rgba(217, 164, 65, .45); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.counter3d-ready-card > i { font-size: 46px; color: #d9a441; }
+.counter3d-ready-card h2 { margin: 8px 0 6px; font-size: 28px; color: #f4d58a; }
+.counter3d-ready-card p { margin: 0 0 20px; color: #c9b8a0; }
+.counter3d-ready-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@keyframes c3-in { from { opacity: 0; } }
+
+.counter3d-modelload { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; margin: 0;
+  padding: 8px 16px; border-radius: 999px; font-size: 13px; color: #f4d58a; background: rgba(14, 8, 10, .7); border: 1px solid rgba(217, 164, 65, .3); }
+.counter3d-modelload[hidden] { display: none; }
+.counter3d-modelload .spinner { width: 16px; height: 16px; border-width: 2px; }
+.counter3d-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 16px; color: #c9b8a0; background: #0b0607; }
+.counter3d-loading[hidden] { display: none; }
+.counter3d-skip { position: absolute; inset-inline-end: 26px; bottom: 26px; padding: 9px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px;
+  color: #f4efe6; background: rgba(14, 8, 10, .62); border: 1px solid rgba(255, 255, 255, .18); }
+.counter3d-skip[hidden] { display: none; }
+
+/* small screens (when the counter is opened on purpose): the menu and the order become bottom sheets */
+@media (max-width: 899px) {
+  .counter3d-menu { inset-inline: 12px; top: auto; bottom: 12px; width: auto; height: 44vh; }
+  .c3-card { transform: none; animation: none; }
+  .counter3d-order { inset-inline: 12px; top: 74px; width: auto; max-height: 26vh; padding: 12px; }
+  .counter3d-subtitle { bottom: calc(44vh + 22px); max-width: 90vw; font-size: 16px; }
+  .counter3d-tools span { display: none; }
+}

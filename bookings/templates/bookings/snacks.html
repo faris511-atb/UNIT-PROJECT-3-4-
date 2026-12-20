@@ -5,13 +5,30 @@
 {% block title %}{% blocktranslate trimmed with title=movie.title %}Snacks &amp; Drinks - {{ title }}{% endblocktranslate %}{% endblock %}
 
 {% block head %}
-  <script src="{% static 'main/js/snacks.js' %}?v=3" defer></script>
+  <script src="{% static 'main/js/snacks.js' %}?v=4" defer></script>
+  {# The 3D counter: Three.js is inside the project (main/static/main/vendor/three), loaded only when the counter opens #}
+  <script type="importmap">
+    {"imports": {
+      "three": "{% static 'main/vendor/three/three.module.min.js' %}",
+      "three/addons/": "{% static 'main/vendor/three/addons/' %}"
+    }}
+  </script>
+  <link rel="stylesheet" href="{% static 'main/css/concession.css' %}?v=1">
+  <script type="module" src="{% static 'main/js/counter.js' %}?v=4"></script>
 {% endblock %}
 
 {% block content %}
-<div class="container page booking-page">
+<div class="container page booking-page" data-snacks-url="{% url 'bookings:snacks' %}">
   {% include "bookings/partials/stepper.html" %}
   {% include "bookings/partials/show_header.html" %}
+
+  <div class="counter3d-cta" data-counter-cta hidden>
+    <div>
+      <b><i class="bi bi-badge-3d"></i> {% translate "Order at the 3D counter" %}</b>
+      <small>{% blocktranslate trimmed with name=_("Adel") %}Walk up to the concession stand: {{ name }} prepares every item and puts it on your tray.{% endblocktranslate %}</small>
+    </div>
+    <button type="button" class="btn btn-yellow btn-sm" data-open-counter><span class="btn-icon"><i class="bi bi-play-fill"></i></span> {% translate "Open the counter" %}</button>
+  </div>
 
   <div class="booking-grid">
     <div class="menu-col">
@@ -87,5 +104,80 @@
       <p class="pickup-note"><i class="bi bi-qr-code"></i> {% translate "Pick up your snacks at the counter with the QR code of your e-ticket." %}</p>
     </aside>
   </div>
+</div>
+
+{{ counter|json_script:"counter-data" }}
+<div class="counter3d" id="counter3d" hidden role="dialog" aria-modal="true" aria-label="{% translate 'The 3D counter' %}"
+     data-lang="{{ LANGUAGE_CODE|default:'en' }}"
+     data-model="{% static 'main/models/cashier.glb' %}?v=2"
+     data-t-cashier="{% translate 'Adel' %}"
+     data-t-welcome="{% blocktranslate trimmed with name=_("Adel") %}Welcome to ClassicCinema! I'm {{ name }}. What would you like today?{% endblocktranslate %}"
+     data-t-category="{% translate 'Good choice. Pick a number from the menu.' %}"
+     data-t-size="{% translate 'Would you like that small, medium or large?' %}"
+     data-t-one="{% translate 'One {item}. Certainly.' %}"
+     data-t-here="{% translate 'Here you are.' %}"
+     data-t-ready="{% translate 'Your order is ready. Enjoy your movie!' %}"
+     data-t-removed="{% translate 'No problem, I took it off your order.' %}"
+     data-t-deal="{% translate 'The {deal}. I will bring everything for you.' %}"
+     data-t-error="{% translate 'Sorry, that did not work. Please try again.' %}"
+     data-t-preparing="{% translate '{name} is preparing your order: {count} to go' %}"
+     data-t-more="{% translate '+{count} more on the tray' %}"
+     data-t-menu="{% translate 'Menu' %}"
+     data-t-deals="{% translate 'Deals' %}"
+     data-t-back="{% translate 'Back' %}"
+     data-t-items="{% translate '{count} items' %}"
+     data-t-from="{% translate 'from {price} SAR' %}"
+     data-t-sar="{% translate '{price} SAR' %}"
+     data-t-seats="{% translate 'Needs {seats} seats' %}"
+     data-t-applied="{% translate 'Applied' %}"
+     data-t-keys="{% translate 'Press a number on your keyboard, or click it. 0 or Esc goes back.' %}"
+     data-t-nowebgl="{% translate 'Your browser cannot show the 3D counter. You can order from the list.' %}">
+  <div class="counter3d-host" data-host></div>
+  <div class="counter3d-vignette" aria-hidden="true"></div>
+
+  <div class="counter3d-top">
+    <div class="counter3d-title">
+      <span class="counter3d-logo"><i class="bi bi-cup-straw"></i></span>
+      <div><b>{% translate "Snacks &amp; Drinks" %}</b><small>{{ movie.title }} &middot; {{ cinema.name|tr }}</small></div>
+    </div>
+    <div class="counter3d-tools">
+      <button type="button" class="counter3d-btn" data-voice aria-pressed="false" title="{% translate 'Voice' %}"><i class="bi bi-volume-mute-fill"></i><span>{% translate "Voice" %}</span></button>
+      <button type="button" class="counter3d-btn" data-close-counter title="{% translate 'Order from the list' %}"><i class="bi bi-list-ul"></i><span>{% translate "List view" %}</span></button>
+    </div>
+  </div>
+
+  <div class="counter3d-menu" data-menu aria-live="polite"></div>
+  <p class="counter3d-subtitle" data-subtitle aria-live="polite"></p>
+
+  <aside class="counter3d-order">
+    <h3>{% translate "Your order" %}</h3>
+    <p class="counter3d-status" data-status hidden></p>
+    <div class="counter3d-summary" data-summary>{% include "bookings/partials/summary.html" with editable=True %}</div>
+    <form method="post" action="{% url 'bookings:snacks' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="continue">
+      <button class="btn btn-yellow btn-block" type="submit"><span class="btn-icon"><i class="bi bi-arrow-right"></i></span> <span data-continue-text>{% if summary.food %}{% translate "Continue" %}{% else %}{% translate "Continue without snacks" %}{% endif %}</span></button>
+    </form>
+  </aside>
+
+  <div class="counter3d-ready" data-ready hidden>
+    <div class="counter3d-ready-card">
+      <i class="bi bi-check2-circle"></i>
+      <h2>{% translate "Your order is ready!" %}</h2>
+      <p>{% translate "Everything is on your tray." %}</p>
+      <div class="counter3d-ready-actions">
+        <form method="post" action="{% url 'bookings:snacks' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="continue">
+          <button class="btn btn-yellow" type="submit"><span class="btn-icon"><i class="bi bi-arrow-right"></i></span> {% translate "Continue to your details" %}</button>
+        </form>
+        <button type="button" class="btn btn-ghost" data-ready-close><i class="bi bi-grid-3x3-gap"></i> {% translate "Back to the menu" %}</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="counter3d-modelload" data-model-loading hidden><span class="spinner"></span> {% blocktranslate trimmed with name=_("Adel") %}{{ name }} is getting ready&hellip;{% endblocktranslate %}</p>
+  <div class="counter3d-loading" data-loading><span class="spinner"></span> {% translate "Opening the counter&hellip;" %}</div>
+  <button type="button" class="counter3d-skip" data-skip hidden>{% translate "Skip" %} <i class="bi bi-skip-forward-fill"></i></button>
 </div>
 {% endblock %}
