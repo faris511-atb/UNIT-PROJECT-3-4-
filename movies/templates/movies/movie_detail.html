@@ -2,6 +2,7 @@
 {% load i18n static %}
 
 {% block title %}{{ movie.title }}{% endblock %}
+{% block share %}{% include "main/share_tags.html" with share_title=movie.title share_description=movie.description share_image=movie.featured_image share_type="video.movie" %}{% endblock %}
 {% block body_class %}has-hero{% endblock %}
 {% block head %}{% if movie.has_trailer %}<script src="{% static 'main/js/trailer.js' %}?v=3" defer></script>{% endif %}{% endblock %}
 

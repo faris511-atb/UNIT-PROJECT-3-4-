@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block title %}{{ actor.name }}{% endblock %}
+{% block share %}{% include "main/share_tags.html" with share_title=actor.name share_description=actor.bio share_image=actor.avatar share_type="profile" %}{% endblock %}
 {% block body_class %}has-hero{% endblock %}
 
 {% block content %}

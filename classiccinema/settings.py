@@ -38,6 +38,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",          # serves the static files (CSS, JS, 3D) when DEBUG is off
     "django.contrib.sessions.middleware.SessionMiddleware",
     "main.middleware.LanguageMiddleware",                  # Arabic or English, from the visitor's cookie
     "django.middleware.common.CommonMiddleware",
@@ -70,16 +71,36 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "classiccinema.wsgi.application"
 
-# The data is saved in a SQLite database (a single file: db.sqlite3, next to manage.py)
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        # IMMEDIATE: a transaction takes SQLite's write lock when it starts, so two payments for the same seats
-        # wait for each other instead of failing with "database is locked" (PostgreSQL / MySQL use row locks).
-        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
+# The database:
+#   DEBUG=True (developing)                   -> SQLite, a single file: db.sqlite3 next to manage.py
+#   DEBUG=False with DATABASE_URL (the server) -> PostgreSQL (on Railway: DATABASE_URL = ${{Postgres.DATABASE_URL}})
+# The server's database starts empty: the start command in railway.json runs migrate and the seed commands.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if not DEBUG and DATABASE_URL:
+    from urllib.parse import unquote, urlparse  # noqa: E402
+    _db = urlparse(DATABASE_URL)                # postgresql://USER:PASSWORD@HOST:PORT/NAME
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _db.path.lstrip("/"),
+            "USER": unquote(_db.username or ""),
+            "PASSWORD": unquote(_db.password or ""),
+            "HOST": _db.hostname,
+            "PORT": _db.port or 5432,
+            "CONN_MAX_AGE": 60,                 # keep the connection for a minute instead of opening one per request
+            "CONN_HEALTH_CHECKS": True,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            # IMMEDIATE: a transaction takes SQLite's write lock when it starts, so two payments for the same seats
+            # wait for each other instead of failing with "database is locked" (PostgreSQL uses row locks).
+            "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -102,6 +123,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"      # python manage.py collectstatic copies every static file here (for the server)
 
 # Uploaded files (featured images, gallery images, avatars) are saved in the "media" folder
 MEDIA_URL = "media/"
@@ -176,7 +198,8 @@ def media_storage() -> dict:
 
 STORAGES = {
     "default": media_storage(),
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # WhiteNoise: the static files compressed (gzip / brotli) and served by Django itself, no separate web server
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 if CLOUDINARY_URL:
     import cloudinary  # noqa: E402
@@ -196,6 +219,9 @@ LOGOUT_REDIRECT_URL = "main:home"
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = not DEBUG
+# On Railway the visitor talks https to Railway's proxy, and the proxy talks http to the app: this header tells
+# Django the real visit was https (for the secure cookies and the https links, like the Moyasar callback).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_FAILURE_VIEW = "main.views.csrf_failure"
 
 # ---------------------------------------------------------------- email (Gmail SMTP: the e-tickets and the password codes)
@@ -215,7 +241,11 @@ EMAIL_HOST_USER = SMTP_USER
 EMAIL_HOST_PASSWORD = SMTP_PASSWORD
 EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or (f"ClassicCinema <{SMTP_USER}>" if SMTP_USER else "ClassicCinema <no-reply@classiccinema.local>")
-SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")     # used for the links inside the emails
+# Railway gives every service a public address (RAILWAY_PUBLIC_DOMAIN, set by Railway after "Generate Domain"):
+# it is the site's address when SITE_URL is not set, so the host, the forms (CSRF) and the email links all work.
+RAILWAY_PUBLIC_DOMAIN = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+SITE_URL = (os.environ.get("SITE_URL", "").strip()
+            or (f"https://{RAILWAY_PUBLIC_DOMAIN}" if RAILWAY_PUBLIC_DOMAIN else "http://127.0.0.1:8000"))  # the email links
 
 # The site can be opened at SITE_URL too (for example a Cloudflare / ngrok tunnel to test on a phone): allow its host,
 # and trust its https:// origin for forms (the tunnel talks to runserver over http, so Django must be told).

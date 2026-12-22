@@ -1,0 +1,21 @@
+{% load i18n static seo %}{% comment %}
+The page's card when its link is shared (WhatsApp, X, Telegram, Slack...): title, description and a picture.
+base.html includes it with the site's defaults; a page can give its own:
+  {% block share %}{% include "main/share_tags.html" with share_title=... share_description=... share_image=... share_type=... %}{% endblock %}
+share_image: a path, a full URL or an image field. The default picture is 1200 x 630 (the size the cards use).
+{% endcomment %}{% translate "ClassicCinema: book your movie tickets" as default_title %}{% translate "Book your cinema tickets online: choose your seat and see your view in a 3D hall, add snacks and pay securely. Your QR ticket arrives by email." as default_description %}{% static 'main/images/og-image.jpg' as default_image %}{% absolute_url share_image as page_image %}{% absolute_url default_image as site_image %}{% absolute_url request.path as page_url %}
+  <meta name="description" content="{{ share_description|default:default_description|striptags|truncatechars:200 }}">
+  <meta property="og:title" content="{{ share_title|default:default_title }}">
+  <meta property="og:description" content="{{ share_description|default:default_description|striptags|truncatechars:200 }}">
+  <meta property="og:image" content="{{ page_image|default:site_image }}">
+  {% if not page_image %}<meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  {% endif %}<meta property="og:image:alt" content="{{ share_title|default:default_title }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:type" content="{{ share_type|default:'website' }}">
+  <meta property="og:site_name" content="ClassicCinema">
+  <meta property="og:locale" content="{% if LANGUAGE_CODE == 'ar' %}ar_SA{% else %}en_US{% endif %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ share_title|default:default_title }}">
+  <meta name="twitter:description" content="{{ share_description|default:default_description|striptags|truncatechars:200 }}">
+  <meta name="twitter:image" content="{{ page_image|default:site_image }}">
