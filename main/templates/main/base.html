@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Discover Movies" %}{% endblock %} | ClassicCinema</title>
+  {# The card shown when a page's link is shared (Open Graph / Twitter); a page can give its own title, text and picture #}
+  {% block share %}{% include "main/share_tags.html" %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,7 +31,11 @@
     window.interpolate = window.interpolate || function (text, values) { return text.replace(/%\((\w+)\)s/g, function (m, k) { return values[k]; }); };
   </script>
   <script src="{% static 'main/js/theme.js' %}?v=3" defer></script>
+  {# The tab icon: SVG for the browsers that support it, .ico (16 / 32 / 48 px) for the others #}
   <link rel="icon" href="{% static 'main/images/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'main/images/favicon.ico' %}" sizes="48x48">
+  {# iPhone / iPad: the icon when the site is added to the home screen (180 x 180) #}
+  <link rel="apple-touch-icon" href="{% static 'main/images/apple-touch-icon.png' %}">
   <meta name="theme-color" content="{% if theme == "light" %}#faf5ee{% else %}#140a15{% endif %}">
   {% block head %}{% endblock %}
 </head>

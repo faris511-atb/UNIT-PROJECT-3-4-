@@ -4047,7 +4047,6 @@ msgstr "تم تحديث التقييم."
 msgid "The review was deleted."
 msgstr "تم حذف التقييم."
 
-
 #: bookings/templates/bookings/snacks.html
 msgid "Order at the 3D counter"
 msgstr "اطلب من الكاونتر ثلاثي الأبعاد"
@@ -4190,3 +4189,15 @@ msgstr "تخطَّ"
 #, python-format
 msgid "%(name)s is getting ready&hellip;"
 msgstr "%(name)s يستعد&hellip;"
+
+#: main/templates/main/share_tags.html
+msgid "ClassicCinema: book your movie tickets"
+msgstr "كلاسيك سينما: احجز تذاكر أفلامك"
+
+#: main/templates/main/share_tags.html
+msgid ""
+"Book your cinema tickets online: choose your seat and see your view in a 3D "
+"hall, add snacks and pay securely. Your QR ticket arrives by email."
+msgstr ""
+"احجز تذاكر السينما أونلاين: اختر مقعدك وشوف منظرك في قاعة ثلاثية الأبعاد، "
+"وأضف الوجبات وادفع بأمان، وتذكرتك بالـ QR توصلك على الإيميل."

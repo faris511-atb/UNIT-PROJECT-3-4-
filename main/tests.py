@@ -135,3 +135,30 @@ class AiTests(SiteTestCase):
             response = self.client.post(url + "?source=online")
         self.assertContains(response, "Interstellar sold the most tickets.")
         self.assertIn("Sales shown: Online", fake.call_args[0][1])
+
+
+class ShareCardTests(SiteTestCase):
+    """The card shown when a link is shared: Open Graph / Twitter tags with full links, and the tab icons."""
+
+    def meta(self, html, attribute, name):
+        match = re.search(rf'<meta {attribute}="{re.escape(name)}" content="([^"]*)"', html)
+        return match.group(1) if match else None
+
+    def test_home_has_the_site_card_and_the_icons(self):
+        html = self.client.get(reverse("main:home")).content.decode()
+        self.assertEqual(self.meta(html, "property", "og:title"), "ClassicCinema: book your movie tickets")
+        self.assertTrue(self.meta(html, "property", "og:image").startswith("http://testserver/static/"))
+        self.assertTrue(self.meta(html, "property", "og:image").endswith("og-image.jpg"))
+        self.assertEqual(self.meta(html, "name", "twitter:card"), "summary_large_image")
+        self.assertEqual(self.meta(html, "property", "og:url"), "http://testserver/")
+        self.assertTrue(self.meta(html, "name", "description"))
+        self.assertIn("favicon.ico", html)
+        self.assertIn('rel="apple-touch-icon"', html)
+
+    def test_a_movie_shares_its_own_title_text_and_poster(self):
+        movie = self.make_movie(title="Inception")
+        html = self.client.get(reverse("movies:detail", args=[movie.id])).content.decode()
+        self.assertEqual(self.meta(html, "property", "og:title"), "Inception")
+        self.assertEqual(self.meta(html, "property", "og:type"), "video.movie")
+        self.assertEqual(self.meta(html, "property", "og:image"), "http://testserver" + movie.featured_image.url)
+        self.assertEqual(self.meta(html, "property", "og:url"), f"http://testserver/movies/{movie.id}/")
