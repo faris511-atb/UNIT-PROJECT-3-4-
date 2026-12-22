@@ -33,6 +33,7 @@ from bookings import tickets as ticket_codes
 from bookings.layouts import SEAT_TYPE_NAMES
 from bookings.models import Booking, EmailDelivery
 from bookings.qr import qr_png
+from main.mail_api import EmailAPIRejected
 
 logger = logging.getLogger("bookings.payments")
 
@@ -49,7 +50,10 @@ def ticket_recipient(booking) -> str:
 
 
 def provider() -> str:
-    return "console" if settings.EMAIL_LOG_TO_CONSOLE else "smtp"
+    """How the emails leave: "console", "smtp" (Gmail) or "mailjet" (the HTTPS API, on the server)."""
+    if settings.EMAIL_LOG_TO_CONSOLE:
+        return "console"
+    return "mailjet" if getattr(settings, "EMAIL_PROVIDER", "") == "mailjet" else "smtp"
 
 
 def site_url(path: str) -> str:
@@ -188,7 +192,7 @@ def send_message(message) -> None:
         try:
             message.send()
             return
-        except (smtplib.SMTPAuthenticationError, smtplib.SMTPRecipientsRefused) as error:
+        except (smtplib.SMTPAuthenticationError, smtplib.SMTPRecipientsRefused, EmailAPIRejected) as error:
             raise EmailNotSent(str(error)) from error          # a wrong password or address: trying again won't help
         except (smtplib.SMTPException, OSError) as error:
             if attempt == 2:

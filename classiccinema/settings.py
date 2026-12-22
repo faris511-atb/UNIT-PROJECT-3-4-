@@ -227,19 +227,33 @@ CSRF_FAILURE_VIEW = "main.views.csrf_failure"
 # ---------------------------------------------------------------- email (Gmail SMTP: the e-tickets and the password codes)
 # Gmail: SMTP_USER is your Gmail address, SMTP_PASSWORD is a Google "App Password" (16 letters, not your normal password).
 # OTP_LOG_TO_CONSOLE=True prints the emails in the terminal instead of sending them (for testing without Gmail).
+# On the server (Railway blocks SMTP on its free plans): the Mailjet API over HTTPS, see main/mail_api.py.
+#   MAILJET_API_KEY / MAILJET_SECRET_KEY set -> Mailjet; otherwise Gmail SMTP; neither (or OTP_LOG_TO_CONSOLE) -> console.
 SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
-EMAIL_LOG_TO_CONSOLE = env_bool("OTP_LOG_TO_CONSOLE", False) or not (SMTP_USER and SMTP_PASSWORD)
-if EMAIL_LOG_TO_CONSOLE:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+MAILJET_API_KEY = os.environ.get("MAILJET_API_KEY", "").strip()
+MAILJET_SECRET_KEY = os.environ.get("MAILJET_SECRET_KEY", "").strip()
+if env_bool("OTP_LOG_TO_CONSOLE", False):
+    EMAIL_PROVIDER = "console"
+elif MAILJET_API_KEY and MAILJET_SECRET_KEY:
+    EMAIL_PROVIDER = "mailjet"
+elif SMTP_USER and SMTP_PASSWORD:
+    EMAIL_PROVIDER = "smtp"
 else:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_PROVIDER = "console"
+EMAIL_LOG_TO_CONSOLE = EMAIL_PROVIDER == "console"
+EMAIL_BACKEND = {
+    "console": "django.core.mail.backends.console.EmailBackend",
+    "mailjet": "main.mail_api.MailjetEmailBackend",
+    "smtp": "django.core.mail.backends.smtp.EmailBackend",
+}[EMAIL_PROVIDER]
 EMAIL_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.environ.get("SMTP_PORT", "587"))
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = SMTP_USER
 EMAIL_HOST_PASSWORD = SMTP_PASSWORD
 EMAIL_TIMEOUT = 20
+# The sender. With Mailjet it must be an address verified in Mailjet (Account settings > Sender addresses).
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or (f"ClassicCinema <{SMTP_USER}>" if SMTP_USER else "ClassicCinema <no-reply@classiccinema.local>")
 # Railway gives every service a public address (RAILWAY_PUBLIC_DOMAIN, set by Railway after "Generate Domain"):
 # it is the site's address when SITE_URL is not set, so the host, the forms (CSRF) and the email links all work.
