@@ -263,7 +263,7 @@ class EmailDelivery(models.Model):
 
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="email_deliveries")
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.TICKETS)
-    provider = models.CharField(max_length=10)                        # "smtp" (Gmail) or "console"
+    provider = models.CharField(max_length=10)                        # "smtp" (Gmail), "mailjet" or "console"
     recipient = models.EmailField()
     status = models.CharField(max_length=6, choices=Status.choices)
     error = models.TextField(blank=True)
