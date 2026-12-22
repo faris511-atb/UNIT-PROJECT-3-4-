@@ -190,3 +190,35 @@ class TrailerTests(SiteTestCase):
         self.assertRegex(dark_knight.trailer_file.name, r"^movies/trailers/the-dark-knight.*\.mp4$")
         self.assertEqual(dark_knight.trailer_file.read(), b"joker")
         self.assertFalse(inception.trailer_file)                        # no video for it: nothing changes
+
+
+class LinkTrailersTests(SiteTestCase):
+    """link_trailers: a new database (the server) links the movies to the trailer videos already on the storage."""
+
+    def test_links_the_videos_already_on_the_storage(self):
+        from io import StringIO
+
+        from django.core.files.base import ContentFile
+        from django.core.files.storage import default_storage
+        from django.core.management import call_command
+
+        from movies.management.commands.link_trailers import videos_by_slug
+
+        inception = self.make_movie(title="Inception")
+        knight = self.make_movie(title="The Dark Knight")
+        gladiator = self.make_movie(title="Gladiator")
+        default_storage.save("movies/trailers/inception.mp4", ContentFile(b"video"))
+        default_storage.save("movies/trailers/the-dark-knight_AbC1234.mp4", ContentFile(b"video"))
+        default_storage.save("movies/trailers/notes.txt", ContentFile(b"not a video"))
+
+        call_command("link_trailers", stdout=StringIO())
+        inception.refresh_from_db(), knight.refresh_from_db(), gladiator.refresh_from_db()
+        self.assertEqual(inception.trailer_file.name, "movies/trailers/inception.mp4")
+        self.assertEqual(knight.trailer_file.name, "movies/trailers/the-dark-knight_AbC1234.mp4")
+        self.assertFalse(gladiator.trailer_file)                 # no video for it: nothing linked
+        self.assertTrue(inception.has_trailer)
+
+        # an exact name wins over one with Django's suffix; other files are ignored
+        videos = videos_by_slug(["titanic_Xy12345.mp4", "titanic.mp4", "a.txt"])
+        self.assertEqual(videos["titanic"], "titanic.mp4")
+        self.assertNotIn("a", videos)
